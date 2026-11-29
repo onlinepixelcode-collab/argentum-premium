@@ -170,7 +170,7 @@
     const track = d.getElementById('hzTrack');
     const slides = [...hz.querySelectorAll('.hz__slide')];
     const count = d.getElementById('hzCount'), prog = hz.querySelector('.hz__prog');
-    const pinned = () => !reduce && innerWidth > 767;
+    const pinned = () => !reduce;
     let dist = 0, hp = 0;
     const size = () => {
       if (!pinned()) { hz.style.height = ''; track.style.transform = ''; return; }

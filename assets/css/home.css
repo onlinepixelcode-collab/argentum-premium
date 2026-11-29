@@ -254,7 +254,7 @@
 .hz__end em { color: var(--accent-ink); }
 .hz__end svg { width: 28px; height: 28px; transition: transform .6s var(--ease); }
 .hz__end:hover svg { transform: translateX(8px); }
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce) {
   .hz { height: auto !important; padding: var(--sec) 0; }
   .hz__stage { position: relative; height: auto; overflow: visible; padding-top: 0; }
   .hz__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; transform: none !important; scroll-padding: 0 var(--gut); }
@@ -373,3 +373,12 @@
   transition: opacity .5s var(--ease), transform .7s var(--ease), filter .5s var(--ease); }
 .stmt__q .qw.is-on { opacity: 1; transform: none; filter: none; }
 @media (prefers-reduced-motion: reduce) { .stmt__q .qw { opacity: 1; transform: none; filter: none; } }
+
+/* finishes strip on phones: pinned and driven by scroll like desktop */
+@media (max-width: 767px) {
+  .hz__stage { padding-top: var(--nav-h); gap: 22px; }
+  .hz__head h2 { font-size: clamp(2rem, 8.5vw, 2.6rem); }
+  .hz__slide { width: 80vw; min-width: 0; }
+  .hz__end { width: 62vw; min-width: 0; }
+  .hz__slide p:last-child { font-size: 14.5px; }
+}
