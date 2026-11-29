@@ -67,10 +67,10 @@
     }
   }
 
-  /* "In the studio this month" ticker: retypes each job */
+  /* "We\u2019ve got you covered" ticker: retypes each service */
   const NOW = [
-    ['BMW X5 M Sport', 'Full-body PPF'], ['Volkswagen Golf 8 R', 'Front PPF + ceramic'], ['Range Rover Vogue', 'Ceramic coating'],
-    ['BMW M3 Competition', 'Ceramic coating'], ['BMW X4', 'Full-body PPF'],
+    ['Paint protection film', 'Self-healing'], ['Ceramic coatings', 'Deep gloss'], ['Vinyl wraps', 'Colour change'],
+    ['Paint correction', 'Swirl-free'], ['Glass & interior', 'Tint + leather'],
   ];
   const carEl = d.getElementById('nowCar'), jobEl = d.getElementById('nowJob');
   if (carEl && !reduce) {
