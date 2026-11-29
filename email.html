@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en-ZA" class="no-js" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Confirmation email | Argentum Bespoke Motorworks, Durban</title>
+  <meta name="description" content="Preview of the Argentum Bespoke Motorworks reservation confirmation email, in dark and light, on mobile and desktop.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0D0D0C">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <script>(function(){var r=document.documentElement,t=null,s=null;try{t=localStorage.getItem('agp.theme');s=sessionStorage.getItem('agp.intro')}catch(e){}r.dataset.theme=t||'dark';r.classList.add('intro-seen')})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1">
+  <link rel="stylesheet" href="assets/css/inner.css?v=1">
+  <link rel="stylesheet" href="assets/css/pages/visit.css?v=1">
+</head>
+<body class="no-photo" data-footer-img="assets/photo/night-motion.jpg">
+  <main id="main">
+
+    <section class="thero" aria-labelledby="pH">
+      <nav class="crumb hero__fade" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Confirmation email</span></nav>
+      <div class="thero__row">
+        <div>
+          <h1 class="d-xl" id="pH">
+            <span class="mask"><span class="ln" style="--d:150ms">Confirmation</span></span>
+            <span class="mask"><span class="ln" style="--d:250ms"><em>email.</em></span></span>
+          </h1>
+          <p class="lede hero__fade" style="--d:450ms">The email a client receives the moment a reservation is confirmed. Pick a booking, a theme and a screen size.</p>
+        </div>
+        <div class="vi-ctrls hero__fade" style="--d:600ms">
+          <div class="field">
+            <label for="epRef">Booking</label>
+            <select id="epRef"></select>
+          </div>
+          <div class="chips" role="group" aria-label="Email theme"><button class="chip" type="button" data-theme-set="dark" aria-pressed="true">Dark</button><button class="chip" type="button" data-theme-set="light" aria-pressed="false">Light</button></div>
+          <div class="chips" role="group" aria-label="Preview width"><button class="chip" type="button" data-w="desktop" aria-pressed="true">Desktop</button><button class="chip" type="button" data-w="mobile" aria-pressed="false">Mobile</button></div>
+          <button class="btn btn--solid btn--sm" id="epDl" type="button"><span>Download .html</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" aria-label="Email preview">
+      <div class="wrap vi-ep">
+        <div class="vi-ep__wrap">
+          <div class="vi-device" id="epDevice">
+            <div class="vi-mailhd"><span><b>Argentum Bespoke Motorworks</b> &lt;info@argentumbespoke.co.za&gt;</span><span id="epTo"></span><span class="sub" id="epSubject"></span></div>
+            <iframe id="ep" title="Email preview" loading="eager"></iframe>
+          </div>
+        </div>
+        <aside class="vi-side" aria-label="About this preview">
+          <div>
+            <p class="eyebrow"><span class="n">01</span><span class="rule"></span>Booking</p>
+            <h2 style="margin-top:18px">This booking</h2>
+            <p class="mono muted" id="epRefLab" style="margin:-4px 0 16px">Preview</p>
+            <ul class="facts" id="epKv"></ul>
+            <div class="btn-row" style="margin-top:22px"><a class="btn btn--sm" id="epTrack" href="my-garage.html"><span>Open live tracker</span></a></div>
+          </div>
+          <div>
+            <p class="eyebrow"><span class="n">02</span><span class="rule"></span>Email-safe</p>
+            <h2 style="margin-top:18px">Built for inboxes</h2>
+            <ul class="vi-list">
+              <li>Table layout with inline styles</li>
+              <li>600 px max width, fluid on phones</li>
+              <li>Bulletproof buttons for Outlook</li>
+              <li>Absolute image links in the download</li>
+              <li>Hidden preheader text</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/js/data.js?v=1" defer></script>
+  <script src="assets/js/store.js?v=1" defer></script>
+  <script src="assets/js/compat.js?v=1" defer></script>
+  <script src="assets/js/core.js?v=1" defer></script>
+  <script src="assets/js/pages/email.js?v=1" defer></script>
+</body>
+</html>
