@@ -24,8 +24,11 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
   <link rel="preload" as="image" href="assets/photo/matte-side.jpg" media="(min-width: 768px)">
   <link rel="preload" as="image" href="assets/photo/matte-led.jpg" media="(max-width: 767px)">
-  <link rel="stylesheet" href="assets/css/premium.css?v=1795923030">
-  <link rel="stylesheet" href="assets/css/home.css?v=1795923030">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1795924612">
+  <link rel="stylesheet" href="assets/css/home.css?v=1795924612">
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"AutoRepair","name":"Argentum Bespoke Motorworks","telephone":"+27310125316","email":"info@argentumbespoke.co.za","address":{"@type":"PostalAddress","streetAddress":"83 Intersite Avenue, Unit 11, Flamingo Business Park","addressLocality":"Durban","postalCode":"4001","addressCountry":"ZA"},"areaServed":["Durban","Umhlanga","KwaZulu-Natal"],"sameAs":["https://www.instagram.com/argentum_za/","https://www.tiktok.com/@argentum_za"]}
   </script>
@@ -162,38 +165,28 @@
       </div>
     </section>
 
-    <!-- 05 the studio -->
-    <section class="sec sec--alt" id="studio" aria-labelledby="stuH">
-      <div class="wrap stu">
-        <div>
-          <p class="eyebrow" data-reveal><span class="n">05</span><span class="rule"></span>The Studio</p>
-          <h2 class="d-l" id="stuH" data-reveal><span class="mask"><span class="ln">Choose a finish.</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>See it on the car.</em></span></span></h2>
-          <p class="copy" data-reveal style="--d:120ms">Pick a colour and a film, turn the car in 3D, and leave with a quote before you visit.</p>
-          <div class="stu__sw" role="radiogroup" aria-label="Preview colour" data-reveal style="--d:180ms">
-            <button type="button" role="radio" aria-checked="true" style="--c:#FF4E00" data-img="argentum-orange" data-name="Argentum Orange" aria-label="Argentum Orange"></button>
-            <button type="button" role="radio" aria-checked="false" style="--c:#a8070d" data-img="rosso-corsa" data-name="Rosso Corsa" aria-label="Rosso Corsa"></button>
-            <button type="button" role="radio" aria-checked="false" style="--c:#16245a" data-img="midnight-blue" data-name="Midnight Blue" aria-label="Midnight Blue"></button>
-            <button type="button" role="radio" aria-checked="false" style="--c:#7b7f84" data-img="nardo-grey" data-name="Nardo Grey" aria-label="Nardo Grey"></button>
-            <button type="button" role="radio" aria-checked="false" style="--c:#f1f1ef" data-img="arctic-white" data-name="Arctic White" aria-label="Arctic White"></button>
-            <button type="button" role="radio" aria-checked="false" style="--c:#070809" data-img="jet-black" data-name="Jet Black" aria-label="Jet Black"></button>
+    <!-- 05 the studio: pinned, the 3D Ferrari turns and changes colour as you scroll -->
+    <section class="s3d" id="studio" data-tone="dark" aria-labelledby="stuH" data-colours='[["Argentum Orange","#FF4E00","argentum-orange"],["Rosso Corsa","#a8070d","rosso-corsa"],["Midnight Blue","#16245a","midnight-blue"],["Nardo Grey","#7b7f84","nardo-grey"],["Arctic White","#f1f1ef","arctic-white"],["Jet Black","#070809","jet-black"]]'>
+      <div class="s3d__stage">
+        <div class="s3d__fallback" aria-hidden="true"><img src="assets/studio/argentum-orange.jpg" alt="" loading="lazy" data-k="argentum-orange" class="is-on"><img src="assets/studio/rosso-corsa.jpg" alt="" loading="lazy" data-k="rosso-corsa"><img src="assets/studio/midnight-blue.jpg" alt="" loading="lazy" data-k="midnight-blue"><img src="assets/studio/nardo-grey.jpg" alt="" loading="lazy" data-k="nardo-grey"><img src="assets/studio/arctic-white.jpg" alt="" loading="lazy" data-k="arctic-white"><img src="assets/studio/jet-black.jpg" alt="" loading="lazy" data-k="jet-black"></div>
+        <canvas class="s3d__canvas" aria-hidden="true"></canvas>
+        <div class="s3d__shade" aria-hidden="true"></div>
+        <div class="wrap s3d__in">
+          <div class="s3d__copy">
+            <p class="eyebrow"><span class="n">05</span><span class="rule"></span>The Studio</p>
+            <h2 class="d-l" id="stuH"><span class="mask is-in"><span class="ln">Choose a finish.</span></span><span class="mask is-in"><span class="ln"><em>Watch it change.</em></span></span></h2>
+            <p class="copy">Our 3D Studio puts your colour, film and tint on a real Ferrari 458, so you leave with a quote before you visit.</p>
+            <div class="btn-row"><a class="btn btn--light" href="configurator.html"><span>Open the Studio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
           </div>
-          <p class="stu__name mono" aria-live="polite"><b id="stuName">Argentum Orange</b> · Gloss wrap</p>
-          <div class="btn-row" data-reveal style="--d:240ms">
-            <a class="btn btn--solid" href="configurator.html"><span>Open the Studio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+          <div class="s3d__now" aria-live="polite">
+            <span class="mono">Now showing</span>
+            <span class="spec"><span class="cur" id="s3dName">Argentum Orange</span><span>Gloss wrap</span></span>
+            <div class="s3d__dash" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
         </div>
-        <figure class="stu__view" data-wipe>
-          <img class="is-on" src="assets/studio/argentum-orange.jpg" alt="Ferrari 458 Italia in Argentum Orange, rendered in the 3D Studio" loading="lazy" data-k="argentum-orange">
-          <img src="assets/studio/rosso-corsa.jpg" alt="" loading="lazy" data-k="rosso-corsa">
-          <img src="assets/studio/midnight-blue.jpg" alt="" loading="lazy" data-k="midnight-blue">
-          <img src="assets/studio/nardo-grey.jpg" alt="" loading="lazy" data-k="nardo-grey">
-          <img src="assets/studio/arctic-white.jpg" alt="" loading="lazy" data-k="arctic-white">
-          <img src="assets/studio/jet-black.jpg" alt="" loading="lazy" data-k="jet-black">
-          <figcaption class="mono"><span>Rendered in the Studio</span><span>Ferrari 458 Italia</span></figcaption>
-        </figure>
+        <p class="s3d__hint mono" aria-hidden="true">Scroll to turn the car</p>
       </div>
     </section>
-
 
     <!-- 06 finishes: pinned horizontal strip -->
     <section class="hz" id="finishes" aria-labelledby="hzH">
@@ -280,7 +273,8 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="assets/js/core.js?v=1795923030" defer></script>
-  <script src="assets/js/home.js?v=1795923030" defer></script>
+  <script src="assets/js/core.js?v=1795924612" defer></script>
+  <script type="module" src="assets/js/home-3d.js?v=1795924612"></script>
+  <script src="assets/js/home.js?v=1795924612" defer></script>
 </body>
 </html>
