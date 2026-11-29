@@ -509,3 +509,9 @@ main { display: block; }
 .ftr__made-in:hover .ftr__arr { transform: translate(2px, -2px); stroke: #FF4E00; }
 @keyframes madeBeat { 0%, 100% { transform: scale(1); } 14% { transform: scale(1.18); } 28% { transform: scale(1); } 42% { transform: scale(1.12); } 70% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ftr__heart { animation: none; } }
+/* "Pixel Code" shimmers orange, as on the first site */
+.ftr__px, .ftr__px span { color: #111110; background: linear-gradient(90deg, #111110 0%, #FF4E00 25%, #FF8A4A 50%, #FF4E00 75%, #111110 100%); background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: madeShine 3.2s linear infinite; }
+.ftr__px span { background: none; animation: none; -webkit-text-fill-color: inherit; }
+@keyframes madeShine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ftr__px { animation: none; background-position: 25% 0; } }
