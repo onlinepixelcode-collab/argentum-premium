@@ -451,3 +451,14 @@ mark.hl { background: color-mix(in srgb, var(--accent) 22%, transparent); color:
   .ct-sched li::before { left: -28px; top: 4px; }
   .ct-sched h3 { margin-top: 10px; }
 }
+
+/* About · milestones: pinned stage, timeline driven sideways by vertical scroll */
+.ms-pin.is-pinned { padding: 0; }
+.ms-pin.is-pinned .ms-stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: var(--nav-h); }
+.ms-pin.is-pinned .ct-ms { overflow: visible; scroll-snap-type: none; cursor: default; will-change: transform; }
+.ms-pin.is-pinned .ct-bar i { transition: none; background: var(--accent); }
+.ms-pin.is-pinned .ct-ms li::before { transition: background-color .4s var(--ease), border-color .4s var(--ease), transform .4s var(--ease); }
+.ms-pin.is-pinned .ct-ms li.is-passed::before { background: var(--accent); border-color: var(--accent); transform: scale(1.4); }
+.ms-pin.is-pinned .ct-ms li { border-top-color: var(--line-2); }
+.ms-pin.is-pinned .ct-ms li.is-passed { border-top-color: var(--accent); }
+@media (max-width: 640px) { .ms-pin.is-pinned .ct-ms li { flex-basis: 78vw; } }
