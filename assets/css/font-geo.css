@@ -1,0 +1,20 @@
+/* ==========================================================================
+   TRIAL (home page only): headings in a geometric sans like the logo.
+   To undo: remove the font-geo class from <html> and the font-geo.css link
+   (plus Montserrat in the Google Fonts URL) in index.html.
+   ========================================================================== */
+html.font-geo { --f-display: "Montserrat", "Inter Tight", system-ui, sans-serif; }
+html.font-geo h1, html.font-geo h2, html.font-geo h3, html.font-geo h4,
+html.font-geo .d-xl, html.font-geo .d-l, html.font-geo .d-m, html.font-geo .d-s { font-weight: 500; letter-spacing: -.045em; }
+html.font-geo .d-xl { font-size: clamp(3rem, 8vw, 8.4rem); line-height: .95; }
+html.font-geo .d-l  { font-size: clamp(2.4rem, 5vw, 5rem); line-height: .98; }
+html.font-geo .d-m  { font-size: clamp(2rem, 3.7vw, 3.5rem); line-height: 1; }
+html.font-geo h3 { letter-spacing: -.03em; }
+/* the accent line: same font, lighter weight, upright; the orange carries it */
+html.font-geo em, html.font-geo h1 em, html.font-geo h2 em, html.font-geo h3 em, html.font-geo .serif em,
+html.font-geo .mani__text em, html.font-geo .obook__row--b em, html.font-geo .ftr__mq-track em,
+html.font-geo .chat__hello em, html.font-geo .stmt blockquote em { font-style: normal; font-weight: 300; }
+html.font-geo .fsm__list a.fl:hover, html.font-geo .fsm__list a.fl:focus-visible, html.font-geo .fsm__list a.fl[aria-current] { font-style: normal; }
+/* big quotes and the manifesto read lighter in a sans */
+html.font-geo .stmt blockquote, html.font-geo .mani__text { font-weight: 400; letter-spacing: -.035em; }
+html.font-geo .ftr__px { font-style: normal; font-weight: 500; letter-spacing: -.02em; }
