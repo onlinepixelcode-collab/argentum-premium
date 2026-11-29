@@ -350,5 +350,19 @@
     "profile": "https://unsplash.com/@s_midili",
     "page": "https://unsplash.com/photos/uxAw5kLKfX4",
     "license": "Unsplash License"
+  },
+  {
+    "file": "assets/photo/hero-huracan.jpg",
+    "unsplashId": "uqmif1gSPUE",
+    "page": "https://unsplash.com/photos/uqmif1gSPUE",
+    "license": "Unsplash License",
+    "photographer": "Marshall Iden"
+  },
+  {
+    "file": "assets/photo/services-huracan.jpg",
+    "unsplashId": "L1aTpI053oc",
+    "page": "https://unsplash.com/photos/L1aTpI053oc",
+    "license": "Unsplash License",
+    "photographer": "Håkon Sataøen"
   }
 ]

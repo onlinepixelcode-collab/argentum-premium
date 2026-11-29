@@ -446,3 +446,20 @@ main { display: block; }
 .chat--full .chat__mic.is-off { opacity: .45; }
 .chat--full .chat__wave { display: none; }
 .chat--full .chat__mic svg, .chat--full .chat__send svg { width: 19px; height: 19px; }
+
+/* screenshot mode (?shot): everything visible, no entrance motion */
+.shot [data-reveal], .shot .hero__fade { opacity: 1 !important; transform: none !important; transition: none !important; }
+.shot .mask > .ln { transform: none !important; transition: none !important; }
+.shot [data-wipe]::before { display: none; }
+.shot [data-wipe] > img { transform: none; }
+
+/* Concierge launcher: the Argentum mark only; "Ask Argentum" slides out on hover */
+.chat-fab { width: 62px; height: 62px; padding: 0; gap: 0; justify-content: center; border-radius: 50%;
+  background: radial-gradient(120% 90% at 30% 15%, rgba(255,255,255,.22), rgba(255,255,255,0) 55%), rgba(13,13,12,.86); }
+.chat-fab__icon { width: 62px; height: 62px; background: transparent; }
+.chat-fab__icon::before { inset: 4px; }
+.chat-fab__icon img { width: 32px; height: 32px; object-fit: contain; }
+.chat-fab__tip { position: absolute; right: calc(100% + 12px); top: 50%; white-space: nowrap; padding: 10px 16px; border-radius: 999px; font-size: 14px; color: #F4F1EC;
+  background: rgba(13,13,12,.86); border: 1px solid rgba(244,241,236,.12); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  opacity: 0; transform: translate(10px, -50%); pointer-events: none; transition: opacity .35s var(--ease), transform .45s var(--ease); }
+.chat-fab:hover .chat-fab__tip, .chat-fab:focus-visible .chat-fab__tip { opacity: 1; transform: translate(0, -50%); }

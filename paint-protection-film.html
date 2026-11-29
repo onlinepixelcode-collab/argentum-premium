@@ -11,9 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
-  <link rel="stylesheet" href="assets/css/premium.css?v=1795924987">
-  <link rel="stylesheet" href="assets/css/inner.css?v=1795924987">
-  <link rel="stylesheet" href="assets/css/pages/services.css?v=1795924987">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1795942046">
+  <link rel="stylesheet" href="assets/css/inner.css?v=1795942046">
+  <link rel="stylesheet" href="assets/css/pages/cmap.css?v=1795942046">
+  <link rel="stylesheet" href="assets/css/pages/services.css?v=1795942046">
 </head>
 <body data-service="ppf" data-footer-img="assets/img/x5-exterior.jpg">
   <main id="main">
@@ -56,52 +57,16 @@
       </div>
     </section>
 
-    <section class="sec sec--alt" id="coverage" aria-labelledby="s2H">
-      <div class="wrap cov">
-        <div class="cov__plan" data-reveal>
-          <svg viewBox="0 0 640 300" role="group" aria-label="Plan view of a car showing which panels the selected PPF package covers">
-            <line class="ax" x1="10" y1="150" x2="630" y2="150"/>
-            <text class="front-tag" x="14" y="24">Front</text>
-            <g id="covPanels">
-              <path class="pn" data-p="bumper" data-name="Front bumper" tabindex="0" d="M60,80 C34,100 30,200 60,220 L92,218 L92,82 Z"/>
-              <path class="pn" data-p="bonnet-lead" data-name="Bonnet leading edge" tabindex="0" d="M92,82 L150,80 L150,220 L92,218 Z"/>
-              <path class="pn" data-p="bonnet" data-name="Full bonnet" tabindex="0" d="M150,80 L232,78 L232,222 L150,220 Z"/>
-              <path class="pn" data-p="wing" data-name="Front wing" tabindex="0" d="M92,82 L232,78 L232,52 Q160,50 110,62 Q96,68 92,82 Z"/>
-              <path class="pn" data-p="wing" data-name="Front wing" tabindex="0" d="M92,218 L232,222 L232,248 Q160,250 110,238 Q96,232 92,218 Z"/>
-              <path class="pn" data-p="mirror" data-name="Mirror" tabindex="0" d="M250,52 L266,30 L286,32 L282,52 Z"/>
-              <path class="pn" data-p="mirror" data-name="Mirror" tabindex="0" d="M250,248 L266,270 L286,268 L282,248 Z"/>
-              <path class="pn glass" d="M232,78 L290,86 L290,214 L232,222 Z"/>
-              <path class="pn" data-p="roof" data-name="Roof" tabindex="0" d="M290,86 L430,86 L430,214 L290,214 Z"/>
-              <path class="pn glass" d="M430,86 L470,82 L470,218 L430,214 Z"/>
-              <path class="pn" data-p="boot" data-name="Boot lid" tabindex="0" d="M470,82 L548,84 L548,216 L470,218 Z"/>
-              <path class="pn" data-p="rbumper" data-name="Rear bumper" tabindex="0" d="M548,84 L578,86 C600,110 600,190 578,214 L548,216 Z"/>
-              <path class="pn" data-p="door" data-name="Front door" tabindex="0" d="M232,52 L345,52 L345,86 L290,86 L232,78 Z"/>
-              <path class="pn" data-p="door" data-name="Front door" tabindex="0" d="M232,248 L345,248 L345,214 L290,214 L232,222 Z"/>
-              <path class="pn" data-p="door" data-name="Rear door" tabindex="0" d="M345,52 L450,54 L470,82 L430,86 L345,86 Z"/>
-              <path class="pn" data-p="door" data-name="Rear door" tabindex="0" d="M345,248 L450,246 L470,218 L430,214 L345,214 Z"/>
-              <path class="pn" data-p="quarter" data-name="Rear quarter panel" tabindex="0" d="M450,54 Q520,56 560,72 L578,86 L548,84 L470,82 Z"/>
-              <path class="pn" data-p="quarter" data-name="Rear quarter panel" tabindex="0" d="M450,246 Q520,244 560,228 L578,214 L548,216 L470,218 Z"/>
-              <path class="pn" data-p="hl" data-name="Headlight" tabindex="0" d="M66,86 L92,84 L92,106 L72,110 Z"/>
-              <path class="pn" data-p="hl" data-name="Headlight" tabindex="0" d="M66,214 L92,216 L92,194 L72,190 Z"/>
-              <path class="pn" data-p="tail" data-name="Tail-light" tabindex="0" d="M570,90 L582,96 L586,116 L568,112 Z"/>
-              <path class="pn" data-p="tail" data-name="Tail-light" tabindex="0" d="M570,210 L582,204 L586,184 L568,188 Z"/>
-            </g>
-          </svg>
-          <p class="cov__tip" aria-live="polite"><span><b id="covCount">0</b> panels covered</span><span id="covHover">Hover or tab to a panel</span></p>
-        </div>
-        <div class="cov__head">
+    <section class="sec sec--alt cmap-sec" id="coverage" aria-labelledby="s2H">
+      <div class="wrap">
+        <div class="sec-head">
           <div>
-            <p class="eyebrow" data-reveal><span class="n">02</span><span class="rule"></span>Choose your coverage</p>
-            <h2 class="d-m" id="s2H" data-reveal><span class="mask"><span class="ln">How much armour</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>does it need?</em></span></span></h2>
+            <p class="eyebrow" data-reveal><span class="n">02</span><span class="rule"></span>Coverage map</p>
+            <h2 class="d-l" id="s2H" data-reveal><span class="mask"><span class="ln">Choose your</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>coverage.</em></span></span></h2>
           </div>
+          <p class="lede" data-reveal style="--d:120ms">Pick a package to see exactly where the film goes, or tap any panel. Prices update for your car.</p>
         </div>
-        <div class="cov__side">
-          <div class="chips" id="covTabs" role="group" aria-label="PPF coverage" data-reveal style="--d:120ms"></div>
-          <div class="sizes" data-reveal style="--d:160ms"><span class="mono">Vehicle</span><div class="chips" id="covSize" role="group" aria-label="Vehicle size"></div></div>
-          <div class="bigprice" data-reveal style="--d:200ms" aria-live="polite"><span class="num" id="covPrice">R21,160</span><span class="mono" id="covFrom">Fixed package price</span></div>
-          <ul class="facts" id="covList" data-reveal style="--d:240ms"></ul>
-          <div class="btn-row" data-reveal style="--d:280ms"><a class="btn btn--solid" id="covReserve" href="reserve.html?service=ppf"><span>Reserve this coverage</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a><a class="btn" href="pricing.html#grp-ppf">All prices</a></div>
-        </div>
+        <div class="cmap-root" data-map="ppf" data-reveal style="--d:160ms"></div>
       </div>
     </section>
 
@@ -186,11 +151,12 @@
 
   </main>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="assets/js/data.js?v=1795924987" defer></script>
-  <script src="assets/js/store.js?v=1795924987" defer></script>
-  <script src="assets/js/compat.js?v=1795924987" defer></script>
-  <script src="assets/js/core.js?v=1795924987" defer></script>
-  <script src="assets/js/pages/service.js?v=1795924987" defer></script>
-  <script src="assets/js/pages/ppf.js?v=1795924987" defer></script>
+  <script src="assets/js/data.js?v=1795942046" defer></script>
+  <script src="assets/js/store.js?v=1795942046" defer></script>
+  <script src="assets/js/compat.js?v=1795942046" defer></script>
+  <script src="assets/js/core.js?v=1795942046" defer></script>
+  <script src="assets/js/pages/service.js?v=1795942046" defer></script>
+  <script src="assets/js/pages/cmap.js?v=1795942046" defer></script>
+  <script src="assets/js/pages/ppf.js?v=1795942046" defer></script>
 </body>
 </html>

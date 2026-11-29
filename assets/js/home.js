@@ -13,7 +13,17 @@
   const dashes = hero ? [...hero.querySelectorAll('.hero__dash i')] : [];
   const scrubbed = () => !reduce && innerWidth > 767;
   let heroP = 0;
+  const sheen = hero ? hero.querySelector('.hero__sheen') : null;
+  const solo = frames.length === 1;
+  const paintSolo = (p) => {
+    const f = frames[0]; const e = 1 - Math.pow(1 - p, 2);
+    f.style.transform = `scale(${(1.32 - .32 * e).toFixed(4)}) translate3d(${(-2 * e).toFixed(2)}%, ${(1.5 * e).toFixed(2)}%, 0)`;
+    if (sheen) { sheen.style.setProperty('--sx', (-60 + p * 120).toFixed(1) + '%'); sheen.style.setProperty('--so', Math.min(1, p * 4, (1 - p) * 3).toFixed(2)); }
+    const idx = Math.min(dashes.length - 1, Math.floor(p * dashes.length));
+    dashes.forEach((x, i) => x.classList.toggle('is-on', i <= idx));
+  };
   const paintHero = (p) => {
+    if (solo) return paintSolo(p);
     const n = frames.length, seg = 1 / n;
     frames.forEach((f, i) => {
       const local = (p - i * seg) / seg;                     // 0..1 inside this frame's slot
@@ -42,7 +52,11 @@
     const pastHero = () => d.body.classList.toggle('past-hero', hero.getBoundingClientRect().bottom < innerHeight * .9);
     addEventListener('scroll', pastHero, { passive: true }); pastHero();
     requestAnimationFrame(heroLoop);
-    if (!scrubbed() && !reduce) {
+    if (!scrubbed() && !reduce && solo) {
+      frames[0].style.transition = 'transform 12s cubic-bezier(.22,1,.36,1)'; frames[0].style.transform = 'scale(1.22)';
+      requestAnimationFrame(() => requestAnimationFrame(() => { frames[0].style.transform = 'scale(1)'; }));
+    }
+    if (!scrubbed() && !reduce && !solo) {
       let k = 0;
       setInterval(() => { if (scrubbed()) return; k = (k + 1) % frames.length; frames.forEach((f, i) => { f.style.transition = 'opacity 1.6s cubic-bezier(.22,1,.36,1), transform 8s linear'; f.style.opacity = i === k ? 1 : 0; f.style.transform = i === k ? 'scale(1.08)' : 'scale(1)'; }); dashes.forEach((x, i) => x.classList.toggle('is-on', i <= k)); }, 6000);
     }

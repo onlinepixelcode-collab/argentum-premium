@@ -306,3 +306,16 @@
 }
 @media (max-width: 767px) and (max-height: 700px) { .s3d__copy .copy { display: none; } }
 @media (prefers-reduced-motion: reduce) { .s3d { height: auto; } .s3d__stage { position: relative; } .s3d__hint { display: none; } }
+
+/* hero: one photograph that pulls back on scroll while a band of light sweeps across the paint */
+.hero { height: 220svh; }
+.hero__frame--solo { opacity: 1 !important; transform-origin: 30% 46%; }
+.hero__frame--solo img { object-position: var(--pos, 58% 50%); }
+.hero__sheen { position: absolute; inset: -20% -40%; z-index: -2; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.0) 42%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 58%, transparent 62%);
+  transform: translateX(var(--sx, -60%)); opacity: var(--so, 0); }
+.hero__stage::before { background: linear-gradient(90deg, rgba(13,13,12,.82) 0%, rgba(13,13,12,.35) 38%, rgba(13,13,12,0) 60%), linear-gradient(180deg, rgba(13,13,12,.5) 0%, rgba(13,13,12,0) 20%, rgba(13,13,12,0) 60%, rgba(13,13,12,.85) 96%); }
+@media (max-width: 767px) {
+  .hero__frame--solo img { object-position: 62% 50%; }
+  .hero__stage::before { background: linear-gradient(180deg, rgba(13,13,12,.55) 0%, rgba(13,13,12,0) 22%, rgba(13,13,12,.2) 45%, rgba(13,13,12,.92) 74%); }
+}

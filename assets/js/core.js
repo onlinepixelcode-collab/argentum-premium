@@ -7,6 +7,8 @@
   'use strict';
   const d = document, root = d.documentElement;
   root.classList.remove('no-js');
+  // ?shot: screenshot mode for automated checks, shows everything without scroll animations
+  if (/[?&]shot\b/.test(location.search)) { root.classList.add('shot', 'intro-seen'); try { sessionStorage.setItem('agp.consent', '1'); localStorage.setItem('agp.consent', 'essential'); } catch (e) {} }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const page = (location.pathname.split('/').pop() || 'index.html');
 
@@ -52,6 +54,7 @@
     ['studio.html', 'About Argentum', 'assets/photo/about-hero.jpg'],
     ['pricing.html', 'Pricing', 'assets/photo/beading-black.jpg'],
     ['courtesy-fleet.html', 'Courtesy cars', 'assets/photo/garage-porsche.jpg'],
+    ['care.html', 'Care & maintenance', 'assets/photo/beading-black.jpg'],
     ['contact.html', 'Contact', 'assets/photo/matte-headlight.jpg'],
   ];
   const cur = (href) => href === page ? ' aria-current="page"' : '';
@@ -186,6 +189,7 @@
         <li><a href="case-files.html">Portfolio</a></li>
         <li><a href="studio.html">About Argentum</a></li>
         <li><a href="pricing.html">Pricing</a></li>
+        <li><a href="care.html">Care &amp; maintenance</a></li>
         <li><a href="my-garage.html">My Garage</a></li>
       </ul></div>
       <div><h4>Talk to us</h4>
@@ -200,7 +204,7 @@
     <div class="ftr__mq" aria-hidden="true"><div class="ftr__mq-track">${('<span>Argentum <i></i> <em>Bespoke Motorworks</em> <i></i></span>').repeat(4)}</div></div>
     <div class="ftr__bottom">
       <span>© ${new Date().getFullYear()} Argentum Bespoke Motorworks</span>
-      <span>Website by Pixel Code</span>
+      <span>Made with 🧡 by Pixel Code</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="#main" data-top>Back to top</a></nav>
     </div>`;
   d.body.appendChild(ftr);
@@ -231,7 +235,8 @@
   /* ---------- concierge ---------- */
   const fab = d.createElement('button');
   fab.className = 'chat-fab'; fab.type = 'button'; fab.dataset.chat = '';
-  fab.innerHTML = `<span class="chat-fab__icon">${I.spark}</span>Ask Argentum`;
+  fab.setAttribute('aria-label', 'Ask Argentum');
+  fab.innerHTML = '<span class="chat-fab__icon"><img src="assets/brand/mark.png" alt="" width="30" height="30"></span><span class="chat-fab__tip" aria-hidden="true">Ask Argentum</span>';
   d.body.appendChild(fab);
   const chat = d.createElement('div');
   chat.className = 'chat chat--simple'; chat.id = 'chatSimple'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Argentum Concierge');
@@ -306,7 +311,7 @@
 
   /* ---------- smooth scroll ---------- */
   const startLenis = () => {
-    if (reduce || !window.Lenis || matchMedia('(hover: none)').matches) return;
+    if (reduce || !window.Lenis || matchMedia('(hover: none)').matches || root.classList.contains('shot')) return;
     const lenis = new window.Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true, wheelMultiplier: .95 });
     window.__lenis = lenis;
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };

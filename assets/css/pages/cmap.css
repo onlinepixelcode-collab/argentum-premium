@@ -1,0 +1,79 @@
+/* ==========================================================================
+   ARGENTUM PREMIUM: coverage map
+   A studio render of the car in the middle, the zones as callouts on either
+   side with hairline leader lines. Hover or tap a callout and the car shows
+   that zone lit in orange (renders from the 3D Studio). PPF packages light
+   several zones at once and price themselves by vehicle size.
+   ========================================================================== */
+.cmap-sec .sec-head { margin-bottom: clamp(32px, 4vw, 56px); }
+.cmap { position: relative; display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 8fr) minmax(0, 3.2fr); gap: clamp(18px, 2.6vw, 44px); align-items: center; }
+.cmap__col { display: grid; gap: 8px; position: relative; z-index: 2; }
+.cmap__it { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; width: 100%; padding: 8px; border-radius: 3px; text-align: left; color: var(--ink); border: 1px solid transparent; transition: background-color .4s var(--ease), border-color .4s var(--ease), opacity .4s var(--ease); }
+.cmap__col--r .cmap__it { grid-template-columns: minmax(0, 1fr) 64px; text-align: right; }
+.cmap__col--r .cmap__thumb { order: 2; }
+.cmap__thumb { width: 64px; height: 48px; border-radius: 2px; background: var(--card) center / cover no-repeat; border: 1px solid var(--line); position: relative; overflow: hidden; }
+.cmap__it b { display: block; font: 300 clamp(1.05rem, 1.25vw, 1.25rem)/1.15 var(--f-display); letter-spacing: -.01em; }
+.cmap__it .mono { display: block; margin-top: 5px; font-size: 11px; color: var(--muted); }
+.cmap__it:hover, .cmap__it:focus-visible { background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.cmap__it.is-on { border-color: var(--line-2); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.cmap__it.is-on .mono { color: var(--accent-ink); }
+.cmap__it.is-on .cmap__thumb { border-color: var(--accent); }
+.cmap.has-pkg .cmap__it:not(.is-on) { opacity: .42; }
+
+.cmap__stage { position: relative; margin: 0; aspect-ratio: 16 / 10; border-radius: 3px; overflow: hidden; background: #ECEAE6; isolation: isolate; }
+.cmap__stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s var(--ease); }
+.cmap__stage img.is-on { opacity: 1; }
+.cmap__stage img.is-photo { transform: scale(1.04); transition: opacity .6s var(--ease), transform 1.6s var(--ease); }
+.cmap__stage img.is-photo.is-on { transform: none; }
+.cmap__dot { position: absolute; z-index: 3; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; border: 1px solid rgba(17,17,16,.35); box-shadow: 0 2px 8px rgba(0,0,0,.25); transition: transform .4s var(--ease), opacity .4s, background-color .3s; cursor: pointer; padding: 0; }
+.cmap__dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--accent); opacity: 0; transform: scale(.6); transition: opacity .3s, transform .4s var(--ease); }
+.cmap__dot.is-on { background: var(--accent); border-color: #fff; transform: scale(1.15); }
+.cmap__dot.is-on::after { opacity: 1; transform: scale(1); animation: cmapPing 2.4s var(--ease) infinite; }
+.cmap__dot.is-hidden { opacity: 0; pointer-events: none; }
+@keyframes cmapPing { 0% { transform: scale(1); opacity: .9; } 80%, 100% { transform: scale(2.1); opacity: 0; } }
+.cmap__label { position: absolute; left: 14px; top: 12px; z-index: 3; font: 400 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(17,17,16,.55); background: rgba(255,255,255,.7); padding: 6px 9px; border-radius: 2px; }
+.cmap__label.on-photo { color: rgba(244,241,236,.85); background: rgba(13,13,12,.45); }
+
+/* leader lines drawn across the whole map */
+.cmap__lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.cmap__lines path { fill: none; stroke: var(--line-2); stroke-width: 1; transition: stroke .3s, opacity .4s; }
+.cmap__lines path.is-on { stroke: var(--accent); stroke-width: 1.2; }
+.cmap__lines path.is-off { opacity: 0; }
+.cmap__lines circle { fill: var(--line-2); } .cmap__lines circle.is-on { fill: var(--accent); }
+
+/* details under the map */
+.cmap__info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px 48px; align-items: end; margin-top: clamp(28px, 3.4vw, 48px); padding-top: 26px; border-top: 1px solid var(--line); }
+.cmap__info h3 { font-size: clamp(1.6rem, 2.4vw, 2.3rem); }
+.cmap__info p { margin-top: 10px; max-width: 58ch; }
+.cmap__info .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.cmap__price { text-align: right; display: grid; justify-items: end; gap: 6px; }
+.cmap__price .num { font-size: clamp(2rem, 3vw, 2.8rem); line-height: 1; }
+.cmap__price .mono { color: var(--muted); }
+.cmap__price .btn { margin-top: 10px; }
+
+/* package + size bar */
+.cmap__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 28px; margin-bottom: clamp(22px, 2.6vw, 34px); }
+.cmap__bar .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cmap__bar .grp > .mono { color: var(--muted); margin-right: 4px; }
+.cmap__bar .chip small { font: 400 11px/1 var(--f-mono); letter-spacing: .08em; color: var(--muted); margin-left: 4px; }
+.cmap__bar .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
+
+@media (max-width: 1100px) and (min-width: 901px) {
+  .cmap { grid-template-columns: minmax(0, 2.6fr) minmax(0, 7fr) minmax(0, 2.6fr); }
+  .cmap__it { grid-template-columns: 1fr; } .cmap__col--r .cmap__it { grid-template-columns: 1fr; }
+  .cmap__thumb { display: none; }
+}
+@media (max-width: 900px) {
+  .cmap { grid-template-columns: 1fr; gap: 14px; }
+  .cmap__stage { order: -1; }
+  .cmap__lines { display: none; }
+  .cmap__col { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 2px var(--gut); }
+  .cmap__col::-webkit-scrollbar { display: none; }
+  .cmap__it, .cmap__col--r .cmap__it { flex: 0 0 auto; width: auto; grid-template-columns: 52px auto; text-align: left; scroll-snap-align: start; border-color: var(--line); padding: 6px 12px 6px 6px; }
+  .cmap__col--r .cmap__thumb { order: 0; }
+  .cmap__thumb { width: 52px; height: 40px; }
+  .cmap__it .mono { display: none; }
+  .cmap__info { grid-template-columns: 1fr; }
+  .cmap__price { text-align: left; justify-items: start; }
+  .cmap__dot { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+}

@@ -968,7 +968,7 @@ totalEmissiveRadiance += uSweepCol * exp(-pow((agT - uSweep) / 0.045, 2.0)) * 0.
   m = max(m, agHead * ((uFocOn > 0.5) ? uFocHead : 0.0));
   float edge = clamp(fwidth(m) * 2.2, 0.0, 1.0);
   float k = (uDbg >= 0.0) ? 1.0 : uFocOn;
-  if (uDbg >= 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, uHiCol, m * 0.5);
+  if (uDbg >= 0.0) { diffuseColor.rgb = mix(diffuseColor.rgb, uHiCol, m * 0.94); roughnessFactor = mix(roughnessFactor, 0.3, m); }
   totalEmissiveRadiance += uHiCol * (edge * 1.6 + m * 0.08) * k;
 }`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>

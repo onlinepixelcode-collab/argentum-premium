@@ -150,7 +150,7 @@
   <tr><td class="px" align="center" style="padding:24px 40px 30px 40px;border-top:1px solid ${T.line};font-family:${font};font-size:12px;line-height:19px;color:${T.muted};">
     You are receiving this because you reserved a slot with ${B.name}.<br>
     <a href="${abs('my-garage.html')}" target="_blank" style="color:${T.muted};text-decoration:underline;">Manage your booking</a> &nbsp;·&nbsp; <a href="${abs('privacy.html')}" target="_blank" style="color:${T.muted};text-decoration:underline;">Privacy</a> &nbsp;·&nbsp; <a href="${abs('terms.html')}" target="_blank" style="color:${T.muted};text-decoration:underline;">Terms</a>
-    <p style="margin:16px 0 0 0;${lab()}font-size:10px;">Website by Pixel Code</p>
+    <p style="margin:16px 0 0 0;${lab()}font-size:10px;">Made with 🧡 by Pixel Code</p>
   </td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
