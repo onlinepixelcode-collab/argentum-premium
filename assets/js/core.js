@@ -205,7 +205,7 @@
     <div class="ftr__bottom">
       <span>© ${new Date().getFullYear()} Argentum Bespoke Motorworks</span>
       <span>Made with 🧡 by Pixel Code</span>
-      <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="#main" data-top>Back to top</a></nav>
+      <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
     </div>`;
   d.body.appendChild(ftr);
 
