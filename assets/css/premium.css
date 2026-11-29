@@ -524,3 +524,26 @@ main { display: block; }
   .ftr__bottom nav { justify-self: auto; justify-content: center; }
 }
 @media (min-width: 900px) { .ftr__bottom { padding-right: calc(var(--gut) + 84px); } }
+
+/* footer "Come and see the studio" band on solid logo orange (both themes) */
+.ftr__cta, :root[data-theme="light"] .ftr__cta { background: #FF4E00; color: #111110; min-height: min(560px, 72svh); }
+.ftr__cta img { opacity: .22; mix-blend-mode: multiply; filter: grayscale(1) contrast(1.1); }
+.ftr__cta::before, :root[data-theme="light"] .ftr__cta::before { background: linear-gradient(0deg, rgba(255,78,0,.85) 0%, rgba(255,78,0,.2) 60%, rgba(255,78,0,.55)); }
+.ftr__cta h2, :root[data-theme="light"] .ftr__cta h2 { color: #111110; }
+.ftr__cta h2 em, :root[data-theme="light"] .ftr__cta h2 em { color: #FFF6EE; }
+.ftr__cta .eyebrow { color: rgba(17,17,16,.72); }
+.ftr__cta .eyebrow .rule { background: rgba(17,17,16,.5); }
+.ftr__cta .btn--light { background: #111110; color: #FFF6EE; border-color: #111110; }
+.ftr__cta .btn--light:hover { background: #FFF6EE; color: #111110; border-color: #FFF6EE; }
+.ftr__cta .btn--ghost-light { color: #111110; border-color: rgba(17,17,16,.45); }
+.ftr__cta .btn--ghost-light:hover { background: #111110; color: #FFF6EE; border-color: #111110; }
+
+/* bigger logo in the header and footer */
+.hdr__logo img { height: 54px; }
+.ftr__brand img { height: 68px; }
+@media (max-width: 899px) { .hdr__logo img { height: 42px; } }
+@media (max-width: 640px) { .ftr__brand img { height: 58px; } }
+/* orange footer band: flat orange, no photo */
+.ftr__cta img { display: none; }
+.ftr__cta::before, :root[data-theme="light"] .ftr__cta::before { display: none; }
+.ftr__cta, :root[data-theme="light"] .ftr__cta { min-height: 0; padding-top: clamp(80px, 11vw, 160px); padding-bottom: clamp(64px, 8vw, 120px); }

@@ -223,3 +223,7 @@ body.no-photo .hdr:not(.is-solid) .lg-light { display: block; }
 .thero--photo h1 em { color: #FF4E00; }
 /* brighter photos (the yellow-orange bonnet on Ceramic) get a deeper scrim so the orange headline word reads */
 .phero--deep::before { background: linear-gradient(0deg, rgba(13,13,12,.95) 10%, rgba(13,13,12,.62) 58%, rgba(13,13,12,.7)); }
+
+/* text fields with suggestions (Reserve: make) must read as typeable, not as a dropdown */
+input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
+input[list]::-webkit-list-button { display: none !important; }

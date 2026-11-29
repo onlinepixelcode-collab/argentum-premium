@@ -221,3 +221,42 @@
 .vi-side .facts li > :last-child { overflow-wrap: anywhere; }
 @media (max-width: 1000px) { .vi-ep { grid-template-columns: 1fr; } .vi-side { position: static; grid-template-columns: 1fr 1fr; } }
 @media (max-width: 640px) { .vi-side { grid-template-columns: 1fr; } .vi-device.is-mobile { border-width: 6px; border-radius: 26px; } .vi-ctrls .field { min-width: 0; width: 100%; } }
+
+/* ==========================================================================
+   CONTACT: live map as the page banner (as on the first site)
+   ========================================================================== */
+.phero--map { background: #0D0D0C; }
+.phero__map { position: absolute; inset: 0; z-index: -2; background: #141413; }
+.phero__map.leaflet-container { font: 400 12px/1.4 var(--f-body); background: #141413; }
+.phero__map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(.72) contrast(1.12); }
+.phero__map .leaflet-tile-container img { width: 256.6px !important; height: 256.6px !important; }
+/* darken where the text sits: the left side on desktop, the bottom on phones */
+.phero--map::before { pointer-events: none; z-index: 400;
+  background: linear-gradient(90deg, rgba(13,13,12,.94) 0%, rgba(13,13,12,.72) 34%, rgba(13,13,12,0) 62%),
+              linear-gradient(0deg, rgba(13,13,12,.9) 0%, rgba(13,13,12,0) 38%),
+              linear-gradient(180deg, rgba(13,13,12,.75) 0%, rgba(13,13,12,0) 22%); }
+.phero--map .phero__in { position: relative; z-index: 500; pointer-events: none; }
+.phero--map .phero__in a, .phero--map .phero__in button, .phero--map .phero__in .spec { pointer-events: auto; }
+.phero__map .leaflet-control-container { position: relative; z-index: 600; }
+.phero__map .leaflet-bottom.leaflet-right { bottom: clamp(44px, 7vh, 88px); right: var(--gut); }
+.phero__map .leaflet-bar { border: 1px solid rgba(244,241,236,.22); border-radius: 999px; overflow: hidden; box-shadow: none; }
+.phero__map .leaflet-bar a { width: 40px; height: 40px; line-height: 38px; background: rgba(13,13,12,.7); color: #F4F1EC; border-bottom-color: rgba(244,241,236,.14); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.phero__map .leaflet-bar a:hover { background: #F4F1EC; color: #111110; }
+.phero__map .leaflet-control-attribution { background: rgba(13,13,12,.6); color: rgba(244,241,236,.55); padding: 2px 8px; }
+.phero__map .leaflet-control-attribution a { color: rgba(244,241,236,.8); }
+.phero__map .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 10px 0 0; border-radius: 999px; }
+.phero__map .leaflet-marker-pane { z-index: 450; }
+.phero__map .vi-pin__dot { left: -9px; top: -9px; width: 18px; height: 18px; background: #FF4E00; box-shadow: 0 0 0 5px rgba(13,13,12,.85), 0 0 26px 6px rgba(255,78,0,.55); }
+.phero__map .vi-pin__ring { left: -30px; top: -30px; width: 60px; height: 60px; border-color: #FF4E00; }
+.phero__map .vi-pin__ring--2 { animation-delay: 1.4s; }
+.phero__map .vi-pin__lab { left: 24px; top: -17px; color: #F4F1EC; background: rgba(13,13,12,.78); border: 1px solid rgba(244,241,236,.16); font: 400 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; cursor: pointer; }
+@media (max-width: 900px) {
+  .phero--map::before { background: linear-gradient(0deg, rgba(13,13,12,.96) 0%, rgba(13,13,12,.85) 42%, rgba(13,13,12,.1) 70%), linear-gradient(180deg, rgba(13,13,12,.7) 0%, rgba(13,13,12,0) 20%); }
+  .phero__map .leaflet-bottom.leaflet-right { display: none; }
+}
+/* keep the email address on one line on phones */
+@media (max-width: 560px) { .vi-rows .v { font-size: clamp(1.05rem, 5.2vw, 1.35rem); overflow-wrap: normal; white-space: nowrap; } }
+@media (max-width: 900px) {
+  .phero--map { padding-top: calc(var(--nav-h) + 34svh); min-height: 0; }
+  .phero--map::before { background: linear-gradient(0deg, rgba(13,13,12,.97) 0%, rgba(13,13,12,.9) 52%, rgba(13,13,12,.15) 78%), linear-gradient(180deg, rgba(13,13,12,.65) 0%, rgba(13,13,12,0) 16%); }
+}

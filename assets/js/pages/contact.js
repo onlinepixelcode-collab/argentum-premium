@@ -14,7 +14,7 @@
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
   const DIR = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent('83 Intersite Avenue, Flamingo Business Park, Durban')}`;
 
-  $('#dirBtn').href = DIR; $('#dirBtn2').href = DIR; $('#mapsBtn').href = B.maps;
+  [['#dirBtn', DIR], ['#dirBtn2', DIR], ['#mapsBtn', B.maps]].forEach(([q, h]) => { const a = $(q); if (a) a.href = h; });
 
   /* ---------- reach-us rows ---------- */
   const rows = [
@@ -71,9 +71,7 @@
       <ul class="vi-days">${tiles}</ul>
       <p class="vi-hours__foot">${esc(B.hoursNote || '')}${B.hoursNote ? ' · ' : ''}Closed on public holidays · Durban time</p>`;
   }
-  renderHours();
-  setInterval(renderHours, 60000);
-  if (S && S.on) S.on('settings', renderHours);
+  if ($('#hoursCard')) { renderHours(); setInterval(renderHours, 60000); if (S && S.on) S.on('settings', renderHours); }
 
   /* ---------- form ---------- */
   const TOPICS = [['ppf', 'Paint protection film'], ['ceramic', 'Ceramic coating'], ['wrap', 'Vinyl wrap'], ['detailing', 'Detailing & correction'], ['fleet', 'Dealer / fleet'], ['other', 'Something else']];
@@ -115,18 +113,21 @@
     if (mapDone) return; mapDone = true;
     const el = $('#map');
     if (!window.L) { el.innerHTML = `<div class="vi-nomap"><a class="btn" href="${esc(B.maps)}" target="_blank" rel="noopener"><span>Open the map in Google Maps</span></a></div>`; return; }
-    const m = window.L.map(el, { zoomControl: false, scrollWheelZoom: false, attributionControl: true }).setView([LAT, LNG], 15);
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const m = window.L.map(el, { zoomControl: false, scrollWheelZoom: false, dragging: !touch, tap: false, attributionControl: true, zoomSnap: 0.25 }).setView([LAT, LNG], innerWidth > 900 ? 15.25 : 15);
     window.L.control.zoom({ position: 'bottomright' }).addTo(m);
     window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
-    const icon = window.L.divIcon({ className: '', html: '<div class="vi-pin"><span class="vi-pin__ring"></span><span class="vi-pin__dot"></span><span class="vi-pin__lab">Argentum · Unit 11</span></div>', iconSize: [0, 0] });
+    const icon = window.L.divIcon({ className: '', html: '<div class="vi-pin"><span class="vi-pin__ring"></span><span class="vi-pin__ring vi-pin__ring--2"></span><span class="vi-pin__dot"></span><span class="vi-pin__lab">Argentum · Unit 11</span></div>', iconSize: [0, 0] });
     window.L.marker([LAT, LNG], { icon, keyboard: true, title: B.name, alt: B.name }).addTo(m).on('click', () => window.open(DIR, '_blank', 'noopener'));
+    // place the pin beside the headline: right of it on desktop, above it on phones
+    const place = () => { m.invalidateSize(); m.setView([LAT, LNG], m.getZoom(), { animate: false }); const w = el.clientWidth, h = el.clientHeight; if (innerWidth > 900) m.panBy([-w * 0.24, h * 0.06], { animate: false }); else { const navH = 68, target = navH + innerHeight * 0.17; m.panBy([w * 0.2, h / 2 - target], { animate: false }); } };
+    place();
     m.on('click', () => m.scrollWheelZoom.enable());
-    addEventListener('resize', () => m.invalidateSize());
-    setTimeout(() => m.invalidateSize(), 600);
+    let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(place, 200); });
+    setTimeout(place, 600);
   }
   // build the map when it comes near the viewport
-  const mio = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { map(); mio.disconnect(); } }, { rootMargin: '400px 0px' });
-  mio.observe($('#map'));
+  if (window.L) map(); else addEventListener('load', map);
 
   /* ---------- structured data (hours left out until the studio confirms them) ---------- */
   const ld = document.createElement('script'); ld.type = 'application/ld+json';
