@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
   <link rel="preload" as="image" href="assets/photo/matte-side.jpg" media="(min-width: 768px)">
   <link rel="preload" as="image" href="assets/photo/matte-led.jpg" media="(max-width: 767px)">
-  <link rel="stylesheet" href="assets/css/premium.css?v=1795921687">
-  <link rel="stylesheet" href="assets/css/home.css?v=1795921687">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1795923030">
+  <link rel="stylesheet" href="assets/css/home.css?v=1795923030">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"AutoRepair","name":"Argentum Bespoke Motorworks","telephone":"+27310125316","email":"info@argentumbespoke.co.za","address":{"@type":"PostalAddress","streetAddress":"83 Intersite Avenue, Unit 11, Flamingo Business Park","addressLocality":"Durban","postalCode":"4001","addressCountry":"ZA"},"areaServed":["Durban","Umhlanga","KwaZulu-Natal"],"sameAs":["https://www.instagram.com/argentum_za/","https://www.tiktok.com/@argentum_za"]}
   </script>
@@ -131,11 +131,42 @@
       </div>
     </section>
 
-    <!-- 04 the studio -->
-    <section class="sec" id="studio" aria-labelledby="stuH">
+
+    <!-- 04 inside the film: pinned, the layers separate as you scroll -->
+    <section class="film" id="film" aria-labelledby="filmH">
+      <div class="film__stage">
+        <div class="wrap film__grid">
+          <div class="film__copy">
+            <p class="eyebrow"><span class="n">04</span><span class="rule"></span>Inside the film</p>
+            <h2 class="d-l" id="filmH"><span class="mask is-in"><span class="ln">Five layers.</span></span><span class="mask is-in"><span class="ln"><em>One invisible shield.</em></span></span></h2>
+            <p class="copy">Paint protection film adds a clear, flexible armour over your paint. Scroll to take it apart.</p>
+            <ol class="film__list" aria-label="Layers from the top down">
+              <li data-l="4"><span class="mono">05</span><div><b>Self-healing top coat</b><span>Light swirls and scratches disappear with heat from the sun.</span></div></li>
+              <li data-l="3"><span class="mono">04</span><div><b>Polyurethane film</b><span>Tough, flexible and optically clear. It takes the stone chips.</span></div></li>
+              <li data-l="2"><span class="mono">03</span><div><b>Adhesive</b><span>Holds firm for years and releases cleanly when removed.</span></div></li>
+              <li data-l="1"><span class="mono">02</span><div><b>Factory clear coat</b><span>The car's own gloss, now kept out of harm's way.</span></div></li>
+              <li data-l="0"><span class="mono">01</span><div><b>Your paint</b><span>Untouched underneath, exactly as it left the factory.</span></div></li>
+            </ol>
+          </div>
+          <div class="film__vis" aria-hidden="true">
+            <div class="film__stack">
+              <i class="ly ly--paint" style="--i:0"><em>Paint</em></i>
+              <i class="ly ly--clear" style="--i:1"><em>Clear coat</em></i>
+              <i class="ly ly--glue" style="--i:2"><em>Adhesive</em></i>
+              <i class="ly ly--film" style="--i:3"><em>Film</em></i>
+              <i class="ly ly--top" style="--i:4"><em>Top coat</em><b class="chip-hit"></b></i>
+            </div>
+          </div>
+        </div>
+        <div class="film__bar wrap" aria-hidden="true"><span class="mono">Scroll to separate</span><i><b></b></i></div>
+      </div>
+    </section>
+
+    <!-- 05 the studio -->
+    <section class="sec sec--alt" id="studio" aria-labelledby="stuH">
       <div class="wrap stu">
         <div>
-          <p class="eyebrow" data-reveal><span class="n">04</span><span class="rule"></span>The Studio</p>
+          <p class="eyebrow" data-reveal><span class="n">05</span><span class="rule"></span>The Studio</p>
           <h2 class="d-l" id="stuH" data-reveal><span class="mask"><span class="ln">Choose a finish.</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>See it on the car.</em></span></span></h2>
           <p class="copy" data-reveal style="--d:120ms">Pick a colour and a film, turn the car in 3D, and leave with a quote before you visit.</p>
           <div class="stu__sw" role="radiogroup" aria-label="Preview colour" data-reveal style="--d:180ms">
@@ -163,12 +194,35 @@
       </div>
     </section>
 
-    <!-- 05 portfolio -->
+
+    <!-- 06 finishes: pinned horizontal strip -->
+    <section class="hz" id="finishes" aria-labelledby="hzH">
+      <div class="hz__stage">
+        <div class="wrap hz__head">
+          <div>
+            <p class="eyebrow"><span class="n">06</span><span class="rule"></span>Finishes</p>
+            <h2 class="d-l" id="hzH"><span class="mask is-in"><span class="ln">Finishes we're</span></span><span class="mask is-in"><span class="ln"><em>known for.</em></span></span></h2>
+          </div>
+          <div class="hz__meta"><span class="mono" id="hzCount">01 / 06</span><i class="hz__prog"><b></b></i></div>
+        </div>
+        <div class="hz__track" id="hzTrack">
+          <article class="hz__slide"><figure class="hz__img"><img src="assets/photo/fin-orange-side.jpg" alt="Gloss orange paint under clear paint protection film" loading="lazy"></figure><p class="mono">01 · Paint protection film</p><h3>Gloss PPF</h3><p>Invisible on any colour, and the paint keeps its depth.</p></article>
+          <article class="hz__slide"><figure class="hz__img"><img src="assets/photo/matte-mirror.jpg" alt="Matte black mirror and door in stealth film" loading="lazy"></figure><p class="mono">02 · Paint protection film</p><h3>Stealth matte</h3><p>A satin film that turns any gloss paint into a matte finish.</p></article>
+          <article class="hz__slide"><figure class="hz__img"><img src="assets/photo/beading-red.jpg" alt="Water beading on a red ceramic-coated bonnet" loading="lazy"></figure><p class="mono">03 · Ceramic coating</p><h3>Liquid glass</h3><p>Deep gloss and water that beads and rolls straight off.</p></article>
+          <article class="hz__slide"><figure class="hz__img"><img src="assets/photo/fin-huracan.jpg" alt="Supercar bonnet in a dark satin wrap" loading="lazy"></figure><p class="mono">04 · Vinyl wrap</p><h3>Colour change</h3><p>Gloss, satin or matte cast film over protected paint.</p></article>
+          <article class="hz__slide"><figure class="hz__img"><img src="assets/photo/headlight-black.jpg" alt="Headlight with a smoked film" loading="lazy"></figure><p class="mono">05 · Glass &amp; lights</p><h3>Smoked lights</h3><p>A medium smoke across the front lights, still road legal.</p></article>
+          <article class="hz__slide"><figure class="hz__img"><img src="assets/photo/fin-964-paint.jpg" alt="Close-up of corrected classic paint" loading="lazy"></figure><p class="mono">06 · Detailing</p><h3>Paint correction</h3><p>Swirls and haze polished out to reveal the true finish.</p></article>
+          <a class="hz__end" href="services.html"><span class="mono">All services</span><span class="d-s">See every <em>finish.</em></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 portfolio -->
     <section class="sec sec--alt" id="work" aria-labelledby="pfH">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="eyebrow" data-reveal><span class="n">05</span><span class="rule"></span>Portfolio</p>
+            <p class="eyebrow" data-reveal><span class="n">07</span><span class="rule"></span>Portfolio</p>
             <h2 class="d-l" id="pfH" data-reveal><span class="mask"><span class="ln">Fresh from</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>the studio.</em></span></span></h2>
           </div>
           <a class="link-u" href="case-files.html" data-reveal>Full portfolio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
@@ -183,12 +237,12 @@
       </div>
     </section>
 
-    <!-- 06 your visit -->
+    <!-- 08 your visit -->
     <section class="sec" id="visit" aria-labelledby="visitH">
       <div class="wrap">
         <div class="sec-head">
           <div>
-            <p class="eyebrow" data-reveal><span class="n">06</span><span class="rule"></span>Your visit</p>
+            <p class="eyebrow" data-reveal><span class="n">08</span><span class="rule"></span>Your visit</p>
             <h2 class="d-l" id="visitH" data-reveal><span class="mask"><span class="ln">Drop it off.</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>Drive away new.</em></span></span></h2>
           </div>
           <p class="lede" data-reveal style="--d:120ms">Every car follows the same four steps, and you can follow each one live in My Garage.</p>
@@ -206,11 +260,11 @@
       </div>
     </section>
 
-    <!-- 07 films + partners -->
+    <!-- 09 films + partners -->
     <section class="sec sec--alt sec--tight" aria-labelledby="trustH">
       <div class="wrap trust">
         <div data-reveal>
-          <p class="eyebrow"><span class="n">07</span><span class="rule"></span>Films we fit</p>
+          <p class="eyebrow"><span class="n">09</span><span class="rule"></span>Films we fit</p>
           <h2 class="sr-only" id="trustH">Film brands and partners</h2>
           <p>Trusted by BMW Umhlanga, BMW Durban South and Lexus Umhlanga.</p>
         </div>
@@ -226,7 +280,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="assets/js/core.js?v=1795921687" defer></script>
-  <script src="assets/js/home.js?v=1795921687" defer></script>
+  <script src="assets/js/core.js?v=1795923030" defer></script>
+  <script src="assets/js/home.js?v=1795923030" defer></script>
 </body>
 </html>

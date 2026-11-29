@@ -19,7 +19,10 @@
     // [day index 0=Sun..6=Sat] -> [open, close] or null. Hours still to be confirmed with the studio.
     hours: { 0: null, 1: ['08:00', '17:00'], 2: ['08:00', '17:00'], 3: ['08:00', '17:00'], 4: ['08:00', '17:00'], 5: ['08:00', '17:00'], 6: ['08:00', '13:00'] },
   };
-  window.AG = Object.assign(window.AG || {}, { BIZ });
+  // data.js (when loaded first) owns AG.BIZ; core only adds what is missing and exposes the weekly hours map.
+  window.AG = window.AG || {};
+  if (!window.AG.BIZ) window.AG.BIZ = BIZ;
+  window.AG.HOURS = BIZ.hours;
 
   const I = {
     arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>',
@@ -231,7 +234,7 @@
   fab.innerHTML = `<span class="chat-fab__icon">${I.spark}</span>Ask Argentum`;
   d.body.appendChild(fab);
   const chat = d.createElement('div');
-  chat.className = 'chat'; chat.id = 'chat'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Argentum Concierge');
+  chat.className = 'chat chat--simple'; chat.id = 'chatSimple'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Argentum Concierge');
   const SUGG = [
     ['What does PPF cost for my car?', 'Paint protection film starts at R10,695 for a quarter front and R21,160 for a full front. A full body starts at R48,875. <a href="pricing.html">See every package</a>.'],
     ['PPF or ceramic coating?', 'PPF is a physical film that stops stone chips and scratches. Ceramic is a hard glass layer that adds gloss and makes washing easier. Many clients pair film on the front with ceramic everywhere else.'],
@@ -240,13 +243,13 @@
   ];
   chat.innerHTML = `
     <div class="chat__head"><div><b>Argentum Concierge</b><small>Replies instantly · the team follows up</small></div><button class="chat__close" type="button" aria-label="Close concierge">${I.close}</button></div>
-    <div class="chat__body" id="chatBody" aria-live="polite">
+    <div class="chat__body" id="chatBodyS" aria-live="polite">
       <p class="chat__hello">Good day.<br><em>How can we help?</em></p>
       ${SUGG.map(([q], i) => `<button class="chat__sugg" type="button" data-q="${i}">${q}${I.arrow}</button>`).join('')}
     </div>
-    <form class="chat__form" autocomplete="off"><label class="sr-only" for="chatIn">Ask a question</label><input id="chatIn" placeholder="Ask about your car…"><button type="submit" aria-label="Send">${I.send}</button></form>`;
+    <form class="chat__form" autocomplete="off"><label class="sr-only" for="chatInS">Ask a question</label><input id="chatInS" placeholder="Ask about your car…"><button type="submit" aria-label="Send">${I.send}</button></form>`;
   d.body.appendChild(chat);
-  const body = chat.querySelector('#chatBody');
+  const body = chat.querySelector('#chatBodyS');
   const say = (txt, who) => { const m = d.createElement('div'); m.className = 'chat__msg chat__msg--' + who; m.innerHTML = txt; body.appendChild(m); body.scrollTop = body.scrollHeight; };
   const answer = (q) => {
     const s = q.toLowerCase();
@@ -254,7 +257,28 @@
     setTimeout(() => say(SUGG[pick][1], 'bot'), 420);
   };
   const openChat = (o) => { chat.classList.toggle('is-open', o); if (o) setTimeout(() => chat.querySelector('input').focus(), 300); };
-  d.addEventListener('click', (e) => { if (e.target.closest('[data-chat]')) openChat(true); });
+  // The full Concierge (books, quotes, tracks against the demo data) loads on first open, with its
+  // dependencies if this page didn't include them. If anything fails, the simple panel above is used.
+  const loadScript = (src) => new Promise((res, rej) => { const s = d.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; d.head.appendChild(s); });
+  let full = null;
+  const ensureConcierge = () => full || (full = (async () => {
+    if (window.AGConcierge) return true;
+    try {
+      if (!window.AG || !window.AG.SERVICES) { await loadScript('assets/js/data.js'); }
+      Object.assign(window.AG, { HOURS: BIZ.hours, scanReveals: scan });   // data.js replaces window.AG
+      if (!window.AGStore) await loadScript('assets/js/store.js');
+      if (!window.AGUI) await loadScript('assets/js/compat.js');
+      await loadScript('assets/js/concierge.js');
+      return !!window.AGConcierge;
+    } catch (e) { return false; }
+  })());
+  d.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-chat], [data-open-concierge]');
+    if (!t) return;
+    e.preventDefault();
+    const intent = t.dataset.chat || t.dataset.openConcierge || '';
+    ensureConcierge().then((ok) => { if (ok) window.AGConcierge.open(intent || undefined); else openChat(true); });
+  });
   chat.querySelector('.chat__close').addEventListener('click', () => openChat(false));
   d.addEventListener('keydown', (e) => { if (e.key === 'Escape' && chat.classList.contains('is-open')) openChat(false); });
   chat.querySelectorAll('.chat__sugg').forEach((b) => b.addEventListener('click', () => { say(b.textContent, 'me'); setTimeout(() => say(SUGG[+b.dataset.q][1], 'bot'), 420); }));

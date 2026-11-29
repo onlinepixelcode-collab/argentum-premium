@@ -105,6 +105,85 @@
     it.addEventListener('click', (e) => { if (!it.classList.contains('is-on')) { e.preventDefault(); openItem(it); } });
   });
 
+
+  /* ---------- 04 inside the film: layers separate, a stone chip lands, the top coat heals ---------- */
+  const film = d.getElementById('film');
+  if (film) {
+    const stack = film.querySelector('.film__stack');
+    const layers = [...film.querySelectorAll('.ly')];
+    const items = [...film.querySelectorAll('.film__list li')];
+    const bar = film.querySelector('.film__bar');
+    let fp = reduce ? .6 : 0;
+    const paintFilm = (p) => {
+      const open = smooth(.08, .5, p) * (1 - smooth(.7, .86, p));       // spread, hold, settle back
+      const gap = innerWidth < 900 ? 34 : 64;
+      layers.forEach((ly, i) => {
+        const lift = smooth(.08 + i * .03, .42 + i * .03, p) * (1 - smooth(.7, .86, p));
+        ly.style.setProperty('--z', (i * 5 + lift * i * gap).toFixed(1) + 'px');
+        ly.style.setProperty('--lab', (lift > .55 ? 1 : 0));
+      });
+      stack.style.setProperty('--rz', (-40 + p * 18).toFixed(2) + 'deg');
+      layers[4].style.setProperty('--sweep', (-100 + smooth(.55, .7, p) * 220).toFixed(1) + '%');
+      // the chip drops onto the settled stack, then a ring spreads as the top coat heals
+      const fall = smooth(.84, .92, p), heal = smooth(.92, 1, p);
+      layers[4].style.setProperty('--hitZ', ((1 - fall) * 240 + 2).toFixed(1) + 'px');
+      layers[4].style.setProperty('--hitO', (fall > 0 && heal < .98 ? 1 - heal : 0).toFixed(2));
+      layers[4].style.setProperty('--ring', (heal * 9).toFixed(2));
+      items.forEach((li) => { const L = +li.dataset.l; li.classList.toggle('is-on', p >= .1 + (4 - L) * .075); });
+      if (bar) bar.style.setProperty('--p', p.toFixed(3));
+      void open;
+    };
+    const filmLoop = () => {
+      const r = film.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        const target = reduce ? .6 : clamp(-r.top / (r.height - innerHeight));
+        fp += (target - fp) * .14; if (Math.abs(target - fp) < .0005) fp = target;
+        paintFilm(fp);
+      }
+      requestAnimationFrame(filmLoop);
+    };
+    paintFilm(fp); requestAnimationFrame(filmLoop);
+  }
+
+  /* ---------- 06 finishes: vertical scroll drives the strip sideways ---------- */
+  const hz = d.getElementById('finishes');
+  if (hz) {
+    const track = d.getElementById('hzTrack');
+    const slides = [...hz.querySelectorAll('.hz__slide')];
+    const count = d.getElementById('hzCount'), prog = hz.querySelector('.hz__prog');
+    const pinned = () => !reduce && innerWidth > 767;
+    let dist = 0, hp = 0;
+    const size = () => {
+      if (!pinned()) { hz.style.height = ''; track.style.transform = ''; return; }
+      dist = Math.max(0, track.scrollWidth - innerWidth);
+      hz.style.height = (innerHeight + dist) + 'px';
+    };
+    const paintHz = (p) => {
+      track.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
+      const vw = innerWidth;
+      slides.forEach((s) => { const r = s.getBoundingClientRect(); const c = (r.left + r.width / 2 - vw / 2) / vw; s.querySelector('img').style.setProperty('--px', (c * -40).toFixed(1) + 'px'); });
+      const idx = Math.min(slides.length, Math.max(1, Math.round(p * (slides.length - 1)) + 1));
+      if (count) count.textContent = `0${idx} / 0${slides.length}`;
+      if (prog) prog.style.setProperty('--p', p.toFixed(3));
+    };
+    const hzLoop = () => {
+      if (pinned()) {
+        const r = hz.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) {
+          const target = clamp(-r.top / Math.max(1, r.height - innerHeight));
+          hp += (target - hp) * .14; if (Math.abs(target - hp) < .0005) hp = target;
+          paintHz(hp);
+        }
+      }
+      requestAnimationFrame(hzLoop);
+    };
+    // mobile: native swipe still updates the counter
+    track.addEventListener('scroll', () => { if (pinned()) return; const p = track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth); const idx = Math.min(slides.length, Math.round(p * (slides.length - 1)) + 1); if (count) count.textContent = `0${idx} / 0${slides.length}`; if (prog) prog.style.setProperty('--p', p.toFixed(3)); }, { passive: true });
+    addEventListener('resize', () => { size(); if (window.__lenis) window.__lenis.resize(); });
+    addEventListener('load', size);
+    size(); requestAnimationFrame(hzLoop);
+  }
+
   /* ---------- count-ups ---------- */
   const counters = d.querySelectorAll('[data-count]');
   if (counters.length && !reduce) {
