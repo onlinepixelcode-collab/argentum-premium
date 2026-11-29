@@ -37,7 +37,7 @@
     const T = THEMES[theme] || THEMES.dark; const d = data(b);
     const abs = (p) => (/^https?:/.test(p) ? p : base + p);
     const font = "'Inter Tight',Helvetica,Arial,sans-serif";
-    const serif = "'Newsreader',Georgia,'Times New Roman',serif";
+    const serif = "'Montserrat','Helvetica Neue',Arial,sans-serif";
     const mono = "'JetBrains Mono',Menlo,Consolas,'Courier New',monospace";
     const lab = (c) => `font-family:${mono};font-size:11px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:${c || T.muted};font-weight:normal;`;
     const img = abs(d.v.photo || d.svc.img || 'assets/photo/supercar-white.jpg');
@@ -59,7 +59,7 @@
 <meta name="color-scheme" content="${T.scheme}"><meta name="supported-color-schemes" content="${T.scheme}">
 <title>${e(subject(b))}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
-<!--[if !mso]><!--><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet"><!--<![endif]-->
+<!--[if !mso]><!--><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet"><!--<![endif]-->
 <style>
   body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0;mso-table-rspace:0}img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none;display:block}
   a{color:${T.head}}
@@ -89,7 +89,7 @@
 
   <tr><td class="px" style="padding:44px 40px 8px 40px;">
     <p style="margin:0 0 18px 0;${lab()}"><span style="color:${T.accentInk};">01</span> &nbsp;&mdash;&nbsp; Your reservation</p>
-    <h1 class="h1" style="margin:0;font-family:${serif};font-size:46px;line-height:48px;letter-spacing:-1.4px;color:${T.head};font-weight:300;">Hi ${e(d.first)}, your reservation<br><em style="font-style:italic;font-weight:300;color:${T.accentInk};">is confirmed.</em></h1>
+    <h1 class="h1" style="margin:0;font-family:${serif};font-size:46px;line-height:48px;letter-spacing:-1.4px;color:${T.head};font-weight:500;">Hi ${e(d.first)}, your reservation<br><em style="font-style:normal;font-weight:300;color:${T.accentInk};">is confirmed.</em></h1>
     <p style="margin:20px 0 0 0;font-family:${font};font-size:16px;line-height:26px;color:${T.text};">Thank you for trusting us with your ${e(d.v.make || 'vehicle')}. Everything you need is below. Reply to this email or WhatsApp us to change anything.</p>
   </td></tr>
 
@@ -125,7 +125,7 @@
   <tr><td class="px" style="padding:30px 40px 8px 40px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${T.line};"><tr><td style="padding-top:28px;">
       <p style="margin:0 0 10px 0;${lab()}">Aftercare preview</p>
-      <p style="margin:0 0 16px 0;font-family:${serif};font-size:26px;line-height:30px;color:${T.head};font-weight:300;">Keep it in <em style="font-style:italic;">showroom condition.</em></p>
+      <p style="margin:0 0 16px 0;font-family:${serif};font-size:26px;line-height:30px;color:${T.head};font-weight:300;">Keep it in <em style="font-style:normal;">showroom condition.</em></p>
       ${tips.map((t, k) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="34" style="vertical-align:top;padding:4px 0 10px 0;${lab(T.accentInk)}">0${k + 1}</td><td style="vertical-align:top;padding:2px 0 10px 0;font-family:${font};font-size:14px;line-height:22px;color:${T.text};">${t}</td></tr></table>`).join('')}
       <p style="margin:8px 0 0 0;font-family:${font};font-size:14px;line-height:22px;"><a href="${abs('warranty-aftercare.html#' + (GUIDE[b.service] || 'ppf'))}" target="_blank" style="color:${T.head};text-decoration:underline;">Read the full aftercare guide</a> <span style="color:${T.muted};">· 1-year warranty on every service</span></p>
     </td></tr></table>

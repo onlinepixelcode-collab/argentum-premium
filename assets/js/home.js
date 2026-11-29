@@ -205,6 +205,42 @@
 
 
   /* ---------- 07 the standard: split the manifesto into words that light up with scroll ---------- */
+  /* founder quote: each word fills in as the quote travels up the screen */
+  const quote = d.querySelector('[data-scrub-words]');
+  if (quote) {
+    const wrapQ = (node) => {
+      [...node.childNodes].forEach((ch) => {
+        if (ch.nodeType === 3) {
+          const frag = d.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(d.createTextNode(part)); return; }
+            const sp = d.createElement('span'); sp.className = 'qw'; sp.textContent = part; frag.appendChild(sp);
+          });
+          ch.replaceWith(frag);
+        } else if (ch.nodeType === 1) wrapQ(ch);
+      });
+    };
+    wrapQ(quote);
+    const qw = [...quote.querySelectorAll('.qw')];
+    if (reduce || d.documentElement.classList.contains('shot')) qw.forEach((w) => w.classList.add('is-on'));
+    else {
+      let lastQ = -1;
+      const qLoop = () => {
+        const r = quote.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) {
+          // starts when the quote's top reaches 88% of the screen, complete when its bottom reaches 45%
+          const start = innerHeight * .88, end = innerHeight * .45;
+          const p = clamp((start - r.top) / ((start - end) + r.height));
+          const n = Math.round(p * qw.length * 1.05);
+          if (n !== lastQ) { lastQ = n; qw.forEach((w, i) => w.classList.toggle('is-on', i < n)); }
+        }
+        requestAnimationFrame(qLoop);
+      };
+      requestAnimationFrame(qLoop);
+    }
+  }
+
   const mani = d.getElementById('standard');
   if (mani) {
     const txt = mani.querySelector('[data-words]');

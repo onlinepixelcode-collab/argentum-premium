@@ -367,3 +367,9 @@
   .hero__frame img, .hero__frame:first-child img { object-position: var(--mpos, var(--pos, 50% 50%)); }
 }
 @media (prefers-reduced-motion: reduce) { .hero { height: 100svh; } }
+
+/* founder quote: word-by-word fill on scroll */
+.stmt__q .qw { display: inline-block; opacity: .14; transform: translateY(.18em); filter: blur(2px);
+  transition: opacity .5s var(--ease), transform .7s var(--ease), filter .5s var(--ease); }
+.stmt__q .qw.is-on { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) { .stmt__q .qw { opacity: 1; transform: none; filter: none; } }

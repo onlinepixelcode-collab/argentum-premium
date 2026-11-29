@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TRIAL (home page only): headings in a geometric sans like the logo.
+   Headings on every page: in a geometric sans like the logo.
    To undo: remove the font-geo class from <html> and the font-geo.css link
    (plus Montserrat in the Google Fonts URL) in index.html.
    ========================================================================== */
@@ -18,3 +18,8 @@ html.font-geo .fsm__list a.fl:hover, html.font-geo .fsm__list a.fl:focus-visible
 /* big quotes and the manifesto read lighter in a sans */
 html.font-geo .stmt blockquote, html.font-geo .mani__text { font-weight: 400; letter-spacing: -.035em; }
 html.font-geo .ftr__px { font-style: normal; font-weight: 500; letter-spacing: -.02em; }
+/* over the orange supercar photos the accent word needs more body and a soft shadow to separate from the paint */
+html.font-geo .phero h1 em, html.font-geo .thero--photo h1 em, html.font-geo .hero h1 em { font-weight: 400; text-shadow: 0 2px 28px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.35); }
+@media (max-width: 900px) {
+  .phero::before { background: linear-gradient(0deg, rgba(13,13,12,.94) 8%, rgba(13,13,12,.6) 55%, rgba(13,13,12,.55)); }
+}
