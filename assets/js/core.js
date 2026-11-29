@@ -229,7 +229,7 @@
   bnav.innerHTML = `
     <a href="index.html"${cur('index.html')}>${I.home}Home</a>
     <a href="services.html"${cur('services.html')}>${I.grid}Services</a>
-    <button class="bnav__ai" type="button" data-chat><span class="bnav__orb">${I.spark}</span>Concierge</button>
+    <button class="bnav__ai" type="button" data-chat><span class="bnav__orb"><img src="assets/brand/mark.png" alt="" width="26" height="26"></span>Concierge</button>
     <a href="reserve.html"${cur('reserve.html')}>${I.cal}Reserve</a>
     <a href="my-garage.html"${cur('my-garage.html')}>${I.garage}My Garage</a>`;
   d.body.appendChild(bnav);
