@@ -1,0 +1,119 @@
+/* ARGENTUM PREMIUM: home page interactions */
+(function () {
+  'use strict';
+  const d = document;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0)); return t * t * (3 - 2 * t); };
+
+  /* ---------- hero: frames push in and cross-fade with scroll (timer on phones) ---------- */
+  const hero = d.getElementById('hero');
+  const frames = hero ? [...hero.querySelectorAll('.hero__frame')] : [];
+  const dashes = hero ? [...hero.querySelectorAll('.hero__dash i')] : [];
+  const scrubbed = () => !reduce && innerWidth > 767;
+  let heroP = 0;
+  const paintHero = (p) => {
+    const n = frames.length, seg = 1 / n;
+    frames.forEach((f, i) => {
+      const local = (p - i * seg) / seg;                     // 0..1 inside this frame's slot
+      const fadeIn = i === 0 ? 1 : smooth(-0.35, 0, local);   // cross-fade over the end of the previous slot
+      const z = +f.dataset.z || 1.15;
+      f.style.opacity = fadeIn.toFixed(3);
+      f.style.transform = `scale(${(1 + (z - 1) * clamp(local + .35, 0, 1.35)).toFixed(4)})`;
+    });
+    const idx = Math.min(n - 1, Math.floor(p * n + .35));
+    dashes.forEach((x, i) => x.classList.toggle('is-on', i <= idx));
+  };
+  const heroLoop = () => {
+    if (!hero) return;
+    if (scrubbed()) {
+      const r = hero.getBoundingClientRect();
+      const target = clamp(-r.top / (r.height - innerHeight));
+      heroP += (target - heroP) * .12;
+      if (Math.abs(target - heroP) < .0005) heroP = target;
+      if (r.bottom > 0) paintHero(heroP);
+      hero.classList.toggle('is-scrolled', target > .02);
+    }
+    requestAnimationFrame(heroLoop);
+  };
+  if (hero) {
+    d.body.classList.add('has-hero');
+    const pastHero = () => d.body.classList.toggle('past-hero', hero.getBoundingClientRect().bottom < innerHeight * .9);
+    addEventListener('scroll', pastHero, { passive: true }); pastHero();
+    requestAnimationFrame(heroLoop);
+    if (!scrubbed() && !reduce) {
+      let k = 0;
+      setInterval(() => { if (scrubbed()) return; k = (k + 1) % frames.length; frames.forEach((f, i) => { f.style.transition = 'opacity 1.6s cubic-bezier(.22,1,.36,1), transform 8s linear'; f.style.opacity = i === k ? 1 : 0; f.style.transform = i === k ? 'scale(1.08)' : 'scale(1)'; }); dashes.forEach((x, i) => x.classList.toggle('is-on', i <= k)); }, 6000);
+    }
+  }
+
+  /* "In the studio this month" ticker: retypes each job */
+  const NOW = [
+    ['BMW X5 M Sport', 'Full-body PPF'], ['Volkswagen Golf 8 R', 'Front PPF + ceramic'], ['Range Rover Vogue', 'Ceramic coating'],
+    ['BMW M3 Competition', 'Ceramic coating'], ['BMW X4', 'Full-body PPF'],
+  ];
+  const carEl = d.getElementById('nowCar'), jobEl = d.getElementById('nowJob');
+  if (carEl && !reduce) {
+    let n = 0;
+    const type = (el, txt, done) => { let i = 0; el.textContent = ''; const t = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(t); done && done(); } }, 34); };
+    setInterval(() => { n = (n + 1) % NOW.length; carEl.classList.add('cur'); type(carEl, NOW[n][0], () => { jobEl.textContent = NOW[n][1]; }); }, 4200);
+  }
+
+  /* ---------- services: sticky image follows the hovered row ---------- */
+  const rows = [...d.querySelectorAll('.svc__row')];
+  const svcImgs = [...d.querySelectorAll('.svc__media img')];
+  const cap = d.getElementById('svcCap'), no = d.getElementById('svcNo');
+  const setSvc = (row) => {
+    rows.forEach((r) => r.classList.toggle('is-on', r === row));
+    svcImgs.forEach((im) => im.classList.toggle('is-on', im.dataset.k === row.dataset.k));
+    if (cap) cap.textContent = row.dataset.cap;
+    if (no) no.textContent = `0${+row.dataset.k + 1} / 05`;
+  };
+  rows.forEach((r) => { r.addEventListener('mouseenter', () => setSvc(r)); r.addEventListener('focus', () => setSvc(r)); });
+
+  /* ---------- studio: colour chips swap the rendered car ---------- */
+  const sw = [...d.querySelectorAll('.stu__sw button')];
+  const stuImgs = [...d.querySelectorAll('.stu__view img')];
+  const stuName = d.getElementById('stuName');
+  const pick = (b, focus) => {
+    sw.forEach((x) => { const on = x === b; x.setAttribute('aria-checked', String(on)); x.tabIndex = on ? 0 : -1; });
+    stuImgs.forEach((im) => im.classList.toggle('is-on', im.dataset.k === b.dataset.img));
+    if (stuName) stuName.textContent = b.dataset.name;
+    const img = stuImgs.find((im) => im.dataset.k === b.dataset.img);
+    if (img) img.alt = `Ferrari 458 Italia in ${b.dataset.name}, rendered in the 3D Studio`;
+    if (focus) b.focus();
+  };
+  sw.forEach((b, i) => {
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener('click', () => pick(b));
+    b.addEventListener('keydown', (e) => {
+      const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (k) { e.preventDefault(); pick(sw[(i + k + sw.length) % sw.length], true); }
+    });
+  });
+  // warm the other renders once the section is near
+  const stu = d.getElementById('studio');
+  if (stu) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { stuImgs.forEach((im) => { im.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '400px' }).observe(stu);
+
+  /* ---------- portfolio accordion: hover on desktop, tap on touch ---------- */
+  const items = [...d.querySelectorAll('.pf__item')];
+  const openItem = (it) => items.forEach((x) => x.classList.toggle('is-on', x === it));
+  items.forEach((it) => {
+    if (fine) it.addEventListener('mouseenter', () => openItem(it));
+    it.addEventListener('focus', () => openItem(it));
+    it.addEventListener('click', (e) => { if (!it.classList.contains('is-on')) { e.preventDefault(); openItem(it); } });
+  });
+
+  /* ---------- count-ups ---------- */
+  const counters = d.querySelectorAll('[data-count]');
+  if (counters.length && !reduce) {
+    const co = new IntersectionObserver((es) => es.forEach((en) => {
+      if (!en.isIntersecting) return; co.unobserve(en.target);
+      const el = en.target, end = +el.dataset.count, t0 = performance.now();
+      const step = (t) => { const p = clamp((t - t0) / 1800); el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+      el.textContent = '0'; requestAnimationFrame(step);
+    }), { threshold: .6 });
+    counters.forEach((c) => co.observe(c));
+  }
+})();

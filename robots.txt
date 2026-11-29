@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /my-garage.html
+Disallow: /command-centre.html
+Disallow: /email.html
+Sitemap: https://demo.pixelcode.co.za/argentum/sitemap.xml
