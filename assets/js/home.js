@@ -198,6 +198,56 @@
     size(); requestAnimationFrame(hzLoop);
   }
 
+
+  /* ---------- 07 the standard: split the manifesto into words that light up with scroll ---------- */
+  const mani = d.getElementById('standard');
+  if (mani) {
+    const txt = mani.querySelector('[data-words]');
+    const wrapWords = (node) => {
+      [...node.childNodes].forEach((ch) => {
+        if (ch.nodeType === 3) {
+          const frag = d.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(d.createTextNode(part)); return; }
+            const sp = d.createElement('span'); sp.className = 'w'; sp.textContent = part; frag.appendChild(sp);
+          });
+          ch.replaceWith(frag);
+        } else if (ch.nodeType === 1) wrapWords(ch);
+      });
+    };
+    wrapWords(txt);
+    const words = [...txt.querySelectorAll('.w')];
+    const bar = mani.querySelector('.mani__bar');
+    let last = -1;
+    const maniLoop = () => {
+      const r = mani.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        const p = reduce ? 1 : clamp(-r.top / Math.max(1, r.height - innerHeight));
+        const n = Math.round(clamp(p * 1.18) * words.length);
+        if (n !== last) { words.forEach((w, i) => w.classList.toggle('is-on', i < n)); last = n; }
+        if (bar) bar.style.setProperty('--p', p.toFixed(3));
+      }
+      requestAnimationFrame(maniLoop);
+    };
+    requestAnimationFrame(maniLoop);
+  }
+
+  /* ---------- 10 book: giant lines slide in opposite directions as the band passes ---------- */
+  const book = d.getElementById('book');
+  if (book && !reduce) {
+    const rows = [...book.querySelectorAll('.obook__row')];
+    const bookLoop = () => {
+      const r = book.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) {
+        const t = clamp((innerHeight - r.top) / (innerHeight + r.height));
+        rows.forEach((row) => { const dir = +row.dataset.dir; const w = row.scrollWidth - innerWidth; row.style.setProperty('--x', (dir < 0 ? -t * w * .55 : -w * .55 + t * w * .55).toFixed(1) + 'px'); });
+      }
+      requestAnimationFrame(bookLoop);
+    };
+    requestAnimationFrame(bookLoop);
+  }
+
   /* ---------- count-ups ---------- */
   const counters = d.querySelectorAll('[data-count]');
   if (counters.length && !reduce) {
