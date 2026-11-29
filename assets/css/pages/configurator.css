@@ -188,7 +188,7 @@
 .sw[data-v="pearl-white"] .sw__dot { background: radial-gradient(circle at 30% 25%, #fff, transparent 35%), conic-gradient(from 0deg, #f1ece4, #e6eef4, #f3e8ee, #ecf2e8, #f1ece4); }
 .sw[data-v="chameleon"] .sw__dot { background: conic-gradient(from 30deg, #3b1d6e, #0f5f6b, #2c7a3c, #7a4a12, #6b1d5a, #3b1d6e); }
 .sw[data-v="liquid-chrome"] .sw__dot { background: linear-gradient(160deg, #fff 0%, #9aa0a6 30%, #f4f5f6 48%, #5d6369 70%, #e9eaeb 100%); }
-.sw[data-v="ember"] .sw__dot { background: radial-gradient(circle at 30% 25%, rgba(255,200,150,.8), transparent 30%), conic-gradient(from 200deg, #5a1200, #b42a03, #ff6a2a, #b42a03, #5a1200); }
+.sw[data-v="ember"] .sw__dot { background: radial-gradient(circle at 30% 25%, rgba(255,200,150,.8), transparent 30%), conic-gradient(from 200deg, #5a1200, #b42a03, #FF4E00, #b42a03, #5a1200); }
 .sw__name { font-size: 12px; line-height: 1.3; color: var(--muted); max-width: 12ch; overflow-wrap: anywhere; }
 .sw:hover .sw__dot { transform: scale(1.06); }
 .sw[aria-checked="true"] .sw__dot { box-shadow: inset 0 -8px 14px rgba(0,0,0,.28), 0 0 0 3px var(--bg), 0 0 0 4px var(--ink); }

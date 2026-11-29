@@ -13,7 +13,7 @@
 .phero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(13,13,12,.92) 6%, rgba(13,13,12,.25) 55%, rgba(13,13,12,.55)); }
 .phero__in { width: 100%; display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; gap: 32px; }
 .phero h1 { color: #F4F1EC; }
-.phero h1 em { color: #FF6B2C; }
+.phero h1 em { color: #FF4E00; }
 .phero .eyebrow { color: rgba(244,241,236,.62); margin-bottom: 26px; }
 .phero .lede { color: rgba(244,241,236,.78); margin-top: 26px; }
 .phero__aside { justify-self: end; text-align: right; display: grid; gap: 12px; justify-items: end; color: rgba(244,241,236,.8); }

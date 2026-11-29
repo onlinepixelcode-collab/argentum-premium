@@ -9,8 +9,8 @@
 
   /* brand palette (premium.css tokens flattened to hex for email clients) */
   const THEMES = {
-    dark: { outer: '#080807', body: '#0D0D0C', card: '#151513', line: '#262523', line2: '#3B3A37', head: '#F4F1EC', text: '#B9B5AF', muted: '#8E8B86', accentInk: '#FF6B2C', logo: 'assets/brand/logo-on-dark.png', scheme: 'dark' },
-    light: { outer: '#EAE6DF', body: '#F4F1EC', card: '#FFFFFF', line: '#DCD8D1', line2: '#C3BFB8', head: '#111110', text: '#4A4946', muted: '#73716D', accentInk: '#B83B00', logo: 'assets/brand/logo-on-light.png', scheme: 'light' },
+    dark: { outer: '#080807', body: '#0D0D0C', card: '#151513', line: '#262523', line2: '#3B3A37', head: '#F4F1EC', text: '#B9B5AF', muted: '#8E8B86', accentInk: '#FF4E00', logo: 'assets/brand/logo-on-dark.png', scheme: 'dark' },
+    light: { outer: '#EAE6DF', body: '#F4F1EC', card: '#FFFFFF', line: '#DCD8D1', line2: '#C3BFB8', head: '#111110', text: '#4A4946', muted: '#73716D', accentInk: '#FF4E00', logo: 'assets/brand/logo-on-light.png', scheme: 'light' },
   };
   const AFTERCARE = {
     ppf: ['Keep the car dry for 48 hours and skip washing for the first 7 days.', 'Small haze or moisture spots under the film clear as it cures.', 'Hand wash only. Keep pressure washers 30 cm from film edges.'],

@@ -288,7 +288,7 @@
    ========================================================================== */
 .ct-rvq { max-width: 24ch; font: 300 clamp(2.2rem, 4.6vw, 4.6rem)/1.02 var(--f-display); letter-spacing: -.03em; color: #F4F1EC; margin-top: 26px; text-wrap: balance; }
 .ct-rvq em { font-style: italic; color: rgba(244,241,236,.7); }
-.ct-stars { display: flex; gap: 6px; color: #FF6B2C; }
+.ct-stars { display: flex; gap: 6px; color: #FF4E00; }
 .ct-stars svg { width: 18px; height: 18px; }
 .ct-rvby { display: flex; align-items: center; gap: 14px; margin-top: 30px; color: rgba(244,241,236,.78); }
 .ct-rvby .ct-mono { border-color: rgba(244,241,236,.35); color: #F4F1EC; }
