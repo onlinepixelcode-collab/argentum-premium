@@ -202,11 +202,9 @@
       <ul class="days">${daysHTML}</ul>
     </div>
     <div class="ftr__mq" aria-hidden="true"><div class="ftr__mq-track">${('<span>Argentum <i></i> <em>Bespoke Motorworks</em> <i></i></span>').repeat(4)}</div></div>
-    <div class="ftr__made">
-      <a class="ftr__made-in" href="https://pixelcode.co.za/" target="_blank" rel="noopener" aria-label="Made with love by Pixel Code (opens in a new tab)"><span>Made with</span><svg class="ftr__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.1 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.6 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><span>by</span><b class="ftr__px"><span>Pixel</span> Code</b><svg class="ftr__arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
-    </div>
     <div class="ftr__bottom">
       <span>© ${new Date().getFullYear()} Argentum Bespoke Motorworks</span>
+      <a class="ftr__made-in" href="https://pixelcode.co.za/" target="_blank" rel="noopener" aria-label="Made with love by Pixel Code (opens in a new tab)"><span>Made with</span><svg class="ftr__heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.1 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.6 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><span>by</span><b class="ftr__px"><span>Pixel</span> Code</b><svg class="ftr__arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
     </div>`;
   d.body.appendChild(ftr);
