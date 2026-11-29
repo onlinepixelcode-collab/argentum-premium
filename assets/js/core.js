@@ -58,7 +58,7 @@
 
   /* ---------- theme ---------- */
   const THEME_KEY = 'agp.theme';
-  const setTheme = (t) => { root.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} };
+  const setTheme = (t) => { root.dataset.theme = t; try { localStorage.setItem(THEME_KEY, t); } catch (e) {} d.dispatchEvent(new CustomEvent('ag:theme', { detail: t })); };
 
   /* ---------- header + menu ---------- */
   const hdr = d.createElement('header');

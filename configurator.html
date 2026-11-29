@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-ZA" class="no-js" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Studio: build your finish in 3D | Argentum Bespoke Motorworks, Durban</title>
+  <meta name="description" content="Build your car's new look in 3D, step by step: colour, finish, PPF coverage, ceramic, tint and extras, with Durban prices. Save, share or reserve the build with Argentum Bespoke Motorworks.">
+  <meta name="theme-color" content="#0D0D0C">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <meta property="og:title" content="The Studio | Argentum Bespoke Motorworks">
+  <meta property="og:description" content="Choose your colour, finish and protection in 3D, then reserve the build in Durban.">
+  <meta property="og:image" content="assets/studio/argentum-orange.jpg">
+  <script>(function(){var r=document.documentElement,t=null;try{t=localStorage.getItem('agp.theme')}catch(e){}r.dataset.theme=t||'dark';r.classList.add('intro-seen')})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1">
+  <link rel="stylesheet" href="assets/css/inner.css?v=1">
+  <link rel="stylesheet" href="assets/css/pages/configurator.css?v=1">
+  <script type="importmap">
+  {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+  </script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Argentum Studio","applicationCategory":"DesignApplication","operatingSystem":"Any (WebGL browser)",
+   "description":"Step-by-step 3D configurator for vinyl wraps, paint protection film, ceramic coating and window tint, by Argentum Bespoke Motorworks, Durban.",
+   "provider":{"@type":"AutoRepair","name":"Argentum Bespoke Motorworks","telephone":"+27310125316","address":{"@type":"PostalAddress","streetAddress":"83 Intersite Avenue, Unit 11, Flamingo Business Park","addressLocality":"Durban","postalCode":"4001","addressCountry":"ZA"}}}
+  </script>
+</head>
+<!-- The Studio opens straight into the 3D app (no photo hero), so the header reads in the theme colour. -->
+<body class="no-photo page-cfg" data-footer-img="assets/studio/jet-black.jpg">
+  <main id="main">
+    <section class="cfg" id="cfg" aria-labelledby="cfgTitle">
+
+      <!-- title + steps -->
+      <div class="cfg__top">
+        <div class="cfg__title">
+          <nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Studio</span></nav>
+          <h1 class="cfg__h1" id="cfgTitle">The <em>Studio</em></h1>
+        </div>
+        <nav class="cfg__steps" aria-label="Configurator steps" data-lenis-prevent>
+          <ol id="cfgSteps" role="tablist" aria-orientation="horizontal"></ol>
+        </nav>
+      </div>
+
+      <!-- stage -->
+      <div class="cfg__stage" id="cfgStage" data-lenis-prevent>
+        <canvas id="cfgCanvas" class="cfg__canvas" tabindex="0" role="img" aria-label="3D view of your build in the studio. Drag to rotate, scroll or pinch to zoom, or use the arrow keys."></canvas>
+
+        <div class="cfg__head">
+          <p class="cfg__model" id="cfgModelName">Ferrari 458 Italia</p>
+        </div>
+
+        <div class="cfg__tools" role="toolbar" aria-label="Studio controls">
+          <button class="cfg__tool" id="cfgCompare" type="button" aria-pressed="false" title="Before / after"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 3v18"/></svg><span class="sr-only">Before and after</span></button>
+          <button class="cfg__tool" id="cfgSpin" type="button" aria-pressed="true" title="Turntable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4.5h-4.5"/></svg><span class="sr-only">Turntable</span></button>
+          <button class="cfg__tool" id="cfgFull" type="button" aria-pressed="false" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="sr-only">Fullscreen</span></button>
+        </div>
+
+        <div class="cfg__views" role="group" aria-label="Camera views" id="cfgViews">
+          <button type="button" data-view="front34" aria-pressed="true">Front ¾</button>
+          <button type="button" data-view="side" aria-pressed="false">Side</button>
+          <button type="button" data-view="rear34" aria-pressed="false">Rear ¾</button>
+          <button type="button" data-view="top" aria-pressed="false">Top</button>
+        </div>
+
+        <div class="cfg__split" id="cfgSplit" hidden>
+          <span class="cfg__splitlbl cfg__splitlbl--l">Factory</span>
+          <span class="cfg__splitlbl cfg__splitlbl--r">Your build</span>
+          <div class="cfg__splitbar" id="cfgSplitBar" role="slider" tabindex="0" aria-label="Before and after divider" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50"><span></span></div>
+        </div>
+
+        <div class="cfg__load" id="cfgLoad" role="status" aria-live="polite">
+          <p class="cfg__loadmsg" id="cfgLoadMsg">Opening the studio</p>
+          <div class="cfg__loadline"><i id="cfgLoadBar"></i></div>
+          <span class="cfg__loadpct" id="cfgPct">000</span>
+        </div>
+
+        <div class="cfg__fail" id="cfgFail" hidden>
+          <p class="eyebrow"><span class="n">—</span><span class="rule"></span>Studio offline</p>
+          <h2 class="d-s">The 3D studio couldn’t start <em>on this device.</em></h2>
+          <p id="cfgFailMsg">Your browser may not support WebGL, or the model didn’t load. Every step still works and prices stay live.</p>
+        </div>
+      </div>
+
+      <!-- options -->
+      <aside class="cfg__panel" id="cfgPanel" aria-label="Build options">
+        <div class="cfg__panes" id="cfgPanes" data-lenis-prevent></div>
+      </aside>
+
+      <!-- summary bar -->
+      <div class="cfg__bar" id="cfgBar">
+        <div class="cfg__sum">
+          <span class="cfg__k" id="cfgBarModel">Your build</span>
+          <p id="cfgSummary" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <div class="cfg__price">
+          <span class="cfg__k">Estimated total</span>
+          <p><span id="cfgFrom">From</span> <b id="cfgPrice">R0</b></p>
+          <small id="cfgPriceNote">Final quote after inspection</small>
+        </div>
+        <div class="cfg__ctas">
+          <button class="btn cfg__back" id="cfgBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg><span class="sr-only">Back</span></button>
+          <button class="btn btn--solid cfg__go" id="cfgNext" type="button"><span id="cfgNextTxt">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- print-only spec sheet (filled by configurator.js) -->
+    <section class="cfg-print" id="cfgPrint" aria-hidden="true"></section>
+
+    <!-- compare dialog -->
+    <dialog class="cfg-dlg" id="cfgCompareDlg" aria-labelledby="cfgCmpTitle">
+      <div class="cfg-dlg__hd"><h2 class="d-s" id="cfgCmpTitle">Compare <em>builds</em></h2><button type="button" class="cfg__tool" data-close aria-label="Close compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="cfg-dlg__bd" id="cfgCmpBody" data-lenis-prevent></div>
+    </dialog>
+
+    <noscript><p class="wrap" style="padding:140px 0 60px">The Studio needs JavaScript. <a class="link-u" href="reserve.html?service=wrap">Reserve a consultation</a> instead.</p></noscript>
+  </main>
+
+  <!-- No Lenis on this page: the panel and the 3D stage scroll and zoom on their own. -->
+  <script src="assets/js/data.js?v=1" defer></script>
+  <script src="assets/js/store.js?v=1" defer></script>
+  <script src="assets/js/compat.js?v=1" defer></script>
+  <script src="assets/js/core.js?v=1" defer></script>
+  <script>
+    /* If the 3D module (three.js CDN) never boots, show the fallback. */
+    setTimeout(function () { if (!window.__cfgBoot) { var f = document.getElementById('cfgFail'), l = document.getElementById('cfgLoad'); if (f) f.hidden = false; if (l) l.hidden = true; } }, 25000);
+  </script>
+  <script type="module" src="assets/js/pages/configurator.js?v=1"></script>
+</body>
+</html>
