@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-ZA" class="no-js" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Portfolio | Argentum Bespoke Motorworks, Durban</title>
+  <meta name="description" content="Real projects from the Argentum studio in Durban: the car, the brief, every step we took and how long it took. PPF, ceramic coatings, correction and more.">
+  <meta name="theme-color" content="#0D0D0C">
+  <link rel="icon" href="assets/brand/favicon.png">
+  <script>(function(){var r=document.documentElement,t=null;try{t=localStorage.getItem('agp.theme')}catch(e){}r.dataset.theme=t||'dark';r.classList.add('intro-seen')})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1">
+  <link rel="stylesheet" href="assets/css/inner.css?v=1">
+  <link rel="stylesheet" href="assets/css/pages/content.css?v=1">
+</head>
+<body data-footer-img="assets/img/m3-outside.jpg">
+  <main id="main">
+
+    <!-- hero -->
+    <section class="phero" data-tone="dark" aria-labelledby="pH">
+      <figure class="phero__img" style="--pos:50% 60%"><img src="assets/img/x5-black.jpg" alt="Black BMW X5 M Sport in the Argentum studio after full-body PPF" width="1800" height="1351" fetchpriority="high"></figure>
+      <div class="phero__in">
+        <div>
+          <nav class="crumb hero__fade" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span>Portfolio</span></nav>
+          <h1 class="d-xl" id="pH" style="margin-top:26px">
+            <span class="mask"><span class="ln" style="--d:150ms">Real cars.</span></span>
+            <span class="mask"><span class="ln" style="--d:250ms"><em>Real work.</em></span></span>
+          </h1>
+          <p class="lede hero__fade" style="--d:450ms">Every project as it happened in the studio: the car, the brief, each step and how long it took.</p>
+        </div>
+        <div class="phero__aside hero__fade" style="--d:600ms">
+          <span class="mono">In the portfolio</span><span class="spec"><span id="heroN">17 projects</span><span>Durban</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 index + filters -->
+    <section class="sec" aria-labelledby="s1H">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow" data-reveal><span class="n">01</span><span class="rule"></span>Every project</p>
+            <h2 class="d-l" id="s1H" data-reveal><span class="mask"><span class="ln">Filter by service</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>or by marque.</em></span></span></h2>
+          </div>
+          <p class="lede" data-reveal style="--d:120ms">Open any project for the brief and every step. Builds filmed for Instagram link to the reel.</p>
+        </div>
+        <div class="ct-filters" id="cfFilters" data-reveal>
+          <div class="ct-filters__grp" role="group" aria-label="Filter by service"><span class="ct-label">Service</span><div class="chips" id="fSvc"></div></div>
+          <div class="ct-filters__grp" role="group" aria-label="Filter by brand"><span class="ct-label">Brand</span><div class="chips" id="fBrand"></div></div>
+          <div class="ct-filters__foot"><span class="ct-count" id="cfCount" aria-live="polite"></span><a class="link-u" href="collection.html">The Collection <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></div>
+        </div>
+        <nav class="ct-index" id="cfIndex" aria-label="All projects"></nav>
+        <div class="ct-empty" id="cfEmpty">
+          <div><h3>No projects match that yet.</h3><p>Try another service or brand, or ask the Concierge what we can do for your car.</p></div>
+          <div class="btn-row"><button class="btn btn--solid" type="button" id="cfReset"><span>Clear filters</span></button><button class="btn" type="button" data-chat><span>Ask the Concierge</span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 case files with photos -->
+    <section class="sec sec--alt" id="stories" aria-labelledby="s2H">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow" data-reveal><span class="n">02</span><span class="rule"></span>Case files</p>
+            <h2 class="d-l" id="s2H" data-reveal><span class="mask"><span class="ln">Photographed</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>in the studio.</em></span></span></h2>
+          </div>
+          <p class="lede" data-reveal style="--d:120ms">Real photographs of each car, taken at the studio. Tap a photo to see the set.</p>
+        </div>
+        <div id="cfStories"></div>
+      </div>
+    </section>
+
+    <!-- 03 reel-only projects -->
+    <section class="sec" id="reels" aria-labelledby="s3H">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow" data-reveal><span class="n">03</span><span class="rule"></span>On Instagram</p>
+            <h2 class="d-l" id="s3H" data-reveal><span class="mask"><span class="ln">Seen on</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>the reel.</em></span></span></h2>
+          </div>
+          <p class="lede" data-reveal style="--d:120ms">These builds were filmed rather than photographed. We tell each story in words and link to the reel.</p>
+        </div>
+        <div class="dgrid ct-reels" id="cfPending" data-reveal></div>
+      </div>
+    </section>
+
+    <!-- 04 cta -->
+    <section class="sec sec--alt sec--tight" aria-labelledby="s4H">
+      <div class="wrap">
+        <div class="cta-band" data-reveal>
+          <div>
+            <p class="eyebrow"><span class="n">04</span><span class="rule"></span>Your car</p>
+            <h2 class="d-m" id="s4H" style="margin-top:20px">Your car could be<br><em>the next case file.</em></h2>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn--solid" href="reserve.html"><span>Reserve a slot</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="collection.html"><span>The Collection</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="assets/js/data.js?v=1" defer></script>
+  <script src="assets/js/store.js?v=1" defer></script>
+  <script src="assets/js/compat.js?v=1" defer></script>
+  <script src="assets/js/core.js?v=1" defer></script>
+  <script src="assets/js/pages/kit.js?v=1" defer></script>
+  <script src="assets/js/pages/case-files.js?v=1" defer></script>
+</body>
+</html>
