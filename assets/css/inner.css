@@ -209,3 +209,17 @@ body.no-photo .hdr:not(.is-solid) .lg-light { display: block; }
 .prose a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .toc { position: sticky; top: calc(var(--nav-h) + 32px); display: grid; gap: 10px; font-size: 14.5px; }
 .toc a { color: var(--muted); } .toc a:hover, .toc a.is-on { color: var(--ink); }
+
+/* ---------- text hero over an orange supercar photo (knowledge base, legal, courtesy cars...) ---------- */
+.thero--photo { position: relative; isolation: isolate; overflow: hidden; border-bottom: 0; color: var(--body); background: #0D0D0C;
+  --bg: #0D0D0C; --panel: #151513; --card: #1B1B19; --ink: #F4F1EC; --body: rgba(244,241,236,.8); --muted: rgba(244,241,236,.6);
+  --line: rgba(244,241,236,.16); --line-2: rgba(244,241,236,.28); color-scheme: dark;
+  padding-top: calc(var(--nav-h) + clamp(110px, 20vh, 240px)); }
+.thero__img { position: absolute; inset: 0; z-index: -2; margin: 0; }
+.thero__img img { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); transform: scale(1.08); transition: transform 2.4s var(--ease); }
+.is-loaded .thero__img img { transform: none; }
+.thero--photo::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(13,13,12,.94) 8%, rgba(13,13,12,.55) 60%, rgba(13,13,12,.7)); }
+.thero--photo h1 { color: #F4F1EC; }
+.thero--photo h1 em { color: #FF4E00; }
+/* brighter photos (the yellow-orange bonnet on Ceramic) get a deeper scrim so the orange headline word reads */
+.phero--deep::before { background: linear-gradient(0deg, rgba(13,13,12,.95) 10%, rgba(13,13,12,.62) 58%, rgba(13,13,12,.7)); }

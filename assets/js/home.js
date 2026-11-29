@@ -11,7 +11,7 @@
   const hero = d.getElementById('hero');
   const frames = hero ? [...hero.querySelectorAll('.hero__frame')] : [];
   const dashes = hero ? [...hero.querySelectorAll('.hero__dash i')] : [];
-  const scrubbed = () => !reduce && innerWidth > 767;
+  const scrubbed = () => !reduce;
   let heroP = 0;
   const sheen = hero ? hero.querySelector('.hero__sheen') : null;
   const solo = frames.length === 1;
@@ -22,17 +22,22 @@
     const idx = Math.min(dashes.length - 1, Math.floor(p * dashes.length));
     dashes.forEach((x, i) => x.classList.toggle('is-on', i <= idx));
   };
+  /* scroll film: each frame pushes in like a slow camera move, the next one dissolves over it */
+  const DRIFT = [[-2, 1.5], [2, -1], [-1.5, -1.2], [1.5, 1], [0, -1.5]];
   const paintHero = (p) => {
     if (solo) return paintSolo(p);
-    const n = frames.length, seg = 1 / n;
+    const n = frames.length, t = p * (n - 1) * 1.08;          // a little hold on the last frame
     frames.forEach((f, i) => {
-      const local = (p - i * seg) / seg;                     // 0..1 inside this frame's slot
-      const fadeIn = i === 0 ? 1 : smooth(-0.35, 0, local);   // cross-fade over the end of the previous slot
-      const z = +f.dataset.z || 1.15;
-      f.style.opacity = fadeIn.toFixed(3);
-      f.style.transform = `scale(${(1 + (z - 1) * clamp(local + .35, 0, 1.35)).toFixed(4)})`;
+      const a = t - i;                                        // <0 not yet, 0 = centre of its shot
+      const op = i === 0 ? 1 : smooth(-0.62, -0.18, a);
+      const k = clamp((a + 0.7) / 1.9);                       // progress through its whole time on screen
+      const e = 1 - Math.pow(1 - k, 2);
+      const [dx, dy] = DRIFT[i % DRIFT.length];
+      f.style.opacity = op.toFixed(3);
+      f.style.transform = `scale(${(1.24 - .24 * e).toFixed(4)}) translate3d(${(dx * e).toFixed(2)}%, ${(dy * e).toFixed(2)}%, 0)`;
     });
-    const idx = Math.min(n - 1, Math.floor(p * n + .35));
+    if (sheen) { const lp = (t % 1); sheen.style.setProperty('--sx', (-60 + lp * 120).toFixed(1) + '%'); sheen.style.setProperty('--so', Math.min(1, lp * 4, (1 - lp) * 3).toFixed(2)); }
+    const idx = clamp(Math.round(t), 0, n - 1);
     dashes.forEach((x, i) => x.classList.toggle('is-on', i <= idx));
   };
   const heroLoop = () => {

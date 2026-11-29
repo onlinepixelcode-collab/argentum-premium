@@ -357,3 +357,13 @@
 .obook :focus-visible { outline-color: var(--o-ink); }
 @media (max-width: 860px) { .obook__in { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .obook .btn-row .btn { flex: 1; } }
+
+/* hero scroll film: five frames played by scroll on every screen size */
+.hero { height: 420svh; }
+.hero__frame { transform-origin: 50% 50%; }
+.hero__frame img { object-position: var(--pos, 50% 50%); }
+@media (max-width: 767px) {
+  .hero { height: 360svh; }
+  .hero__frame img, .hero__frame:first-child img { object-position: var(--mpos, var(--pos, 50% 50%)); }
+}
+@media (prefers-reduced-motion: reduce) { .hero { height: 100svh; } }

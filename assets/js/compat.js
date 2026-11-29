@@ -51,7 +51,7 @@
   }
 
   /* theme: same key and attribute as core.js */
-  function currentTheme() { return document.documentElement.dataset.theme || 'dark'; }
+  function currentTheme() { return document.documentElement.dataset.theme || 'light'; }
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem('agp.theme', t); } catch (e) {}

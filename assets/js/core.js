@@ -202,9 +202,11 @@
       <ul class="days">${daysHTML}</ul>
     </div>
     <div class="ftr__mq" aria-hidden="true"><div class="ftr__mq-track">${('<span>Argentum <i></i> <em>Bespoke Motorworks</em> <i></i></span>').repeat(4)}</div></div>
+    <div class="ftr__made" role="note" aria-label="Made with love by Pixel Code">
+      <span class="ftr__made-in" aria-hidden="true"><span class="mono">Made with</span><span class="ftr__heart">🧡</span><span class="mono">by</span><span class="ftr__px">Pixel Code</span></span>
+    </div>
     <div class="ftr__bottom">
       <span>© ${new Date().getFullYear()} Argentum Bespoke Motorworks</span>
-      <span>Made with 🧡 by Pixel Code</span>
       <nav aria-label="Legal"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
     </div>`;
   d.body.appendChild(ftr);
