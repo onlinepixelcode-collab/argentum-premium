@@ -469,3 +469,10 @@ main { display: block; }
   .ftr__bottom { flex-direction: column; align-items: center; text-align: center; gap: 10px; }
   .ftr__bottom nav { justify-content: center; }
 }
+
+/* phones: the menu panel slides down from the top */
+@media (max-width: 899px) {
+  .fsm { clip-path: none; transform: translate3d(0, -100%, 0); transition: transform .8s var(--ease-io), visibility 0s .8s; }
+  .menu-open .fsm { clip-path: none; transform: none; transition: transform .8s var(--ease-io), visibility 0s; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) { .fsm, .menu-open .fsm { transition: none; } }
