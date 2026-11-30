@@ -197,6 +197,14 @@
   @media (min-width: 1100px) and (min-height: 460px) { .zoom, .is-embed .zoom { top: auto; bottom: clamp(16px, 2.2vw, 26px); } }
   @media (max-width: 640px) { .zoom { top: calc(env(safe-area-inset-top, 0px) + 64px); } .zoom button { width: 40px; height: 40px; } }
   .is-full .zoom { top: auto; bottom: 24px; }
+  /* ---------- 360° video recording overlay ---------- */
+  .rec { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--bg); }
+  .rec[hidden] { display: none; }
+  .rec__card { display: grid; gap: 10px; justify-items: center; text-align: center; width: min(340px, 86vw); }
+  .rec__card b { font: 500 24px/1.1 var(--f-head); letter-spacing: -.03em; }
+  .rec__bar { display: block; width: 100%; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .rec__bar em { display: block; height: 100%; width: 0; background: var(--accent); }
+  .rec__pct { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
   /* ---------- steps ---------- */
   .steps { flex: none; padding: 10px clamp(12px, 2vw, 18px) 0; border-bottom: 1px solid var(--line); }
   .steps ol { list-style: none; margin: 0; padding: 0 0 10px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -301,6 +309,7 @@
       <button class="tool" type="button" id="cmpBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 3v18"/></svg><span>Compare</span></button>
       <button class="tool" type="button" id="garBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M7 20v-7h10v7M7 15.5h10"/></svg><span>Garage</span><i class="badge" id="garCount" hidden>0</i></button>
       <a class="tool tool--book" id="bookTop" target="_top" href="https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html#step-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Book</span></a>
+      <button class="tool" type="button" id="mediaBtn" aria-haspopup="dialog" aria-controls="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg><span>Save</span></button>
       <button class="tool" type="button" id="fsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
     </div>
   </header>
@@ -360,6 +369,7 @@
       <div class="sum-actions">
         <button class="btn2" type="button" id="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M12 10v6M9 13h6"/></svg>Save to garage</button>
         <button class="btn2" type="button" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8 15.8 6.7M8.2 13.2l7.6 4.1"/></svg>Share</button>
+        <button class="btn2" type="button" id="mediaBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Image or video</button>
         <button class="btn2" type="button" id="cmpBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 3v18"/></svg>Compare</button>
       </div>
       <div class="lbl"><span class="n">/</span><span class="mono">Prepared for · optional, printed on your quote</span><i></i></div>
@@ -391,6 +401,17 @@
     <div class="drawer__list" id="garList"></div>
     <p class="note">Builds are saved on this device so you can carry on later.</p>
   </aside>
+
+  <aside class="drawer drawer--share" id="media" aria-label="Save an image or video" hidden>
+    <div class="drawer__head"><div><span class="mono">Save</span><b>Image or video</b></div><button class="x" type="button" id="mediaClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="share-list">
+      <button type="button" class="share-opt" id="mdImage"><b>Save image</b><small>Your current view, with the Argentum logo and your build details. 1920 × 1080 JPG.</small></button>
+      <button type="button" class="share-opt" id="mdVideo"><b>360° video</b><small>An 8-second turntable of your build, with the Argentum logo. Full HD video to share on WhatsApp or Instagram.</small></button>
+    </div>
+    <p class="note">Turn the car to the angle you like before saving the image.</p>
+  </aside>
+
+  <div class="rec" id="rec" hidden><div class="rec__card"><span class="mono">360° video</span><b>Recording your build</b><i class="rec__bar"><em id="recBar"></em></i><span class="rec__pct" id="recPct">0%</span><button type="button" class="btn2" id="recCancel">Cancel</button></div></div>
 
   <aside class="drawer drawer--share" id="share" aria-label="Share your build" hidden>
     <div class="drawer__head"><div><span class="mono">Share</span><b>Send your build</b></div><button class="x" type="button" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -540,6 +561,7 @@
      STATE (mirrored in the URL so a build can be shared)
      ===================================================================== */
   const $ = (s) => document.querySelector(s);
+  let mediaBusy = false, recCancel = false;   // set while saving an image or video (pauses the live render)
   const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
   const resumed = !location.search && !!LS.get('ab.last');
   const q = new URLSearchParams(location.search || LS.get('ab.last') || '');
@@ -940,6 +962,7 @@
   let running = false, still = 0;
   function kick() { still = 0; if (!running) { running = true; requestAnimationFrame(loop); } }
   function loop(now) {
+    if (mediaBusy) { running = false; return; }
     if (tween) tween(now);
     const hi = U.uHi.value;
     U.uPulse.value = q.has('shot') ? .5 : .5 + .5 * Math.sin(now / 420);
@@ -1193,7 +1216,7 @@
   $('#fsBtn').addEventListener('click', () => setFull(!root.classList.contains('is-full')));
   $('#fsExit').addEventListener('click', () => setFull(false));
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (root.classList.contains('is-full')) setFull(false); if (!$('#garage').hidden) $('#garage').hidden = true; } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (root.classList.contains('is-full')) setFull(false); if (!$('#garage').hidden) $('#garage').hidden = true; if (!$('#media').hidden) $('#media').hidden = true; } });
 
   /* ---------- garage: saved builds on this device ---------- */
   const garage = { list: (() => { try { return JSON.parse(LS.get('ab.garage') || '[]'); } catch (e) { return []; } })() };
@@ -1223,6 +1246,113 @@
     if (!saveGarage()) { garage.list = garage.list.slice(0, 6); saveGarage(); }
     drawGarage(); toast('Saved to your garage.');
   });
+
+  /* =====================================================================
+     SAVE: branded image and 360° video, with the Argentum logo
+     ===================================================================== */
+  const LOGO = {}; ['light', 'dark'].forEach((k) => { const im = new Image(); im.src = `assets/brand/logo-on-${k}.png`; LOGO[k] = im; });
+  recCancel = false;
+  const finName = () => FINISHES.find((f) => f.id === state.finish).name;
+  const mediaTitle = () => `${state.wrap.name} · ${finName()}`;
+  const mediaSub = () => [state.film.id !== 'none' ? `${state.film.name} · ${state.cover.name}` : 'Vinyl wrap', state.tint.id !== 'none' ? state.tint.name : ''].filter(Boolean).join(' · ');
+  function brandFrame(g, W, H, src) {
+    const dark = siteDark, u = H / 1080, M = 64 * u;
+    const gr = g.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, Math.max(W, H) * .72);
+    if (dark) { gr.addColorStop(0, '#2a2925'); gr.addColorStop(1, '#0f0f0e'); } else { gr.addColorStop(0, '#f2eee7'); gr.addColorStop(1, '#dcd7ce'); }
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.drawImage(src, 0, 0, W, H);
+    const lg = LOGO[dark ? 'dark' : 'light'];
+    if (lg.complete && lg.naturalWidth) { const lh = 78 * u; g.drawImage(lg, M, 52 * u, lh * lg.naturalWidth / lg.naturalHeight, lh); }
+    const ink = dark ? '244,241,236' : '17,17,16';
+    g.fillStyle = '#FF4E00'; g.fillRect(M, H - 156 * u, 46 * u, 3 * u);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = `rgba(${ink},.92)`; g.font = `500 ${38 * u}px Montserrat, "Inter Tight", sans-serif`;
+    try { g.letterSpacing = `${-.6 * u}px`; } catch (e) {}
+    g.fillText(mediaTitle(), M, H - 104 * u);
+    g.fillStyle = `rgba(${ink},.58)`; g.font = `400 ${16 * u}px "JetBrains Mono", ui-monospace, monospace`;
+    try { g.letterSpacing = `${2.2 * u}px`; } catch (e) {}
+    g.fillText(mediaSub().toUpperCase(), M, H - 66 * u);
+    g.textAlign = 'right'; g.fillText(`${BIZ.web}  ·  ${BIZ.phone}`.toUpperCase(), W - M, H - 66 * u);
+    g.textAlign = 'left'; try { g.letterSpacing = '0px'; } catch (e) {}
+  }
+  function mediaBegin(W, H) {
+    const prev = { pr: renderer.getPixelRatio(), pos: camera.position.clone(), hi: U.uHi.value, auto: controls.autoRotate };
+    mediaBusy = true; controls.autoRotate = false;
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.clearViewOffset(); camera.aspect = W / H; camera.updateProjectionMatrix();
+    U.uHi.value = 0; lights.lens.forEach((g) => { g.emissiveIntensity = 0; });
+    return prev;
+  }
+  function mediaEnd(prev) {
+    U.uHi.value = prev.hi; renderer.setPixelRatio(prev.pr); camera.position.copy(prev.pos); controls.autoRotate = prev.auto;
+    mediaBusy = false; resize(); kick();
+  }
+  function mediaPose(W, H, az, pol) {   // frame the car in the space between the logo and the caption
+    const target = new THREE.Vector3(0, carSize.y * .42, 0);
+    const d = fitDistance(W / H, W * .9, H * .7, W, H, pol);
+    camera.position.setFromSpherical(new THREE.Spherical(d, pol, az)).add(target); camera.lookAt(target);
+    camera.setViewOffset(W, H, 0, -H * .015, W, H);
+  }
+  const curAngles = () => { const sp = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); return { az: sp.theta, pol: THREE.MathUtils.clamp(sp.phi, .9, 1.48) }; };
+  const fileBase = () => `argentum-${state.wrap.id}-${state.finish}${state.film.id !== 'none' ? '-' + state.pkg + '-ppf' : ''}`;
+  async function saveBlob(blob, name) {
+    const file = new File([blob], name, { type: blob.type });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'My Argentum build' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function saveImage() {
+    if (mediaBusy || !carSize.x) return;
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1920, H = 1080, { az, pol } = curAngles();
+    const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const g = comp.getContext('2d');
+    const prev = mediaBegin(W, H);
+    try { mediaPose(W, H, az, pol); renderer.render(scene, camera); brandFrame(g, W, H, canvas); } finally { mediaEnd(prev); }
+    comp.toBlob((b) => { if (b) { saveBlob(b, fileBase() + '.jpg'); toast('Image saved.'); } }, 'image/jpeg', .93);
+  }
+  async function saveVideo() {
+    if (mediaBusy || !carSize.x) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('Video saving is not supported in this browser. Try Chrome or Safari.'); return; }
+    const type = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+    if (!type) { toast('Video saving is not supported in this browser.'); return; }
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1920, H = 1080, DUR = 8000, { az: az0 } = curAngles(), pol = 1.3;
+    const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const g = comp.getContext('2d');
+    const rec = $('#rec'); rec.hidden = false; recCancel = false; $('#recBar').style.width = '0%'; $('#recPct').textContent = '0%';
+    const prev = mediaBegin(W, H);
+    const draw = (k) => { mediaPose(W, H, az0 + k * Math.PI * 2, pol); renderer.render(scene, camera); brandFrame(g, W, H, canvas); };
+    draw(0);
+    const stream = comp.captureStream(30), chunks = [];
+    const mr = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 14e6 });
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise((r) => { mr.onstop = r; });
+    mr.start(250);
+    const t0 = performance.now();
+    await new Promise((res) => {
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / DUR); draw(k);
+        const pct = Math.round(k * 100); $('#recBar').style.width = pct + '%'; $('#recPct').textContent = pct + '%';
+        if (k < 1 && !recCancel) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
+    await new Promise((r) => setTimeout(r, 200)); mr.stop(); await done;
+    stream.getTracks().forEach((tr) => tr.stop());
+    mediaEnd(prev); rec.hidden = true;
+    if (recCancel) { toast('Video cancelled.'); return; }
+    const blob = new Blob(chunks, { type: type.split(';')[0] });
+    await saveBlob(blob, fileBase() + '-360.' + (type.startsWith('video/mp4') ? 'mp4' : 'webm'));
+    toast('360° video saved.');
+  }
+  const openMedia = () => { $('#media').hidden = false; $('#mediaClose').focus(); };
+  $('#mediaBtn').addEventListener('click', openMedia);
+  $('#mediaBtn2').addEventListener('click', openMedia);
+  $('#mediaClose').addEventListener('click', () => { $('#media').hidden = true; });
+  $('#mdImage').addEventListener('click', () => { $('#media').hidden = true; saveImage(); });
+  $('#mdVideo').addEventListener('click', () => { $('#media').hidden = true; saveVideo(); });
+  $('#recCancel').addEventListener('click', () => { recCancel = true; });
+  window.__saveImage = saveImage; window.__saveVideo = saveVideo;
   $('#garBtn').addEventListener('click', () => { drawGarage(); $('#garage').hidden = false; $('#garClose').focus(); });
   $('#garClose').addEventListener('click', () => { $('#garage').hidden = true; });
   $('#garList').addEventListener('click', (e) => {
