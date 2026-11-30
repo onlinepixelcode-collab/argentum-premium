@@ -6,7 +6,7 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const { esc, pad } = AGP;
   const { GROUPS, ITEMS } = window.AGKB;
-  const LINKS = { ppf: ['paint-protection-film.html', 'Paint protection film'], ceramic: ['ceramic-coatings.html', 'Ceramic coatings'], detailing: ['detailing-paint-correction.html', 'Detailing & correction'], wrap: ['wrap-ppf-studio/', 'Try a colour in the Studio'], booking: ['reserve.html', 'Reserve a slot'], general: ['warranty-aftercare.html', 'Warranty & aftercare'] };
+  const LINKS = { ppf: ['paint-protection-film.html', 'Paint protection film'], ceramic: ['ceramic-coatings.html', 'Ceramic coatings'], detailing: ['detailing-paint-correction.html', 'Detailing & correction'], wrap: ['configurator.html', 'Try a colour in the Studio'], booking: ['reserve.html', 'Reserve a slot'], general: ['warranty-aftercare.html', 'Warranty & aftercare'] };
   const arrow = AGP.ICON.arrow;
   const groups = GROUPS.map((g) => ({ ...g, items: ITEMS.filter((x) => x.g === g.id) })).filter((g) => g.items.length);
 

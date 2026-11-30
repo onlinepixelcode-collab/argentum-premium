@@ -10,6 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Montserrat:wght@300;400;500;600&display=swap">
+<script>
+  /* On the Argentum site this app sits inside configurator.html (site header and footer around it). Direct visits go to that page. */
+  (function () {
+    var embed = false; try { embed = self !== top && top.location.origin === location.origin; } catch (e) {}
+    if (embed) document.documentElement.classList.add('is-embed');
+    else if (self === top && /\/wrap-ppf-studio\/(index\.html)?$/.test(location.pathname)) location.replace('../configurator.html' + location.search + location.hash);
+  })();
+</script>
 <style>
   /* ---------- Argentum site tokens (light by default, dark at night) ---------- */
   :root {
@@ -174,6 +182,9 @@
   .tool svg { width: 18px; height: 18px; }
   .tool[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
   .tool .badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 11px/18px var(--f-ui); font-style: normal; text-align: center; }
+  /* ---------- inside the site page: the site header carries the logo ---------- */
+  .is-embed .brand { display: none; }
+  .is-embed .top { justify-content: flex-end; }
   /* ---------- steps ---------- */
   .steps { flex: none; padding: 10px clamp(12px, 2vw, 18px) 0; border-bottom: 1px solid var(--line); }
   .steps ol { list-style: none; margin: 0; padding: 0 0 10px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -277,7 +288,7 @@
     <div class="tools" role="toolbar" aria-label="View">
       <button class="tool" type="button" id="cmpBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 3v18"/></svg><span>Compare</span></button>
       <button class="tool" type="button" id="garBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M7 20v-7h10v7M7 15.5h10"/></svg><span>Garage</span><i class="badge" id="garCount" hidden>0</i></button>
-      <a class="tool tool--book" id="bookTop" href="https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html#step-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Book</span></a>
+      <a class="tool tool--book" id="bookTop" target="_top" href="https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html#step-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Book</span></a>
       <button class="tool" type="button" id="fsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
     </div>
   </header>
@@ -352,7 +363,7 @@
       <div class="nav">
         <button class="btn2 btn2--ghost" type="button" id="backBtn">Back</button>
         <button class="btn2" type="button" id="pdfBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5 17 10.5M5 20h14"/></svg><span class="hide-s">Download </span>PDF</button>
-        <a class="pdf" id="bookBtn" href="https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html#step-1" hidden>Book<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+        <a class="pdf" id="bookBtn" target="_top" href="https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html#step-1" hidden>Book<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
         <button class="next" type="button" id="nextBtn">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
       </div>
     </div>
@@ -982,6 +993,7 @@
     if (on && box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
     syncURL(); if (typeof syncBook === 'function') try { syncBook(); } catch (e) {} if (typeof compareLabels === 'function') try { compareLabels(); } catch (e) {}
   }
+  const EMBED_URL = document.documentElement.classList.contains('is-embed');
   function syncURL() {
     const u = new URL(location.href);
     Object.entries({ wrap: state.wrap.id, finish: state.finish, ppf: state.film.id, cov: state.pkg }).forEach(([k, v]) => u.searchParams.set(k, v));
@@ -992,6 +1004,7 @@
     u.searchParams.delete('pdf');
     u.searchParams.set('step', state.step);
     history.replaceState(null, '', u);
+    if (EMBED_URL) try { const t = new URL(top.location.href); t.search = u.search; t.searchParams.delete('embed'); top.history.replaceState(top.history.state, '', t); } catch (e) {}
     LS.set('ab.last', u.search);
   }
   $('#groups').addEventListener('click', (e) => { const b = e.target.closest('.grp'); if (!b) return; state.group = b.dataset.g; paintUI(); });
@@ -1041,7 +1054,9 @@
   /* ---------- book: hand the build to the Argentum reserve page ---------- */
   const RESERVE = 'https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html';
   const PKG_IDS = { quarter: 'ppf-quarter', front: 'ppf-full-front', track: 'ppf-full-front', full: 'ppf-full-body' };
-  const buildLink = (extra = '') => `${location.origin}${location.pathname}?${buildParams()}${extra}`;
+  const EMBED = document.documentElement.classList.contains('is-embed');
+  const HOST = EMBED ? top : window; /* links and the address bar belong to the site page when embedded */
+  const buildLink = (extra = '') => `${HOST.location.origin}${HOST.location.pathname}?${buildParams()}${extra}`;
   const prepVals = () => Object.fromEntries(['pName', 'pMobile', 'pEmail', 'pMake', 'pModel', 'pYear', 'pNotes'].map((id) => [id, ($('#' + id)?.value || '').trim()]));
   function bookingURL() {
     const p = new URLSearchParams();
