@@ -186,6 +186,17 @@
   /* ---------- inside the site page: the site header carries the logo ---------- */
   .is-embed .brand { display: none; }
   .is-embed .top { justify-content: flex-end; }
+  /* ---------- zoom buttons ---------- */
+  .zoom { position: fixed; z-index: 5; left: var(--gut); top: calc(env(safe-area-inset-top, 0px) + 84px); display: flex; flex-direction: column; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
+  .zoom button { width: 42px; height: 42px; display: grid; place-items: center; color: var(--ink); transition: background-color .3s; }
+  .zoom button + button { border-top: 1px solid var(--line); }
+  .zoom button:hover { background: var(--line); }
+  .zoom button:disabled { opacity: .35; cursor: default; background: none; }
+  .zoom svg { width: 18px; height: 18px; }
+  .is-embed .zoom { top: calc(env(safe-area-inset-top, 0px) + 18px); }
+  @media (min-width: 1100px) and (min-height: 460px) { .zoom, .is-embed .zoom { top: auto; bottom: clamp(16px, 2.2vw, 26px); } }
+  @media (max-width: 640px) { .zoom { top: calc(env(safe-area-inset-top, 0px) + 64px); } .zoom button { width: 40px; height: 40px; } }
+  .is-full .zoom { top: auto; bottom: 24px; }
   /* ---------- steps ---------- */
   .steps { flex: none; padding: 10px clamp(12px, 2vw, 18px) 0; border-bottom: 1px solid var(--line); }
   .steps ol { list-style: none; margin: 0; padding: 0 0 10px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
@@ -294,6 +305,10 @@
     </div>
   </header>
   <button class="fs-exit" type="button" id="fsExit" hidden>Exit full screen</button>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  </div>
   <div class="hint" id="hint" aria-hidden="true">Drag to rotate · scroll to zoom</div>
 
   <section class="panel" aria-label="Configure your build">
@@ -892,6 +907,21 @@
   controls.addEventListener('start', () => { idleTimer(); hint.classList.add('is-gone'); kick(); });
   controls.addEventListener('change', kick);
   canvas.addEventListener('wheel', idleTimer, { passive: true });
+  /* zoom buttons: ease the camera towards or away from the car, within the same limits as pinch and scroll */
+  let zoomAnim = 0;
+  function zoomBy(f) {
+    idleTimer(); cancelAnimationFrame(zoomAnim);
+    const v0 = camera.position.clone().sub(controls.target), d0 = v0.length();
+    const d1 = THREE.MathUtils.clamp(d0 * f, controls.minDistance, controls.maxDistance), t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - k, 3);
+      camera.position.copy(controls.target).add(v0.clone().setLength(d0 + (d1 - d0) * e)); controls.update(); kick(); zoomUI();
+      if (k < 1) zoomAnim = requestAnimationFrame(step); };
+    zoomAnim = requestAnimationFrame(step);
+  }
+  function zoomUI() { const d = camera.position.distanceTo(controls.target); $('#zoomIn').disabled = d <= controls.minDistance * 1.01; $('#zoomOut').disabled = d >= controls.maxDistance * .99; }
+  $('#zoomIn').addEventListener('click', () => zoomBy(.8));
+  $('#zoomOut').addEventListener('click', () => zoomBy(1.25));
+  controls.addEventListener('change', () => { try { zoomUI(); } catch (e) {} });
   /* On the site page the mouse wheel scrolls the page like any other page; zoom is pinch or Ctrl + scroll. */
   if (document.documentElement.classList.contains('is-embed')) {
     const hint = document.getElementById('hint'); if (hint) hint.textContent = 'Drag to rotate · Ctrl + scroll or pinch to zoom';
