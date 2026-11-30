@@ -124,6 +124,11 @@
   .est { display: grid; gap: 3px; }
   .est b { font: 500 18px/1.1 var(--f-head); letter-spacing: -.02em; }
   .est .mono { font-size: 10.5px; }
+  .est__size { display: flex; align-items: center; gap: 6px; }
+  .est__size select { appearance: none; -webkit-appearance: none; font: 400 10.5px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FF4E00' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center / 9px 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 24px 5px 10px; cursor: pointer; }
+  .est__size select option { color: #111110; }
+  .est__size select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .film .rec-badge { display: block; margin-top: 5px; font: 400 9.5px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .pdf { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 500; transition: transform .3s var(--ease), box-shadow .3s; box-shadow: 0 10px 24px -12px rgba(255,78,0,.7); }
   .pdf svg { width: 18px; height: 18px; }
   .pdf:hover { transform: translateY(-1px); }
@@ -197,6 +202,17 @@
   @media (min-width: 1100px) and (min-height: 460px) { .zoom, .is-embed .zoom { top: auto; bottom: clamp(16px, 2.2vw, 26px); } }
   @media (max-width: 640px) { .zoom { top: calc(env(safe-area-inset-top, 0px) + 64px); } .zoom button { width: 40px; height: 40px; } }
   .is-full .zoom { top: auto; bottom: 24px; }
+  /* ---------- AR sheet ---------- */
+  .ar-body { padding: 14px 18px 18px; display: grid; gap: 12px; overflow-y: auto; }
+  .ar-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--body); }
+  .ar-body model-viewer { width: 100%; height: 260px; border-radius: 14px; background: var(--card); --poster-color: transparent; }
+  .ar-qr { justify-self: center; padding: 12px; background: #fff; border-radius: 14px; line-height: 0; }
+  .ar-qr img, .ar-qr canvas { width: 180px; height: 180px; }
+  .ar-go { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15.5px; font-weight: 500; }
+  .ar-go svg { width: 20px; height: 20px; }
+  .ar-spin { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: arspin 1s linear infinite; justify-self: center; }
+  @keyframes arspin { to { transform: rotate(360deg); } }
+  @media (max-width: 420px) { #cmpBtn { display: none; } }
   /* ---------- 360° video recording overlay ---------- */
   .rec { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--bg); }
   .rec[hidden] { display: none; }
@@ -310,6 +326,7 @@
       <button class="tool" type="button" id="garBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M7 20v-7h10v7M7 15.5h10"/></svg><span>Garage</span><i class="badge" id="garCount" hidden>0</i></button>
       <a class="tool tool--book" id="bookTop" target="_top" href="https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html#step-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Book</span></a>
       <button class="tool" type="button" id="mediaBtn" aria-haspopup="dialog" aria-controls="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg><span>Save</span></button>
+      <button class="tool" type="button" id="arBtn" aria-haspopup="dialog" aria-controls="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19.5 7.8v8.4L12 20.5l-7.5-4.3V7.8z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v8.5"/></svg><span>AR</span></button>
       <button class="tool" type="button" id="fsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
     </div>
   </header>
@@ -357,6 +374,12 @@
       </div>
     </div>
 
+    <div class="pane" data-step="ceramic" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="cerName">No ceramic coating</div></div><div class="sel__meta" id="cerMeta">Optional</div></div>
+      <div class="films" id="cers" role="group" aria-label="Ceramic coating"></div>
+      <p class="covers" id="cerNote">Ceramic is a hard, hydrophobic glass layer: deeper gloss, easier washing and chemical resistance. It does not stop stone chips; that is what PPF is for. Prices from the Argentum site; the studio confirms the right package after inspection.</p>
+    </div>
+
     <div class="pane" data-step="tint" hidden>
       <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="tintName">Factory glass</div></div><div class="sel__meta">Side &amp; rear glass</div></div>
       <div class="films" id="tints" role="group" aria-label="Window tint"></div>
@@ -385,7 +408,7 @@
     </div>
 
     <div class="foot">
-      <div class="est"><span class="mono">Estimated from</span><b id="estTotal">R41,975</b></div>
+      <div class="est"><label class="est__size"><span class="mono">Estimate for a</span><select id="sizeSel" aria-label="Your car size"><option value="hatch">Hatch</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="lsuv">Large SUV</option></select></label><b id="estTotal">R41,975</b></div>
       <div class="nav">
         <button class="btn2 btn2--ghost" type="button" id="backBtn">Back</button>
         <button class="btn2" type="button" id="pdfBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5 17 10.5M5 20h14"/></svg><span class="hide-s">Download </span>PDF</button>
@@ -406,9 +429,15 @@
     <div class="drawer__head"><div><span class="mono">Save</span><b>Image or video</b></div><button class="x" type="button" id="mediaClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="share-list">
       <button type="button" class="share-opt" id="mdImage"><b>Save image</b><small>Your current view, with the Argentum logo and your build details. 1920 × 1080 JPG.</small></button>
-      <button type="button" class="share-opt" id="mdVideo"><b>360° video</b><small>An 8-second turntable of your build, with the Argentum logo. Full HD video to share on WhatsApp or Instagram.</small></button>
+      <button type="button" class="share-opt" id="mdVideo"><b>360° video</b><small>An 8-second turntable of your build, with the Argentum logo. Full HD, landscape.</small></button>
+      <button type="button" class="share-opt" id="mdVideoV"><b>360° video for Stories &amp; Status</b><small>The same turntable in vertical 9:16, sized for Instagram Stories, Reels and WhatsApp Status.</small></button>
     </div>
     <p class="note">Turn the car to the angle you like before saving the image.</p>
+  </aside>
+
+  <aside class="drawer drawer--share drawer--ar" id="ar" aria-label="View in your driveway" hidden>
+    <div class="drawer__head"><div><span class="mono">Augmented reality</span><b>View in your driveway</b></div><button class="x" type="button" id="arClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ar-body" id="arBody"></div>
   </aside>
 
   <div class="rec" id="rec" hidden><div class="rec__card"><span class="mono">360° video</span><b>Recording your build</b><i class="rec__bar"><em id="recBar"></em></i><span class="rec__pct" id="recPct">0%</span><button type="button" class="btn2" id="recCancel">Cancel</button></div></div>
@@ -540,6 +569,21 @@
     { id: '20', name: '20% tint', short: '20%', vlt: 20, op: .85, desc: 'Darker privacy for rear glass.' },
     { id: '5', name: '5% tint', short: '5%', vlt: 5, op: .95, desc: 'Limo black, rear glass only.' },
   ];
+  // Car size and ceramic packages, as published on the Argentum site (data.js). Only full-body PPF changes with size.
+  const SIZES = [
+    { id: 'hatch', label: 'Hatch', hint: 'Polo, Golf, 1 Series' },
+    { id: 'sedan', label: 'Sedan', hint: '3 Series, C-Class, A4' },
+    { id: 'suv', label: 'SUV', hint: 'X3, GLC, Q5, RX' },
+    { id: 'lsuv', label: 'Large SUV', hint: 'X7, GLS, Range Rover, bakkie' },
+  ];
+  const FULL_BODY = { hatch: 48875, sedan: 48875, suv: 56925, lsuv: 56925 };   // large SUV is a "from" price
+  const CERAMICS = [
+    { id: 'none', name: 'No ceramic coating', short: 'None', price: 0, desc: 'Skip ceramic for now. You can add it at the studio.' },
+    { id: 'deluxe', name: 'Deluxe Ceramic Coating', short: 'Deluxe', price: 5175, site: 'cer-deluxe', desc: 'Wash and decontamination, single-stage enhancement polish, ceramic coating on paint.' },
+    { id: 'premier', name: 'Premier Ceramic Coating', short: 'Premier', price: 10350, site: 'cer-premier', rec: ['hatch', 'sedan'], desc: 'Full decontamination, two-stage paint correction, ceramic on paint and wheel faces.' },
+    { id: 'diamond', name: 'Diamond Base Ceramic Protection', short: 'Diamond', price: 13225, site: 'cer-diamond', rec: ['suv'], desc: 'Multi-stage correction, layered ceramic on paint, glass and trim protection.' },
+    { id: 'platinum', name: 'Platinum Base Ceramic Protection', short: 'Platinum', price: 16100, site: 'cer-platinum', rec: ['lsuv'], desc: 'Flagship layered ceramic on paint, wheels, glass, trim and interior.' },
+  ];
   const WRAP_PRICE = 41975;     // Premium vinyl wrap, from (Argentum site pricing)
   // One clean light studio, matching the Argentum site (Poly Haven "Studio Small 09", CC0)
   const MODES = {
@@ -574,10 +618,12 @@
     panels: null,
     ceramic: q.get('fc') === '1',
     tint: TINTS.find((x) => x.id === q.get('tint')) || TINTS[0],
+    size: SIZES.some((x) => x.id === q.get('size')) ? q.get('size') : 'sedan',
+    cer: CERAMICS.find((x) => x.id === q.get('cer')) || CERAMICS[0],
     mode: 'day',
     group: 'all',
     highlight: q.get('hl') !== '0',
-    step: ['colour', 'finish', 'film', 'cover', 'tint', 'summary'].includes(q.get('step')) ? q.get('step') : (q.get('tab') === 'ppf' ? 'film' : 'colour'),
+    step: ['colour', 'finish', 'film', 'cover', 'ceramic', 'tint', 'summary'].includes(q.get('step')) ? q.get('step') : (q.get('tab') === 'ppf' ? 'film' : 'colour'),
   };
   state.finish = FIN[q.get('finish')] ? q.get('finish') : state.wrap.finish;
   state.panels = new Set(state.pkg === 'custom' ? (q.get('panels') || 'edge,bumper').split(',').filter((id) => PANELS.some((p) => p.id === id)) : PACKS.find((p) => p.id === state.pkg).ids);
@@ -585,7 +631,7 @@
   Object.defineProperty(state, 'cover', { get() {
     const P = PACKS.find((p) => p.id === state.pkg);
     const z = ZONE_ORDER.map((id) => (state.panels.has(id) ? 1 : 0));
-    if (P) return { id: P.id, name: P.name, price: P.price, extra: P.extra, panels: P.list, z };
+    if (P) return { id: P.id, name: P.name, price: P.id === 'full' ? FULL_BODY[state.size] : P.price, from: P.id === 'full' && state.size === 'lsuv', extra: P.extra, panels: P.list, z };
     const names = PANELS.filter((p) => state.panels.has(p.id)).map((p) => p.n);
     return { id: 'custom', name: 'Custom selection', price: null, panels: names.length ? names : ['No panels selected'], z };
   } });
@@ -988,7 +1034,7 @@
   const writeVals = (v) => { paint.color.copy(v.c); KEYS.forEach((k) => { paint[k] = v[k]; }); Object.entries(v.u).forEach(([k, val]) => { if (val && val.isColor) U[k].value.copy(val); else U[k].value = Array.isArray(val) ? val.slice() : val; }); };
   // material values for any saved build, without touching the live state
   function valsFor(b) {
-    const keep = { wrap: state.wrap, finish: state.finish, film: state.film, pkg: state.pkg, panels: state.panels, ceramic: state.ceramic };
+    const keep = { wrap: state.wrap, finish: state.finish, film: state.film, pkg: state.pkg, panels: state.panels, ceramic: state.ceramic, tint: state.tint, size: state.size, cer: state.cer };
     Object.assign(state, b);
     const T = targets(); const v = { c: T.col, u: { uShiftCol: T.alt, uHiCol: T.hi, uPpf: T.p.uPpf, uPpfCCR: T.p.uPpfCCR, uPpfRough: T.p.uPpfRough, uPpfGloss: T.p.uPpfGloss, uZ: T.z.slice() } };
     KEYS.forEach((k) => { v[k] = T.t[k]; });
@@ -1030,6 +1076,7 @@
   $('#groups').innerHTML = GROUPS.map(([id, n]) => `<button class="grp" type="button" data-g="${id}" aria-pressed="${id === 'all'}">${n} <span aria-hidden="true">${id === 'all' ? WRAPS.length : WRAPS.filter((w) => w.finish === id).length}</span></button>`).join('');
   $('#finishes').innerHTML = FINISHES.map((f) => `<button class="film" type="button" data-id="${f.id}" aria-pressed="false"><b>${f.name}</b><small>${f.desc}</small></button>`).join('');
   $('#tints').innerHTML = TINTS.map((t) => `<button class="film" type="button" data-id="${t.id}" aria-pressed="false"><b>${t.short}</b><small>${t.desc}</small></button>`).join('');
+  const drawCers = () => { $('#cers').innerHTML = CERAMICS.map((c) => `<button class="film" type="button" data-id="${c.id}" aria-pressed="false"><b>${c.short}${c.price ? ' · ' + fmtR(c.price) : ''}${(c.rec || []).includes(state.size) ? `<span class="rec-badge">Recommended for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}</span>` : ''}</b><small>${c.desc}</small></button>`).join(''); };
   $('#films').innerHTML = FILMS.map((f) => `<button class="film" type="button" data-id="${f.id}" aria-pressed="false"><b>${f.short}</b><small>${f.desc}</small></button>`).join('');
   $('#covs').innerHTML = PACKS.map((c) => `<button class="chip" type="button" data-id="${c.id}" aria-pressed="false">${c.name}<small>${c.extra ? 'from ' : ''}${fmtR(c.price)}</small></button>`).join('') + `<button class="chip" type="button" data-id="custom" aria-pressed="false">Custom<small>on quote</small></button>`;
   $('#panels').innerHTML = PANELS.map((p) => `<button class="chip" type="button" data-id="${p.id}" aria-pressed="false" title="${p.t}">${p.n}</button>`).join('');
@@ -1042,9 +1089,10 @@
     const L = [{ k: `${state.wrap.name} wrap, ${FINISHES.find((f) => f.id === state.finish).name.toLowerCase()}`, v: spec ? null : WRAP_PRICE, note: spec ? 'Speciality film, on quote' : 'Premium cast vinyl, from' }];
     if (state.film.id !== 'none') {
       const C = state.cover;
-      L.push({ k: `${state.film.name}, ${C.name.toLowerCase()}`, v: C.price, note: C.id === 'custom' ? 'Panel-by-panel, on quote' : C.extra ? 'Full front from, extras on quote' : (state.film.id === 'matte' ? 'Stealth film, confirmed on quote' : 'From') });
+      L.push({ k: `${state.film.name}, ${C.name.toLowerCase()}`, v: C.price, note: C.id === 'custom' ? 'Panel-by-panel, on quote' : C.from ? 'Large SUV from, on quote' : C.extra ? 'Full front from, extras on quote' : (state.film.id === 'matte' ? 'Stealth film, confirmed on quote' : 'From') });
       if (state.ceramic) L.push({ k: 'Film ceramic coating over PPF', v: null, note: 'On quote' });
     }
+    if (state.cer.id !== 'none') L.push({ k: state.cer.name, v: state.cer.price, note: 'From, confirmed on inspection' });
     if (state.tint.id !== 'none') L.push({ k: `Window tint, ${state.tint.short}`, v: null, note: 'Side and rear glass, on quote' });
     return L;
   };
@@ -1055,6 +1103,10 @@
     document.querySelectorAll('#films .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.film.id));
     document.querySelectorAll('#tints .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.tint.id));
     $('#tintName').textContent = state.tint.name;
+    drawCers(); document.querySelectorAll('#cers .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.cer.id));
+    $('#cerName').textContent = state.cer.name; $('#cerMeta').textContent = state.cer.id === 'none' ? 'Optional' : 'From ' + fmtR(state.cer.price);
+    $('#sizeSel').value = state.size;
+    const fullChip = $('#covs .chip[data-id="full"] small'); if (fullChip) fullChip.textContent = (state.size === 'lsuv' ? 'from ' : '') + fmtR(FULL_BODY[state.size]);
     document.querySelectorAll('#covs .chip').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.id === state.pkg); b.disabled = state.film.id === 'none'; });
     document.querySelectorAll('#panels .chip').forEach((b) => { b.setAttribute('aria-pressed', state.panels.has(b.dataset.id)); b.disabled = state.film.id === 'none'; });
     const fc = $('#fcBtn'); fc.setAttribute('aria-checked', state.ceramic); fc.disabled = state.film.id === 'none';
@@ -1074,7 +1126,9 @@
       ['Finish', fin, FINISHES.find((f) => f.id === state.finish).desc, 'finish'],
       ['Film', state.film.name, state.film.id === 'none' ? '' : state.film.desc, 'film'],
       ...(state.film.id !== 'none' ? [['Coverage', C.name, C.panels.join(', ') + (state.ceramic ? ' · film ceramic coating' : ''), 'cover']] : []),
+      ['Ceramic', state.cer.name, state.cer.id === 'none' ? '' : state.cer.desc, 'ceramic'],
       ['Tint', state.tint.name, state.tint.id === 'none' ? '' : 'Side and rear glass', 'tint'],
+      ['Car size', SIZES.find((x) => x.id === state.size).label, SIZES.find((x) => x.id === state.size).hint, 'size'],
     ].map(([k, v, d, st]) => `<div><dt>${k}</dt><dd>${v}${d ? `<small>${d}</small>` : ''}</dd><button type="button" data-go="${st}">Edit</button></div>`).join('');
     const L = priceLines(); const sum = L.reduce((a, l) => a + (l.v || 0), 0);
     $('#estTotal').textContent = sum ? fmtR(sum) + (L.some((l) => !l.v || l.note.includes('quote')) ? ' +' : '') : 'On quote';
@@ -1089,8 +1143,10 @@
     if (state.pkg === 'custom') u.searchParams.set('panels', [...state.panels].join(',')); else u.searchParams.delete('panels');
     if (state.ceramic) u.searchParams.set('fc', '1'); else u.searchParams.delete('fc');
     if (state.tint.id !== 'none') u.searchParams.set('tint', state.tint.id); else u.searchParams.delete('tint');
+    u.searchParams.set('size', state.size);
+    if (state.cer.id !== 'none') u.searchParams.set('cer', state.cer.id); else u.searchParams.delete('cer');
     history.replaceState(null, '', u);
-    u.searchParams.delete('pdf');
+    u.searchParams.delete('pdf'); u.searchParams.delete('ar');
     u.searchParams.set('step', state.step);
     history.replaceState(null, '', u);
     if (EMBED_URL) try { const t = new URL(top.location.href); t.search = u.search; t.searchParams.delete('embed'); top.history.replaceState(top.history.state, '', t); } catch (e) {}
@@ -1107,12 +1163,14 @@
     const match = PACKS.find((p) => sameSet(new Set(p.ids), state.panels)); state.pkg = match ? match.id : 'custom';
     paintUI(); animateTo(); idleTimer();
   });
+  $('#cers').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.cer = CERAMICS.find((c) => c.id === b.dataset.id); paintUI(); });
+  $('#sizeSel').addEventListener('change', (e) => { state.size = e.target.value; paintUI(); toast(`Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`); });
   $('#tints').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.tint = TINTS.find((t) => t.id === b.dataset.id); paintUI(); animateTo(); idleTimer(); });
   $('#fcBtn').addEventListener('click', () => { state.ceramic = !state.ceramic; paintUI(); });
   $('#hlBtn').addEventListener('click', () => { state.highlight = !state.highlight; paintUI(); animateTo(); });
 
   /* ---------- steps ---------- */
-  const STEPS = [['colour', 'Colour'], ['finish', 'Finish'], ['film', 'Protection'], ['cover', 'Coverage'], ['tint', 'Tint'], ['summary', 'Summary']];
+  const STEPS = [['colour', 'Colour'], ['finish', 'Finish'], ['film', 'Protection'], ['cover', 'Coverage'], ['ceramic', 'Ceramic'], ['tint', 'Tint'], ['summary', 'Summary']];
   const activeSteps = () => STEPS.filter(([id]) => id !== 'cover' || state.film.id !== 'none');
   function drawSteps() {
     const act = activeSteps(), idx = act.findIndex(([id]) => id === state.step);
@@ -1137,7 +1195,7 @@
   $('#stepList').addEventListener('click', (e) => { const b = e.target.closest('button[data-step]'); if (b && !b.disabled) goStep(b.dataset.step); });
   $('#nextBtn').addEventListener('click', () => { const act = activeSteps(); const i = act.findIndex(([id]) => id === state.step); if (act[i + 1]) goStep(act[i + 1][0]); });
   $('#backBtn').addEventListener('click', () => { const act = activeSteps(); const i = act.findIndex(([id]) => id === state.step); if (i > 0) goStep(act[i - 1][0]); });
-  $('#sumList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) goStep(b.dataset.go); });
+  $('#sumList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'size') { $('#sizeSel').focus(); try { $('#sizeSel').showPicker(); } catch (err) {} } else goStep(b.dataset.go); });
   const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('is-on'), 2600); };
 
   /* ---------- book: hand the build to the Argentum reserve page ---------- */
@@ -1154,7 +1212,11 @@
     p.set('colour', state.wrap.name); p.set('finish', FINISHES.find((f) => f.id === state.finish).name);
     p.set('coverage', state.film.id !== 'none' ? `${state.film.name}, ${state.cover.name} (${state.cover.panels.join(', ')})` : 'Full colour change, no PPF');
     if (state.tint.id !== 'none') p.set('tint', `${state.tint.short} window tint`);
-    if (state.film.id !== 'none' && state.ceramic) p.set('extras', 'Film ceramic coating over PPF');
+    const ex = [];
+    if (state.film.id !== 'none' && state.ceramic) ex.push('Film ceramic coating over PPF');
+    if (state.cer.id !== 'none') ex.push(`${state.cer.name} (from ${fmtR(state.cer.price)})`);
+    if (ex.length) p.set('extras', ex.join(' | '));
+    p.set('size', state.size);
     const v = prepVals();
     [['make', v.pMake], ['model', v.pModel], ['year', v.pYear], ['name', v.pName], ['mobile', v.pMobile], ['email', v.pEmail], ['notes', v.pNotes]].forEach(([k, val]) => { if (val) p.set(k, val); });
     p.set('from', 'wrapstudio'); p.set('cfg', buildLink()); p.set('pdf', buildLink('&pdf=1'));
@@ -1171,7 +1233,9 @@
     return [`Hi Argentum, here is my build from your online configurator:`,
       `• Wrap: ${state.wrap.name}, ${fin.toLowerCase()}`,
       state.film.id !== 'none' ? `• PPF: ${state.film.name}, ${state.cover.name.toLowerCase()} (${state.cover.panels.join(', ')})${state.ceramic ? ' + film ceramic coating' : ''}` : '• PPF: none',
+      state.cer.id !== 'none' ? `• Ceramic: ${state.cer.name}` : '',
       state.tint.id !== 'none' ? `• Tint: ${state.tint.short} on side and rear glass` : '',
+      `• Car size: ${SIZES.find((x) => x.id === state.size).label}`,
       `• Estimated from ${$('#estTotal').textContent}`,
       (v.pMake || v.pModel) ? `• My car: ${[v.pMake, v.pModel, v.pYear].filter(Boolean).join(' ')}` : '',
       v.pNotes ? `• Notes: ${v.pNotes}` : '',
@@ -1216,15 +1280,15 @@
   $('#fsBtn').addEventListener('click', () => setFull(!root.classList.contains('is-full')));
   $('#fsExit').addEventListener('click', () => setFull(false));
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (root.classList.contains('is-full')) setFull(false); if (!$('#garage').hidden) $('#garage').hidden = true; if (!$('#media').hidden) $('#media').hidden = true; } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (root.classList.contains('is-full')) setFull(false); if (!$('#garage').hidden) $('#garage').hidden = true; if (!$('#media').hidden) $('#media').hidden = true; if (!$('#ar').hidden) $('#ar').hidden = true; } });
 
   /* ---------- garage: saved builds on this device ---------- */
   const garage = { list: (() => { try { return JSON.parse(LS.get('ab.garage') || '[]'); } catch (e) { return []; } })() };
   const saveGarage = () => { try { localStorage.setItem('ab.garage', JSON.stringify(garage.list)); return true; } catch (e) { return false; } };
-  function buildParams() { const p = new URLSearchParams({ wrap: state.wrap.id, finish: state.finish, ppf: state.film.id, cov: state.pkg }); if (state.pkg === 'custom') p.set('panels', [...state.panels].join(',')); if (state.ceramic) p.set('fc', '1'); if (state.tint.id !== 'none') p.set('tint', state.tint.id); return p.toString(); }
+  function buildParams() { const p = new URLSearchParams({ wrap: state.wrap.id, finish: state.finish, ppf: state.film.id, cov: state.pkg }); if (state.pkg === 'custom') p.set('panels', [...state.panels].join(',')); if (state.ceramic) p.set('fc', '1'); p.set('size', state.size); if (state.cer.id !== 'none') p.set('cer', state.cer.id); if (state.tint.id !== 'none') p.set('tint', state.tint.id); return p.toString(); }
   const stateFromParams = (str) => { const p = new URLSearchParams(str); const pkg = PACKS.find((x) => x.id === p.get('cov')) ? p.get('cov') : (p.get('cov') === 'custom' ? 'custom' : 'front'); return {
     wrap: findBy(WRAPS, p.get('wrap'), WRAPS[0]), finish: FIN[p.get('finish')] ? p.get('finish') : 'gloss', film: findBy(FILMS, p.get('ppf'), FILMS[0]), pkg,
-    panels: new Set(pkg === 'custom' ? (p.get('panels') || '').split(',').filter(Boolean) : PACKS.find((x) => x.id === pkg).ids), ceramic: p.get('fc') === '1', tint: TINTS.find((t) => t.id === p.get('tint')) || TINTS[0] }; };
+    panels: new Set(pkg === 'custom' ? (p.get('panels') || '').split(',').filter(Boolean) : PACKS.find((x) => x.id === pkg).ids), ceramic: p.get('fc') === '1', tint: TINTS.find((t) => t.id === p.get('tint')) || TINTS[0], size: SIZES.some((x) => x.id === p.get('size')) ? p.get('size') : state.size, cer: CERAMICS.find((x) => x.id === p.get('cer')) || CERAMICS[0] }; };
   function thumb() {
     const W = 480, H = 300, pr = renderer.getPixelRatio(), pos = camera.position.clone(), hiv = U.uHi.value;
     renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.clearViewOffset(); camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -1254,25 +1318,28 @@
   recCancel = false;
   const finName = () => FINISHES.find((f) => f.id === state.finish).name;
   const mediaTitle = () => `${state.wrap.name} · ${finName()}`;
-  const mediaSub = () => [state.film.id !== 'none' ? `${state.film.name} · ${state.cover.name}` : 'Vinyl wrap', state.tint.id !== 'none' ? state.tint.name : ''].filter(Boolean).join(' · ');
+  const mediaSub = () => [state.film.id !== 'none' ? `${state.film.name} · ${state.cover.name}` : 'Vinyl wrap', state.cer.id !== 'none' ? state.cer.short + ' ceramic' : '', state.tint.id !== 'none' ? state.tint.name : ''].filter(Boolean).join(' · ');
   function brandFrame(g, W, H, src) {
-    const dark = siteDark, u = H / 1080, M = 64 * u;
+    const dark = siteDark, portrait = H > W, u = Math.min(W, H) / 1080, M = 64 * u;
     const gr = g.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, Math.max(W, H) * .72);
     if (dark) { gr.addColorStop(0, '#2a2925'); gr.addColorStop(1, '#0f0f0e'); } else { gr.addColorStop(0, '#f2eee7'); gr.addColorStop(1, '#dcd7ce'); }
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.drawImage(src, 0, 0, W, H);
+    const top = portrait ? 270 : 52 * u, base = portrait ? H - 270 : H - 66 * u;   // Stories: keep logo and text out of the top and bottom 250 px
     const lg = LOGO[dark ? 'dark' : 'light'];
-    if (lg.complete && lg.naturalWidth) { const lh = 78 * u; g.drawImage(lg, M, 52 * u, lh * lg.naturalWidth / lg.naturalHeight, lh); }
+    if (lg.complete && lg.naturalWidth) { const lh = (portrait ? 96 : 78) * u; g.drawImage(lg, M, top, lh * lg.naturalWidth / lg.naturalHeight, lh); }
     const ink = dark ? '244,241,236' : '17,17,16';
-    g.fillStyle = '#FF4E00'; g.fillRect(M, H - 156 * u, 46 * u, 3 * u);
+    const web = `${BIZ.web}  ·  ${BIZ.phone}`.toUpperCase();
+    const yTitle = portrait ? base - 84 * u : base - 38 * u, ySub = portrait ? base - 42 * u : base;
+    g.fillStyle = '#FF4E00'; g.fillRect(M, yTitle - 52 * u, 46 * u, 3 * u);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.fillStyle = `rgba(${ink},.92)`; g.font = `500 ${38 * u}px Montserrat, "Inter Tight", sans-serif`;
+    g.fillStyle = `rgba(${ink},.92)`; g.font = `500 ${(portrait ? 48 : 38) * u}px Montserrat, "Inter Tight", sans-serif`;
     try { g.letterSpacing = `${-.6 * u}px`; } catch (e) {}
-    g.fillText(mediaTitle(), M, H - 104 * u);
-    g.fillStyle = `rgba(${ink},.58)`; g.font = `400 ${16 * u}px "JetBrains Mono", ui-monospace, monospace`;
+    g.fillText(mediaTitle(), M, yTitle);
+    g.fillStyle = `rgba(${ink},.58)`; g.font = `400 ${(portrait ? 19 : 16) * u}px "JetBrains Mono", ui-monospace, monospace`;
     try { g.letterSpacing = `${2.2 * u}px`; } catch (e) {}
-    g.fillText(mediaSub().toUpperCase(), M, H - 66 * u);
-    g.textAlign = 'right'; g.fillText(`${BIZ.web}  ·  ${BIZ.phone}`.toUpperCase(), W - M, H - 66 * u);
+    g.fillText(mediaSub().toUpperCase(), M, ySub);
+    if (portrait) g.fillText(web, M, base); else { g.textAlign = 'right'; g.fillText(web, W - M, base); }
     g.textAlign = 'left'; try { g.letterSpacing = '0px'; } catch (e) {}
   }
   function mediaBegin(W, H) {
@@ -1288,7 +1355,7 @@
   }
   function mediaPose(W, H, az, pol) {   // frame the car in the space between the logo and the caption
     const target = new THREE.Vector3(0, carSize.y * .42, 0);
-    const d = fitDistance(W / H, W * .9, H * .7, W, H, pol);
+    const d = H > W ? fitDistance(W / H, W * .94, H * .42, W, H, pol) : fitDistance(W / H, W * .9, H * .7, W, H, pol);
     camera.position.setFromSpherical(new THREE.Spherical(d, pol, az)).add(target); camera.lookAt(target);
     camera.setViewOffset(W, H, 0, -H * .015, W, H);
   }
@@ -1311,13 +1378,13 @@
     try { mediaPose(W, H, az, pol); renderer.render(scene, camera); brandFrame(g, W, H, canvas); } finally { mediaEnd(prev); }
     comp.toBlob((b) => { if (b) { saveBlob(b, fileBase() + '.jpg'); toast('Image saved.'); } }, 'image/jpeg', .93);
   }
-  async function saveVideo() {
+  async function saveVideo(vertical) {
     if (mediaBusy || !carSize.x) return;
     if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('Video saving is not supported in this browser. Try Chrome or Safari.'); return; }
     const type = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
     if (!type) { toast('Video saving is not supported in this browser.'); return; }
     try { await document.fonts.ready; } catch (e) {}
-    const W = 1920, H = 1080, DUR = 8000, { az: az0 } = curAngles(), pol = 1.3;
+    const W = vertical ? 1080 : 1920, H = vertical ? 1920 : 1080, DUR = 8000, { az: az0 } = curAngles(), pol = 1.3;
     const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const g = comp.getContext('2d');
     const rec = $('#rec'); rec.hidden = false; recCancel = false; $('#recBar').style.width = '0%'; $('#recPct').textContent = '0%';
     const prev = mediaBegin(W, H);
@@ -1342,7 +1409,7 @@
     mediaEnd(prev); rec.hidden = true;
     if (recCancel) { toast('Video cancelled.'); return; }
     const blob = new Blob(chunks, { type: type.split(';')[0] });
-    await saveBlob(blob, fileBase() + '-360.' + (type.startsWith('video/mp4') ? 'mp4' : 'webm'));
+    await saveBlob(blob, fileBase() + (vertical ? '-360-story.' : '-360.') + (type.startsWith('video/mp4') ? 'mp4' : 'webm'));
     toast('360° video saved.');
   }
   const openMedia = () => { $('#media').hidden = false; $('#mediaClose').focus(); };
@@ -1350,7 +1417,47 @@
   $('#mediaBtn2').addEventListener('click', openMedia);
   $('#mediaClose').addEventListener('click', () => { $('#media').hidden = true; });
   $('#mdImage').addEventListener('click', () => { $('#media').hidden = true; saveImage(); });
-  $('#mdVideo').addEventListener('click', () => { $('#media').hidden = true; saveVideo(); });
+  $('#mdVideo').addEventListener('click', () => { $('#media').hidden = true; saveVideo(false); });
+  $('#mdVideoV').addEventListener('click', () => { $('#media').hidden = true; saveVideo(true); });
+
+  /* =====================================================================
+     AR: view the build life-size through the phone camera (model-viewer: WebXR on Android, Quick Look on iPhone)
+     ===================================================================== */
+  let arURL = null, arKey = '';
+  const loadScript = (src, mod) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const sc = document.createElement('script'); sc.src = src; if (mod) sc.type = 'module'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  async function buildGLB() {
+    const key = buildParams(); if (arURL && arKey === key) return arURL;
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    const prevHi = U.uHi.value; U.uHi.value = 0;
+    const glb = await new GLTFExporter().parseAsync(car, { binary: true, onlyVisible: true, maxTextureSize: 1024 });
+    U.uHi.value = prevHi;
+    if (arURL) URL.revokeObjectURL(arURL);
+    arURL = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })); arKey = key;
+    return arURL;
+  }
+  async function openAR() {
+    const body = $('#arBody'); $('#ar').hidden = false; $('#arClose').focus();
+    if (!coarse) {   // computer: hand over to the phone
+      const link = buildLink('&ar=1');
+      body.innerHTML = `<p>AR works on your phone. Scan this code with your phone camera to open this exact build, then tap <b>View in your driveway</b>.</p><div class="ar-qr" id="arQr"></div><p class="note">iPhone (Safari) and most Android phones with Google Play Services for AR.</p>`;
+      try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); new window.QRCode($('#arQr'), { text: link, width: 360, height: 360, correctLevel: window.QRCode.CorrectLevel.M }); }
+      catch (e) { $('#arQr').outerHTML = `<p><a href="${link}">${link}</a></p>`; }
+      return;
+    }
+    body.innerHTML = `<div class="ar-spin" aria-hidden="true"></div><p style="text-align:center">Preparing your ${state.wrap.name} build for AR…</p>`;
+    try {
+      const [url] = await Promise.all([buildGLB(), loadScript('https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js', true)]);
+      await customElements.whenDefined('model-viewer');
+      body.innerHTML = `<model-viewer id="arMv" src="${url}" ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" camera-orbit="35deg 72deg auto" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral" exposure="1" alt="Your ${state.wrap.name} build in 3D"><button slot="ar-button" class="ar-go" type="button">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19.5 7.8v8.4L12 20.5l-7.5-4.3V7.8z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v8.5"/></svg>'}View in your driveway</button></model-viewer><p>Point your camera at the ground, then the car appears life-size: about 4.6 m long. Walk around it to see your build in your own driveway.</p><p class="note">The colour and finish carry into AR. PPF and colour-shift effects show only in the studio view.</p>`;
+      const mv = $('#arMv');
+      mv.addEventListener('load', () => { if (!mv.canActivateAR) mv.insertAdjacentHTML('afterend', '<p class="note">This phone or browser does not support AR. On iPhone use Safari; on Android use Chrome with Google Play Services for AR.</p>'); }, { once: true });
+    } catch (e) {
+      body.innerHTML = '<p>AR could not start on this device. Please try again in Safari (iPhone) or Chrome (Android).</p>';
+    }
+  }
+  $('#arBtn').addEventListener('click', openAR); window.__buildGLB = buildGLB;
+  $('#arClose').addEventListener('click', () => { $('#ar').hidden = true; });
+  if (q.get('ar') === '1' && coarse) setTimeout(() => { if (car) openAR(); else { const w = setInterval(() => { if (car) { clearInterval(w); openAR(); } }, 300); } }, 600);
   $('#recCancel').addEventListener('click', () => { recCancel = true; });
   window.__saveImage = saveImage; window.__saveVideo = saveVideo;
   $('#garBtn').addEventListener('click', () => { drawGarage(); $('#garage').hidden = false; $('#garClose').focus(); });
@@ -1371,7 +1478,6 @@
   /* =====================================================================
      PDF SPEC SHEET
      ===================================================================== */
-  const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   const toDataURL = (url) => fetch(url).then((r) => r.blob()).then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }));
   // render the car from fixed angles into JPEGs (current lighting and colour)
   function captureAngles() {
@@ -1487,7 +1593,9 @@
         ['Paint protection film', state.film.name, state.film.long],
         ['PPF coverage', state.film.id === 'none' ? 'None' : state.cover.name, state.film.id === 'none' ? '' : state.cover.panels.join(', ')],
         ...(state.film.id !== 'none' && state.ceramic ? [['Add-on', 'Film ceramic coating over PPF', 'Hydrophobic ceramic top coat on the film for easier washing. On quote.']] : []),
+        ['Ceramic coating', state.cer.name, state.cer.id === 'none' ? '' : `${state.cer.desc} From ${fmtR(state.cer.price)}, confirmed on inspection.`],
         ['Window tint', state.tint.name, state.tint.id === 'none' ? '' : `Side and rear glass, ${state.tint.vlt}% of light through. ${state.tint.desc}`],
+        ['Prices for', SIZES.find((x) => x.id === state.size).label, `${SIZES.find((x) => x.id === state.size).hint}. Full-body PPF is priced by size.`],
       ];
       rows.forEach(([k, v, d]) => {
         d = d || '';
