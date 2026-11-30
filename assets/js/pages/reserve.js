@@ -59,6 +59,20 @@
       }
     } catch (e) {}
   }
+  // Wrap & PPF Studio hand-off (?from=wrapstudio): the build, vehicle and contact details arrive in the link (text only, escaped on output)
+  if (q.get('from') === 'wrapstudio') {
+    const g = (k, n = 160) => (q.get(k) || '').replace(/[<>]/g, '').trim().slice(0, n);
+    const safeUrl = (u) => (/^https:\/\//.test(u) || /^http:\/\/localhost(:\d+)?\//.test(u) ? u.slice(0, 2000) : '');
+    st.build = { model: 'Wrap & PPF Studio', colour: g('colour'), finish: g('finish'), coverage: g('coverage'), wheels: '', tint: g('tint'),
+      extras: g('extras', 300) ? g('extras', 300).split('|').map((x) => x.trim()).filter(Boolean).slice(0, 8) : [], cfg: safeUrl(q.get('cfg') || ''), pdf: safeUrl(q.get('pdf') || '') };
+    if (g('make')) st.vehicle.make = g('make', 40);
+    if (g('model')) st.vehicle.model = g('model', 60);
+    if (/^(19|20)\d{2}$/.test(g('year'))) st.vehicle.year = +g('year');
+    if (g('name')) st.contact.name = g('name', 80);
+    if (g('mobile')) st.contact.mobile = g('mobile', 30);
+    if (g('email')) st.contact.email = g('email', 120);
+    if (g('notes', 1000)) st.contact.notes = g('notes', 1000);
+  }
   const buildLine = () => st.build ? [st.build.finish, st.build.colour, st.build.coverage && st.build.coverage.replace('-', ' '), st.build.wheels, st.build.tint].filter(Boolean).join(' · ') : '';
   const user = S.session();
   if (user && user.role === 'client') { st.contact.name = st.contact.name || user.name; st.contact.mobile = st.contact.mobile || user.mobile; st.contact.email = st.contact.email || user.email; }
@@ -107,6 +121,17 @@
   $('#makes').innerHTML = MAKES.map((m) => `<option value="${m}">`).join('');
   const yNow = new Date().getFullYear() + 1;
   $('#year').innerHTML = Array.from({ length: 40 }, (_, i) => yNow - i).map((y) => `<option ${y === +st.vehicle.year ? 'selected' : ''}>${y}</option>`).join('');
+  // build card from the Wrap & PPF Studio
+  if (st.build && st.build.model === 'Wrap & PPF Studio') {
+    const first = $('.bk-step[data-step="1"]');
+    if (first && !$('#studioBuild')) first.insertAdjacentHTML('beforebegin', `<aside class="bk-studio" id="studioBuild" aria-label="Your Wrap and PPF build">
+      <span class="bk-studio__eb">Your Wrap &amp; PPF build</span>
+      <b>${esc([st.build.colour, st.build.finish].filter(Boolean).join(' · '))}</b>
+      <p>${esc([st.build.coverage, st.build.tint].filter(Boolean).join(' · '))}${st.build.extras.length ? `<br>${esc(st.build.extras.join(' · '))}` : ''}</p>
+      <div class="bk-studio__acts">${st.build.pdf ? `<a href="${esc(st.build.pdf)}" target="_blank" rel="noopener">Download your spec PDF</a>` : ''}${st.build.cfg ? `<a href="${esc(st.build.cfg)}">Edit in the studio</a>` : ''}</div>
+      <small>Your details from the studio are filled in below. Check them and choose a date.</small>
+    </aside>`);
+  }
   $('#make').value = st.vehicle.make; $('#model').value = st.vehicle.model; $('#reg').value = st.vehicle.reg;
   ['make', 'model', 'reg', 'year'].forEach((k) => $('#' + k).addEventListener('input', (e) => { st.vehicle[k] = e.target.value; if (k !== 'reg') { st.vehicleId = null; markSaved(); } guessSize(); render(); }));
   function guessSize() {
@@ -275,7 +300,7 @@
       ['Package', p ? `${esc(shortName(p))}<i>${p.quote ? 'Quoted' : (AG.isFrom(p, size()) ? 'from ' : '') + H(AG.priceOf(p, size()))}</i>` : (s ? esc(s.name) : null)],
       ['Add-ons', st.addons.length ? `${st.addons.length} selected<i>${addSum ? '+' + H(addSum) : 'Quoted'}</i>` : null],
       ['Drop-off', st.date ? S.fmtDate(st.date, { weekday: 'short', day: 'numeric', month: 'short' }) + (st.slot ? `<i>${S.slotTime(st.slot)}</i>` : '') : null],
-      ...(st.build ? [['Your build', esc(buildLine() || st.build.model || 'Configured build')]] : []),
+      ...(st.build ? [['Your build', esc(buildLine() || st.build.model || 'Configured build') + (st.build.pdf ? `<i><a href="${esc(st.build.pdf)}" target="_blank" rel="noopener">Spec PDF</a></i>` : '')]] : []),
       ['Courtesy', st.courtesy ? esc((AG.FLEET.find((c) => c.id === st.courtesyCar) || {}).name || 'Requested') : null],
     ];
     const html = rows.map(([k, val]) => `<div class="${val ? '' : 'is-empty'}"><dt>${k}</dt><dd>${val || '—'}</dd></div>`).join('');
@@ -375,7 +400,7 @@
     if (!S.canFit(st.date, days())) { toast('That slot just went', 'Someone booked it a moment ago. Pick another day.'); go(4); return; }
     const via = st.via === 'both' ? ['whatsapp', 'email'] : [st.via];
     if (via.includes('email') && !st.contact.email) { toast('Email needed', 'Add an email for an email confirmation, or choose WhatsApp.'); go(5); return; }
-    const notes = [st.contact.notes, st.build && `Configured build: ${[st.build.model, buildLine(), st.build.extras.join(', ')].filter(Boolean).join(' · ')}`, st.wrap && !st.build && `Wrap Studio: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage].filter(Boolean).join(' · ')}`, st.collect && `Collection requested: ${st.collectAddr || 'address to confirm'}`, photos.length && `${photos.length} condition photo(s) attached`].filter(Boolean).join(' | ');
+    const notes = [st.contact.notes, st.build && `Configured build: ${[st.build.model, buildLine(), st.build.extras.join(', ')].filter(Boolean).join(' · ')}${st.build.pdf ? ` · Spec PDF: ${st.build.pdf}` : ''}`, st.wrap && !st.build && `Wrap Studio: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage].filter(Boolean).join(' · ')}`, st.collect && `Collection requested: ${st.collectAddr || 'address to confirm'}`, photos.length && `${photos.length} condition photo(s) attached`].filter(Boolean).join(' | ');
     if (st.account && !S.session()) { const r = S.register({ name: st.contact.name, email: st.contact.email, mobile: st.contact.mobile, password: $('#pw').value }); if (r.error) { toast('Account exists', 'Sign in to attach this booking to it, or untick "create an account".'); return; } }
     const b = S.createBooking({ vehicle: { ...st.vehicle, photo: null }, vehicleId: st.vehicleId, service: st.service, pkg: st.pkg, addons: st.addons, date: st.date, slot: st.slot, courtesy: st.courtesy ? st.courtesyCar || null : null, collection: st.collect, contact: { ...st.contact, notes }, account: st.account, confirmVia: via, source: 'Website' });
     confirmed = true;
@@ -433,7 +458,8 @@
   const hashStep = +((location.hash.match(/step-(\d)/) || [])[1] || 0);
   if (hashStep && !q.toString()) st.step = hashStep;
   for (let i = 1; i < st.step; i++) if (!valid(i, false)) { st.step = i; break; }
-  if (q.get('pkg') && AG.pkg(q.get('pkg')) && st.step === 1 && st.vehicle.make && st.vehicle.model && st.vehicle.size) st.step = 3;
+  // studio bookings start on step 1 so the client confirms the vehicle and its size class
+  if (q.get('from') !== 'wrapstudio' && q.get('pkg') && AG.pkg(q.get('pkg')) && st.step === 1 && st.vehicle.make && st.vehicle.model && st.vehicle.size) st.step = 3;
   history.replaceState({ step: st.step }, '', '#step-' + st.step);
   render(true);
   S.on('*', () => { if (confirmed) return; if (st.step === 4) { drawCal(); drawSlots(); } if (st.step === 5) drawCourtesy(); });

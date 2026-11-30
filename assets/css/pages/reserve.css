@@ -333,3 +333,13 @@ body.is-booked { overflow: hidden; }
   .bk-ok2__btns .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .bk-stage__img { transform: none !important; transition: opacity .3s !important; } }
+
+/* Wrap & PPF Studio build card (arrives with the booking link) */
+.bk-studio { margin: 0 0 22px; padding: 16px 18px 14px; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 3px; background: var(--card); display: grid; gap: 6px; }
+.bk-studio__eb { font: 400 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent-ink); }
+.bk-studio b { font: 500 1.15rem/1.25 var(--f-display); color: var(--ink); }
+.bk-studio p { margin: 0; font-size: 14.5px; color: var(--body); line-height: 1.5; }
+.bk-studio__acts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; }
+.bk-studio__acts a { font-size: 14px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.bk-studio__acts a:first-child { color: var(--accent-ink); }
+.bk-studio small { font-size: 12.5px; color: var(--muted); }
