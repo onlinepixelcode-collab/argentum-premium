@@ -144,7 +144,7 @@
   .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
   /* ---------- wide desktop: right-hand sidebar, car fills the left ---------- */
-  @media (min-width: 1100px) and (min-height: 640px) {
+  @media (min-width: 1100px) and (min-height: 460px) {
     .panel { left: auto; right: var(--gut); transform: none; top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: clamp(16px, 2.2vw, 26px); width: min(430px, 34vw); max-height: none; }
     .films { grid-template-columns: 1fr; }
     .film { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; }
@@ -859,7 +859,7 @@
     if (!carSize.x) return;
     const w = innerWidth, h = innerHeight; camera.aspect = w / h;
     const full = document.documentElement.classList.contains('is-full');
-    const pr = panel.getBoundingClientRect(); const side = !full && pr.width < w * .6 && pr.height > h * .55;
+    const pr = panel.getBoundingClientRect(); const side = !full && pr.left > w * .35 && pr.height > h * .55;   // sidebar on the right (bottom sheet starts near the left)
     const topB = full ? 0 : document.querySelector('.top').getBoundingClientRect().bottom;
     // full screen: the whole window is free; otherwise the space above the sheet or left of the sidebar
     const freeTop = full ? 0 : side ? topB * .5 : topB * .8, freeBot = full ? h : side ? h : Math.max(freeTop + 140, pr.top - 10);
@@ -892,6 +892,21 @@
   controls.addEventListener('start', () => { idleTimer(); hint.classList.add('is-gone'); kick(); });
   controls.addEventListener('change', kick);
   canvas.addEventListener('wheel', idleTimer, { passive: true });
+  /* On the site page the mouse wheel scrolls the page like any other page; zoom is pinch or Ctrl + scroll. */
+  if (document.documentElement.classList.contains('is-embed')) {
+    const hint = document.getElementById('hint'); if (hint) hint.textContent = 'Drag to rotate · Ctrl + scroll or pinch to zoom';
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey || root.classList.contains('is-full')) return;          // trackpad pinch and Ctrl + wheel still zoom
+      for (let el = e.target; el && el !== document.body; el = el.parentElement) {          // let the panel scroll first, then the page
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+          if ((e.deltaY < 0 && el.scrollTop > 0) || (e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return;
+          break;
+        }
+      }
+      e.preventDefault(); e.stopPropagation();
+      try { top.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? top.innerHeight : 1), left: 0, behavior: 'instant' }); } catch (err) {}
+    }, { capture: true, passive: false });
+  }
   let running = false, still = 0;
   function kick() { still = 0; if (!running) { running = true; requestAnimationFrame(loop); } }
   function loop(now) {
