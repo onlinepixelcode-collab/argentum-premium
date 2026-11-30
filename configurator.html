@@ -24,6 +24,7 @@
     .s3d { padding-top: var(--nav-h); background: var(--bg); }
     .s3d__frame { display: block; width: 100%; height: calc(100svh - var(--nav-h)); min-height: 480px; border: 0; background: #e4e0d8; }
     @media (max-width: 899px) { .s3d__frame { height: calc(100svh - var(--nav-h) - 66px - env(safe-area-inset-bottom)); } }
+    :root:not([data-theme="light"]) .s3d__frame { background: #151513; }
     body.page-s3d:not(.at-footer) .chat-fab { display: none; }
   </style>
 </head>

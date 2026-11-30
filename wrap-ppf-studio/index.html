@@ -42,6 +42,7 @@
   .mono { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
   body { background: #e4e0d8; }
+  :root[data-mode="night"] body { background: radial-gradient(120% 90% at 50% 42%, #24231f 0%, #151513 55%, #0f0f0e 100%); }
   #stage { position: fixed; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; transition: opacity .35s var(--ease); }
   #stage.is-fading { opacity: .25; }
 
@@ -731,17 +732,37 @@
     return envCache[file];
   }
   let modeTween = null;
+  /* ---------- light / dark: follows the Argentum site's theme switch ---------- */
+  const FLOOR_TEX = {
+    light: radialTex([[0, 'rgba(240,236,229,1)'], [.18, 'rgba(236,232,224,.85)'], [.42, 'rgba(228,224,216,0)'], [1, 'rgba(228,224,216,0)']]),
+    dark: radialTex([[0, 'rgba(58,56,51,1)'], [.2, 'rgba(46,45,41,.8)'], [.45, 'rgba(30,30,28,0)'], [1, 'rgba(30,30,28,0)']]),
+  };
+  function sceneTheme(dark) {   // floor glow and shadow strength for the backdrop; renders for the PDF and garage always use light
+    floor.material.map = dark ? FLOOR_TEX.dark : FLOOR_TEX.light; floor.material.needsUpdate = true;
+    shadowCatcher.material.opacity = dark ? .55 : MODES.day.shadow; blob.material.opacity = dark ? .8 : MODES.day.blob;
+  }
+  const readTheme = () => { try { return (document.documentElement.classList.contains('is-embed') ? top.document.documentElement.dataset.theme : localStorage.getItem('agp.theme')) || 'light'; } catch (e) { return 'light'; } };
+  let siteDark = readTheme() === 'dark';
+  function applyTheme() {
+    siteDark = readTheme() === 'dark';
+    document.documentElement.dataset.mode = siteDark ? 'night' : 'day';
+    document.querySelector('meta[name="theme-color"]').content = siteDark ? '#0D0D0C' : '#F4F1EC';
+    if (floor.material) sceneTheme(siteDark);
+    try { kick(); } catch (e) {}
+  }
+  applyTheme();
+  try { if (document.documentElement.classList.contains('is-embed')) new MutationObserver(applyTheme).observe(top.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+  addEventListener('storage', (e) => { if (e.key === 'agp.theme') applyTheme(); });
   async function setMode(id) {
     const M = MODES[id] || MODES.day; state.mode = 'day';
-    document.documentElement.dataset.mode = 'day';
     const { env } = await loadEnv(M.hdr);
     scene.environment = env; scene.environmentIntensity = M.envI;
     scene.background = null; scene.fog = null;            // transparent: the page backdrop and logo show behind the car
     renderer.setClearColor(0x000000, 0);
     floor.visible = true;
-    floor.material.map = radialTex([[0, 'rgba(240,236,229,1)'], [.18, 'rgba(236,232,224,.85)'], [.42, 'rgba(228,224,216,0)'], [1, 'rgba(228,224,216,0)']]); floor.material.transparent = true; floor.material.depthWrite = false; floor.material.needsUpdate = true;
+    floor.material.transparent = true; floor.material.depthWrite = false;
+    sceneTheme(siteDark);
     key.color.set(M.key[0]); key.intensity = M.key[1]; key.position.set(...M.key[2]); key.castShadow = true;
-    shadowCatcher.material.opacity = M.shadow; blob.material.opacity = M.blob;
     renderer.toneMappingExposure = M.exp;
     lights.drl.forEach((m) => { m.emissiveIntensity = M.drl; });
     lights.head.forEach((m) => { m.emissiveIntensity = M.head; });
@@ -1139,10 +1160,10 @@
   function thumb() {
     const W = 480, H = 300, pr = renderer.getPixelRatio(), pos = camera.position.clone(), hiv = U.uHi.value;
     renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.clearViewOffset(); camera.aspect = W / H; camera.updateProjectionMatrix();
-    scene.background = new THREE.Color('#e7e3dc'); U.uHi.value = 0;
+    scene.background = new THREE.Color('#e7e3dc'); U.uHi.value = 0; sceneTheme(false);
     const t = new THREE.Vector3(0, carSize.y * .42, 0); camera.position.setFromSpherical(new THREE.Spherical(fitDistance(W / H, W, H, W, H, 1.24), 1.24, .75)).add(t); camera.lookAt(t);
     renderer.render(scene, camera); const data = canvas.toDataURL('image/jpeg', .78);
-    scene.background = null; U.uHi.value = hiv; renderer.setPixelRatio(pr); camera.position.copy(pos); resize();
+    scene.background = null; sceneTheme(siteDark); U.uHi.value = hiv; renderer.setPixelRatio(pr); camera.position.copy(pos); resize();
     return data;
   }
   function drawGarage() {
@@ -1182,7 +1203,7 @@
     const shots = {};
     const prev = { pr: renderer.getPixelRatio(), pos: camera.position.clone(), aspect: camera.aspect, hi: U.uHi.value, auto: controls.autoRotate };
     controls.autoRotate = false;
-    renderer.setPixelRatio(1); camera.clearViewOffset(); scene.background = new THREE.Color('#e7e3dc');
+    renderer.setPixelRatio(1); camera.clearViewOffset(); scene.background = new THREE.Color('#e7e3dc'); sceneTheme(false);
     const target = new THREE.Vector3(0, carSize.y * .42, 0);
     const angles = [
       ['front', 'Front three-quarter', .75, 1.24, 1845, 900],
@@ -1202,7 +1223,7 @@
       shots[id] = { label, data: canvas.toDataURL('image/jpeg', .9) };
     });
     // restore the live view
-    U.uHi.value = prev.hi; scene.background = null; renderer.setPixelRatio(prev.pr); camera.position.copy(prev.pos); controls.autoRotate = prev.auto;
+    U.uHi.value = prev.hi; scene.background = null; sceneTheme(siteDark); renderer.setPixelRatio(prev.pr); camera.position.copy(prev.pos); controls.autoRotate = prev.auto;
     resize();
     return shots;
   }
