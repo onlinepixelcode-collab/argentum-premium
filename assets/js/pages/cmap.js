@@ -45,7 +45,7 @@
         { id: 'satin', n: 'Satin finish', t: 'A soft sheen that traces every line of the body.', img: C + 'vin-satin.jpg', pt: [36, 46], side: 'l', price: 'wrap-premium', link: 'vinyl-wraps.html' },
         { id: 'matte', n: 'Matte finish', t: 'Flat, glare-free and modern, in any colour on the chart.', img: C + 'vin-matte.jpg', pt: [30, 58], side: 'l', price: 'wrap-premium', link: 'vinyl-wraps.html' },
         { id: 'stealth', n: 'Stealth PPF', t: 'Clear satin film that turns gloss paint matte and protects it.', img: C + 'vin-stealth.jpg', pt: [80, 52], side: 'l', price: 'ppf-full-body', link: 'paint-protection-film.html' },
-        { id: 'tint', n: 'Window tint', t: 'Heat and UV cut, from a barely-there 50% to privacy 5% at the rear.', img: C + 'vin-tint.jpg', pt: [52, 38], side: 'l', quote: true, link: 'configurator.html' },
+        { id: 'tint', n: 'Window tint', t: 'Heat and UV cut, from a barely-there 50% to privacy 5% at the rear.', img: C + 'vin-tint.jpg', pt: [52, 38], side: 'l', quote: true, link: 'wrap-ppf-studio/' },
         { id: 'smoked', n: 'Smoked lights', t: 'A medium smoke film across the front lights.', img: P + 'headlight-black.jpg', photo: true, pt: [45, 52], side: 'r', addon: 'add-smoked', link: 'cosmetic-aesthetics.html' },
         { id: 'calipers', n: 'Brake calipers', t: 'Calipers finished in a colour that ties the build together.', img: P + 'brake-rs6.jpg', photo: true, pt: [58, 64], side: 'r', quote: true, link: 'cosmetic-aesthetics.html' },
         { id: 'wheels', n: 'Wheel coating', t: 'Ceramic on the wheel faces so brake dust rinses off.', img: IMG + 'm3-wheel.jpg', photo: true, pt: [88, 56], side: 'r', addon: 'add-wheel', link: 'cosmetic-aesthetics.html' },

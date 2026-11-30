@@ -43,13 +43,13 @@
   };
 
   const NAV = [
-    ['services.html', 'Services'], ['configurator.html', 'Studio'], ['case-files.html', 'Portfolio'],
+    ['services.html', 'Services'], ['wrap-ppf-studio/', 'Studio'], ['case-files.html', 'Portfolio'],
     ['studio.html', 'About'], ['pricing.html', 'Pricing'], ['contact.html', 'Contact'],
   ];
   const MENU = [
     ['index.html', 'Home', 'assets/photo/matte-side.jpg'],
     ['services.html', 'Services', 'assets/photo/ppf-film.jpg'],
-    ['configurator.html', 'The Studio', 'assets/studio/argentum-orange.jpg'],
+    ['wrap-ppf-studio/', 'The Studio', 'assets/studio/argentum-orange.jpg'],
     ['case-files.html', 'Portfolio', 'assets/img/x5-black.jpg'],
     ['studio.html', 'About Argentum', 'assets/photo/about-hero.jpg'],
     ['pricing.html', 'Pricing', 'assets/photo/beading-black.jpg'],
@@ -185,7 +185,7 @@
         <li><a href="cosmetic-aesthetics.html">Glass &amp; interior</a></li>
       </ul></div>
       <div><h4>Argentum</h4><ul>
-        <li><a href="configurator.html">The Studio</a></li>
+        <li><a href="wrap-ppf-studio/">The Studio</a></li>
         <li><a href="case-files.html">Portfolio</a></li>
         <li><a href="studio.html">About Argentum</a></li>
         <li><a href="pricing.html">Pricing</a></li>
