@@ -1,7 +1,7 @@
 /* ==========================================================================
    ARGENTUM PREMIUM: contact page
-   Reach-us rows, studio hours (7 day tiles + open/closed line), enquiry form
-   with validation and demo submit (writes a thread + lead to AGStore), and
+   Reach-us rows, workshop hours (7 day tiles + open/closed line), enquiry form
+   with validation and submit (writes a thread + lead to AGStore), and
    the Leaflet map. Ported from the first site's pages/contact.js.
    ========================================================================== */
 (function () {
@@ -21,7 +21,7 @@
     [`tel:${B.phoneIntl}`, 'Studio', B.phone],
     [tel(B.bookings[0]), 'Bookings', B.bookings[0]],
     [tel(B.bookings[1]), 'Bookings', B.bookings[1]],
-    [wa('Hi Argentum, I have a question about my vehicle.'), 'WhatsApp', 'Chat with the studio', true],
+    [wa('Hi Argentum, I have a question about my vehicle.'), 'WhatsApp', 'Chat with the workshop', true],
     [`mailto:${B.email}`, 'Email', B.email],
     [B.maps, 'Google Maps', 'Open in Maps', true],
   ];
@@ -97,11 +97,11 @@
       S.insert('threads', { user: user ? user.id : null, guest: user ? undefined : { name, mobile, email }, channel: 'Website', subject, unread: true, msgs: [{ from: 'client', at: now, text: msg }] }, { type: 'message' });
       S.insert('leads', { name, mobile, email, interest: subject, source: 'Contact form', at: now, status: 'new', popia: now }, { type: 'leads' });
     }
-    $('#doneText').textContent = `Thanks, ${name.split(' ')[0]}. Your message is with the studio team and we'll reply on ${mobile} during studio hours.`;
+    $('#doneText').textContent = `Thanks, ${name.split(' ')[0]}. Your message is with the workshop team and we'll reply on ${mobile} during workshop hours.`;
     $('#doneWa').href = wa(`Hi Argentum, it's ${name}. I just sent a message on your website about: ${subject}.`);
     f.classList.add('is-done');
     const g = $('#doneGauge'); g.innerHTML = AGUI.gaugeSVG({}); setTimeout(() => AGUI.setGauge(g, 1), 120);
-    AGUI.toast('Message sent', 'The studio will reply during studio hours.');
+    AGUI.toast('Message sent', 'The workshop will reply during workshop hours.');
     if (window.__lenis) window.__lenis.scrollTo(f, { offset: -140 }); else f.scrollIntoView({ block: 'start', behavior: AGUI.RM ? 'auto' : 'smooth' });
     AGUI.refreshScroll();
   });
@@ -129,7 +129,7 @@
   // build the map when it comes near the viewport
   if (window.L) map(); else addEventListener('load', map);
 
-  /* ---------- structured data (hours left out until the studio confirms them) ---------- */
+  /* ---------- structured data (hours left out until the workshop confirms them) ---------- */
   const ld = document.createElement('script'); ld.type = 'application/ld+json';
   ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'AutoRepair', name: B.name, telephone: B.phoneIntl, email: B.email, url: 'https://argentumbespoke.co.za/', hasMap: B.maps,
     address: { '@type': 'PostalAddress', streetAddress: '83 Intersite Avenue, Unit 11, Flamingo Business Park', addressLocality: 'Durban', postalCode: '4001', addressRegion: 'KwaZulu-Natal', addressCountry: 'ZA' },

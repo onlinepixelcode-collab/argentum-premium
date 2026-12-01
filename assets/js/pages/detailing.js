@@ -28,7 +28,7 @@
     ['Dirty', 'Every car arrives with a story.', 'Road film, brake dust and coastal grime baked onto the paint. This is where every detail starts.', 'assets/photo/matte-led.jpg', 'Close-up of a matte grey bonnet and LED headlight', 'is-dirty'],
     ['Foam', 'Snow foam, never a sponge.', 'Thick foam dwells and softens the grit so it slides off the panel instead of being dragged across it.', 'assets/photo/foam-x6.jpg', 'A grey SUV covered in thick snow foam during a pre-wash', ''],
     ['Rinse', 'Rinsed from the top down.', 'Water sheets away the foam and loosened dirt, roof to sills, without anything touching the paint.', 'assets/photo/step-decon.jpg', 'A black sports car being rinsed with a pressure washer', ''],
-    ['Decon', 'Iron fallout bleeds purple.', 'Chemical decon dissolves embedded brake dust, tar remover follows, and clay lifts what is left.', 'assets/img/bonnet-products.jpg', 'Detailing products set out on a car bonnet in the Argentum studio', ''],
+    ['Decon', 'Iron fallout bleeds purple.', 'Chemical decon dissolves embedded brake dust, tar remover follows, and clay lifts what is left.', 'assets/img/bonnet-products.jpg', 'Detailing products set out on a car bonnet in the Argentum workshop', ''],
     ['Correct', 'Swirls polished out.', 'Machine correction under inspection lights brings back the depth that wash marks stole.', 'assets/photo/fin-964-paint.jpg', 'Clean reflections across corrected dark paint', ''],
     ['Protect', 'Locked in for good.', 'Ceramic or film seals the finish, so the mirror you collect is the mirror you keep.', 'assets/photo/step-protect.jpg', 'Water beading on a protected dark bonnet', ''],
   ];

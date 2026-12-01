@@ -5,7 +5,7 @@
    Logic kept from v2: autosave draft (ag.draft), query prefill (explicit pkg
    wins), real ZAR prices from AG, live availability from AGStore, courtesy
    car, abandoned-booking lead, AGStore.createBooking → BroadcastChannel so
-   both My Garage views (client and studio team) update live.
+   both My Garage views (client and workshop team) update live.
    ========================================================================== */
 (function () {
   const { $, $$, toast, RM } = window.AGUI;
@@ -16,7 +16,7 @@
     { t: 'Vehicle', h: 'Your <em>vehicle.</em>', p: 'Tell us what we\'re protecting. Prices adjust to its size automatically.', img: 'tunnel' },
     { t: 'Protection', h: 'Choose your <em>protection.</em>', p: 'Real prices for your vehicle size. Every service carries a 1-year warranty.', img: 'matte-headlight' },
     { t: 'Add-ons', h: 'The finishing <em>touches.</em>', p: 'Optional extras, done in the same visit while the car is already with us.', img: 'interior-tan' },
-    { t: 'Date & time', h: 'Reserve the <em>date.</em>', p: 'Live studio availability. Pick a drop-off day and we\'ll hold your bay.', img: 'garage-porsche' },
+    { t: 'Date & time', h: 'Reserve the <em>date.</em>', p: 'Live workshop availability. Pick a drop-off day and we\'ll hold your bay.', img: 'garage-porsche' },
     { t: 'Details', h: 'Your <em>details.</em>', p: 'We confirm on WhatsApp or email and update you at every stage of the build.', img: 'porsche-rain' },
     { t: 'Review', h: 'Review &amp; <em>confirm.</em>', p: 'Nothing to pay today. Free changes up to 48 hours before drop-off.', img: 'hero-1' },
   ];
@@ -128,8 +128,8 @@
       <span class="bk-studio__eb">Your Wrap &amp; PPF build</span>
       <b>${esc([st.build.colour, st.build.finish].filter(Boolean).join(' · '))}</b>
       <p>${esc([st.build.coverage, st.build.tint].filter(Boolean).join(' · '))}${st.build.extras.length ? `<br>${esc(st.build.extras.join(' · '))}` : ''}</p>
-      <div class="bk-studio__acts">${st.build.pdf ? `<a href="${esc(st.build.pdf)}" target="_blank" rel="noopener">Download your spec PDF</a>` : ''}${st.build.cfg ? `<a href="${esc(st.build.cfg)}">Edit in the studio</a>` : ''}</div>
-      <small>Your details from the studio are filled in below. Check them and choose a date.</small>
+      <div class="bk-studio__acts">${st.build.pdf ? `<a href="${esc(st.build.pdf)}" target="_blank" rel="noopener">Download your spec PDF</a>` : ''}${st.build.cfg ? `<a href="${esc(st.build.cfg)}">Edit in the Studio</a>` : ''}</div>
+      <small>Your details from the workshop are filled in below. Check them and choose a date.</small>
     </aside>`);
   }
   $('#make').value = st.vehicle.make; $('#model').value = st.vehicle.model; $('#reg').value = st.vehicle.reg;
@@ -186,7 +186,7 @@
       return `<button type="button" class="bk-pk" role="radio" aria-checked="${st.pkg === p.id}" data-v="${p.id}">
         <span class="bk-radio" aria-hidden="true"></span>
         <span class="bk-pk__main"><b>${esc(shortName(p))}</b>${rec ? `<em class="bk-badge">Recommended for a ${sizeLabel().toLowerCase()}</em>` : ''}<small>${p.covers.slice(0, 4).map(esc).join(' · ')}</small></span>
-        <span class="bk-pk__side"><span class="bk-pk__price">${price}</span><small>~${p.days} day${p.days > 1 ? 's' : ''} in studio</small></span>
+        <span class="bk-pk__side"><span class="bk-pk__price">${price}</span><small>~${p.days} day${p.days > 1 ? 's' : ''} in workshop</small></span>
       </button>`;
     }).join('');
     if (animate && !RM) { const el = $('#pks'); el.classList.remove('is-enter'); void el.offsetWidth; el.classList.add('is-enter'); }
@@ -225,7 +225,7 @@
     }
     $('#calG').innerHTML = html;
     $('#calPrev').disabled = y === today.getFullYear() && m === today.getMonth();
-    $('#dtSub').textContent = P() ? `Live availability for a ${days()}-day ${shortName(P()).toLowerCase()}. Days that can't fit the whole job are greyed out.` : 'Live studio availability.';
+    $('#dtSub').textContent = P() ? `Live availability for a ${days()}-day ${shortName(P()).toLowerCase()}. Days that can't fit the whole job are greyed out.` : 'Live workshop availability.';
   }
   $('#calPrev').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); drawCal(); };
   $('#calNext').onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); drawCal(); };
@@ -313,7 +313,7 @@
     $('#msNote').textContent = (qt.from ? 'Final quote after inspection. ' : '') + '1-year warranty · courtesy car, no deposit.';
     if (qt.total !== lastTotal && lastTotal !== -1) [$('#sumTotal'), $('#msTotal')].forEach((el) => { el.classList.remove('is-bump'); void el.offsetWidth; el.classList.add('is-bump'); });
     lastTotal = qt.total;
-    $('#sumTime').textContent = p ? `~${days()} day${days() > 1 ? 's' : ''} in studio` : '';
+    $('#sumTime').textContent = p ? `~${days()} day${days() > 1 ? 's' : ''} in workshop` : '';
   }
 
   /* ---------- validation + navigation ---------- */
@@ -458,7 +458,7 @@
   const hashStep = +((location.hash.match(/step-(\d)/) || [])[1] || 0);
   if (hashStep && !q.toString()) st.step = hashStep;
   for (let i = 1; i < st.step; i++) if (!valid(i, false)) { st.step = i; break; }
-  // studio bookings start on step 1 so the client confirms the vehicle and its size class
+  // workshop bookings start on step 1 so the client confirms the vehicle and its size class
   if (q.get('from') !== 'wrapstudio' && q.get('pkg') && AG.pkg(q.get('pkg')) && st.step === 1 && st.vehicle.make && st.vehicle.model && st.vehicle.size) st.step = 3;
   history.replaceState({ step: st.step }, '', '#step-' + st.step);
   render(true);

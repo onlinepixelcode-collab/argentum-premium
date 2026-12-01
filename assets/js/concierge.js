@@ -2,7 +2,7 @@
    ARGENTUM CONCIERGE — on-page assistant that can recommend, quote, book,
    track, reschedule and cancel against live services, prices & availability.
 
-   Runs fully in the browser on a deterministic intent engine so the demo
+   Runs fully in the browser on a deterministic intent engine so it
    works offline. To connect a hosted LLM, set window.AG_CONCIERGE_ENDPOINT
    to an endpoint that accepts {messages, context} and returns {reply}; the
    booking actions below stay the source of truth for anything transactional.
@@ -145,7 +145,7 @@
     if (/aftercare|wash|maintain|look after/.test(low)) return aftercare();
     if (/human|person|team|call|speak|whatsapp|agent/.test(low)) return handover();
     const named = AG.allPackages().find((p) => low.includes(p.name.toLowerCase().split('—')[0].trim().toLowerCase()) || low.includes(p.id.replace(/-/g, ' ')));
-    if (named) { await bot(`<b>${esc(named.name)}</b> is ${priceLine(named)}. It includes ${named.covers.slice(0, 3).join(', ').toLowerCase()}. Typical studio time: ${named.days} day${named.days > 1 ? 's' : ''}.`); return chips(['Reserve a slot', 'Get a quote']); }
+    if (named) { await bot(`<b>${esc(named.name)}</b> is ${priceLine(named)}. It includes ${named.covers.slice(0, 3).join(', ').toLowerCase()}. Typical workshop time: ${named.days} day${named.days > 1 ? 's' : ''}.`); return chips(['Reserve a slot', 'Get a quote']); }
     if (/ppf|film|chip/.test(low)) { await bot(`Paint protection film is a clear, self-healing layer that takes stone chips and scratches for your paint. Quarter Frontal ${H(10695)}, Full Frontal ${H(21160)}, Full Body from ${H(48875)} (sedan/hatch) or ${H(56925)} (SUV).`); return chips(['Which protection is right for me?', 'Reserve a slot']); }
     if (/ceramic|coat/.test(low)) { await bot(`Our ceramic range: Deluxe ${H(5175)}, Premier ${H(10350)}, Diamond Base ${H(13225)} and Platinum Base ${H(16100)}. Want me to match one to your car?`); return chips(['Which protection is right for me?', 'Get a quote']); }
     if (/wrap|vinyl|colour|color/.test(low)) { await bot(`Premium vinyl wraps start from ${H(41975)} for a full colour change, in gloss, satin or matte. Try finishes on a real car in the <a class="link-u" href="wrap-studio.html">Wrap Studio</a>.`); return chips(['Get a quote', 'Reserve a slot']); }
@@ -164,7 +164,7 @@
     try {
       const r = await fetch(window.AG_CONCIERGE_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: transcript.slice(-12), context: { services: AG.SERVICES, addons: AG.ADDONS, biz: B } }) });
       const j = await r.json(); await bot(esc(j.reply || '')); chips(['Reserve a slot', 'Get a quote']);
-    } catch (e) { await bot('I could not reach the studio right now — please try WhatsApp.'); handover(); }
+    } catch (e) { await bot('I could not reach the workshop right now — please try WhatsApp.'); handover(); }
   }
 
   async function compare() {
@@ -231,7 +231,7 @@
     if (f.step === 'addons') { await bot('Any add-ons? Tap to add, then "Done".'); return addonPicker(f, () => { f.step = 'show'; askQuote(); }); }
     if (f.step === 'show') {
       const q = S.quoteTotal(f.data.pkg, f.data.addons, f.data.size); const P = AG.pkg(f.data.pkg);
-      card(`<div class="label label--plain" style="font-size:11px">Your quote</div><dl><dt>Vehicle</dt><dd>${AG.SIZES.find((s) => s.id === f.data.size).label}</dd><dt>Package</dt><dd>${esc(P.name)}</dd>${f.data.addons.map((a) => `<dt>Add-on</dt><dd>${esc(AG.addon(a).name)}</dd>`).join('')}<dt>Studio time</dt><dd>~${P.days} working day${P.days > 1 ? 's' : ''}</dd></dl><div class="tot"><span>Total</span><span>${q.from ? 'from ' : ''}${H(q.total)}</span></div><p class="tiny muted mt-2 mb-0">${q.from ? 'Final quote after inspection. ' : ''}Includes 1-year warranty. Courtesy car available, no deposit.</p>`);
+      card(`<div class="label label--plain" style="font-size:11px">Your quote</div><dl><dt>Vehicle</dt><dd>${AG.SIZES.find((s) => s.id === f.data.size).label}</dd><dt>Package</dt><dd>${esc(P.name)}</dd>${f.data.addons.map((a) => `<dt>Add-on</dt><dd>${esc(AG.addon(a).name)}</dd>`).join('')}<dt>Workshop time</dt><dd>~${P.days} working day${P.days > 1 ? 's' : ''}</dd></dl><div class="tot"><span>Total</span><span>${q.from ? 'from ' : ''}${H(q.total)}</span></div><p class="tiny muted mt-2 mb-0">${q.from ? 'Final quote after inspection. ' : ''}Includes 1-year warranty. Courtesy car available, no deposit.</p>`);
       lastRec = { car: f.data.car || { make: '', model: '', size: f.data.size }, pkg: f.data.pkg, service: P.service, addons: f.data.addons };
       flow = null; chips(['Book this', 'Speak to the team', 'Start over']);
     }
@@ -306,7 +306,7 @@
     if (f.type === 'manage') return doManage(t);
     if (f.type === 'book') {
       if (f.step === 'car') { const c = guessCar(t); d.car = c || { make: t.split(' ')[0] || '', model: t.split(' ').slice(1).join(' '), size: null }; if (!c || !c.size || (!LSUV.test(t) && !SUV.test(t) && !HATCH.test(t) && !/sedan|series|class|corolla|m3|m5/i.test(t))) { f.step = 'size'; return askBook(); } f.step = d.pkg ? 'date' : 'service'; return askBook(); }
-      if (f.step === 'date') { const k = parseDate(t); const P = AG.pkg(d.pkg); if (!k) { await bot('I didn\'t catch that date — try "Friday" or "12 Jan".'); return; } if (S.isClosed(k)) { await bot(`The studio is closed on ${fmtD(k)}. Here are the nearest open days:`); return askBook(); } if (!S.canFit(k, P.days) || !S.slotsFor(k).length) { await bot(`${fmtD(k)} is fully booked for a ${P.days}-day job, I'm afraid.`); return askBook(); } d.date = k; f.step = 'slot'; return askBook(); }
+      if (f.step === 'date') { const k = parseDate(t); const P = AG.pkg(d.pkg); if (!k) { await bot('I didn\'t catch that date — try "Friday" or "12 Jan".'); return; } if (S.isClosed(k)) { await bot(`The workshop is closed on ${fmtD(k)}. Here are the nearest open days:`); return askBook(); } if (!S.canFit(k, P.days) || !S.slotsFor(k).length) { await bot(`${fmtD(k)} is fully booked for a ${P.days}-day job, I'm afraid.`); return askBook(); } d.date = k; f.step = 'slot'; return askBook(); }
       if (f.step === 'courtesy') {
         if (/yes/.test(low)) { const P = AG.pkg(d.pkg); const car = AG.FLEET.slice().reverse().find((c) => S.fleetAvailable(c.id, d.date, P.days)); if (car) { d.courtesy = car.id; await bot(`Done — a <b>${esc(car.name)}</b> is reserved for you (from ${H(car.rate)}/day excl. VAT, no deposit). You can upgrade at the counter.`, 300); } else await bot('The courtesy fleet is fully out on those dates — I\'ve noted your request and the team will call you.'); d.courtesyRequested = true; }
         f.step = 'name'; return askBook();
@@ -328,7 +328,7 @@
     const th = S.find('threads', b.thread); if (th) { th.msgs = transcript.map((m) => ({ from: m.from === 'client' ? 'client' : 'concierge', at: m.at, text: m.text })).concat(th.msgs); S.update('threads', th.id, { msgs: th.msgs }); }
     flow = null;
     const g = document.createElement('div'); g.className = 'gauge'; g.style.cssText = '--size:72px;margin:6px auto'; g.innerHTML = gaugeSVG(); body.appendChild(g); scroll(); setTimeout(() => setGauge(g, 1), 60);
-    await bot(`You're booked ✅ Reference <b>${b.ref}</b>. It's already on the studio's job board${S.session() ? ' and your My Garage' : ''}.`, 900);
+    await bot(`You're booked ✅ Reference <b>${b.ref}</b>. It's already on the workshop's job board${S.session() ? ' and your My Garage' : ''}.`, 900);
     const wa = S.waText(b);
     const links = S.calLinks(b);
     card(`<div class="label label--plain" style="font-size:11px">Send my confirmation</div><div class="row mt-2">
@@ -343,7 +343,7 @@
   function startTrack() {
     const u = S.session();
     if (u && u.role === 'client') { const live = S.where('bookings', (b) => b.user === u.id && ['in-studio', 'ready'].includes(b.status)); if (live.length) return showStatus(live[0]); }
-    flow = { type: 'track', data: {} }; bot('Sure — what\'s your booking reference (e.g. ARG-7KX2Q) or the mobile number you booked with?');
+    flow = { type: 'track', data: {} }; bot('Sure — what\'s your booking reference (it starts with ARG-) or the mobile number you booked with?');
   }
   async function doTrack(t) {
     const b = S.bookingByRef(t.match(/ARG-?\w{5}/i) ? t.match(/ARG-?\w{5}/i)[0].replace(/ARG-?/i, 'ARG-') : '') || (() => { const u = S.userByContact(t); return u && S.where('bookings', (x) => x.user === u.id && x.status !== 'cancelled').sort((a, b) => (a.status === 'in-studio' ? -1 : 1))[0]; })();
@@ -353,10 +353,10 @@
   }
   async function showStatus(b) {
     const v = S.find('vehicles', b.vehicle) || {}; const st = b.stage || 0; const last = S.where('updates', (u) => u.booking === b.id).sort((a, c) => c.at - a.at)[0];
-    await bot(b.status === 'confirmed' ? `Your ${esc(v.make + ' ' + v.model)} is booked for ${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}.` : `Live from the studio — your ${esc(v.make + ' ' + v.model)} is at <b>${AG.STAGES[st]}</b> (${st + 1} of ${AG.STAGES.length}).`);
+    await bot(b.status === 'confirmed' ? `Your ${esc(v.make + ' ' + v.model)} is booked for ${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}.` : `Live from the workshop — your ${esc(v.make + ' ' + v.model)} is at <b>${AG.STAGES[st]}</b> (${st + 1} of ${AG.STAGES.length}).`);
     card(`<div class="row between"><span class="label label--plain" style="font-size:11px">${b.ref}</span><span class="row" style="gap:6px"><i class="dot-live"></i><span class="tiny">Live</span></span></div>
       <div style="display:flex;gap:4px;margin:14px 0">${AG.STAGES.map((s, i) => `<i style="flex:1;height:4px;border-radius:2px;background:${i <= st ? 'var(--orange)' : 'var(--line)'}"></i>`).join('')}</div>
-      ${last && last.note ? `<p class="tiny mb-0">“${esc(last.note)}”</p>` : ''}${last && last.photo ? `<img src="${last.photo}" alt="Latest studio photo of your car" style="border-radius:12px;margin-top:10px;aspect-ratio:4/3;object-fit:cover;width:100%">` : ''}
+      ${last && last.note ? `<p class="tiny mb-0">“${esc(last.note)}”</p>` : ''}${last && last.photo ? `<img src="${last.photo}" alt="Latest workshop photo of your car" style="border-radius:12px;margin-top:10px;aspect-ratio:4/3;object-fit:cover;width:100%">` : ''}
       <p class="tiny muted mt-2 mb-0">Est. hand-back ${S.fmtDate(S.handBack(b.date, b.days))}</p><a class="btn btn--sm btn--primary mt-2" href="my-garage.html?ref=${b.ref}">Open live tracker</a>`);
   }
 
@@ -370,9 +370,9 @@
       if (!u || !list.length) { flow = null; await bot('I couldn\'t find an upcoming booking for that contact. The team can help on WhatsApp.'); return chips(['Speak to the team']); }
       d.user = u; await bot(`Verified, thank you ${esc(u.name.split(' ')[0])}. Which booking?`);
       f.step = 'pick';
-      return options(list.map((b) => ({ label: `${b.ref} · ${S.vehicleName(b.vehicle)}`, meta: fmtD(b.date), id: b.id })), (o) => { d.booking = S.find('bookings', o.id); if (d.kind === 'cancel') { f.step = 'confirmCancel'; bot(`Cancel <b>${d.booking.ref}</b> on ${S.fmtDate(d.booking.date)}? Free changes up to 48 hours before drop-off.`).then(() => chips(['Yes, cancel it', 'Keep my booking'])); } else { f.step = 'newdate'; const P = AG.pkg(d.booking.pkg); bot('Pick a new drop-off day:').then(() => options(nextDays(P.days).map((k) => ({ label: fmtD(k), meta: S.slotsFor(k).map((s) => s.id).join(' / '), id: k })), (o2) => { S.reschedule(d.booking.id, o2.id, S.slotsFor(o2.id)[0].id, 'Concierge'); flow = null; bot(`Done — <b>${d.booking.ref}</b> is now ${S.fmtDate(o2.id)} at ${S.slotTime(S.slotsFor(o2.id)[0] ? S.slotsFor(o2.id)[0].id : 'morning')}. The studio has been updated and a WhatsApp confirmation is on its way.`).then(() => card(`<a class="btn btn--sm btn--primary" href="${S.waLink(S.waText(S.find('bookings', d.booking.id), 'reschedule'), d.user.mobile)}" target="_blank" rel="noopener">Send to my WhatsApp</a>`)); })); } });
+      return options(list.map((b) => ({ label: `${b.ref} · ${S.vehicleName(b.vehicle)}`, meta: fmtD(b.date), id: b.id })), (o) => { d.booking = S.find('bookings', o.id); if (d.kind === 'cancel') { f.step = 'confirmCancel'; bot(`Cancel <b>${d.booking.ref}</b> on ${S.fmtDate(d.booking.date)}? Free changes up to 48 hours before drop-off.`).then(() => chips(['Yes, cancel it', 'Keep my booking'])); } else { f.step = 'newdate'; const P = AG.pkg(d.booking.pkg); bot('Pick a new drop-off day:').then(() => options(nextDays(P.days).map((k) => ({ label: fmtD(k), meta: S.slotsFor(k).map((s) => s.id).join(' / '), id: k })), (o2) => { S.reschedule(d.booking.id, o2.id, S.slotsFor(o2.id)[0].id, 'Concierge'); flow = null; bot(`Done — <b>${d.booking.ref}</b> is now ${S.fmtDate(o2.id)} at ${S.slotTime(S.slotsFor(o2.id)[0] ? S.slotsFor(o2.id)[0].id : 'morning')}. The workshop has been updated and a WhatsApp confirmation is on its way.`).then(() => card(`<a class="btn btn--sm btn--primary" href="${S.waLink(S.waText(S.find('bookings', d.booking.id), 'reschedule'), d.user.mobile)}" target="_blank" rel="noopener">Send to my WhatsApp</a>`)); })); } });
     }
-    if (f.step === 'confirmCancel') { flow = null; if (/yes/i.test(t)) { S.cancelBooking(d.booking.id, 'Concierge'); await bot(`Cancelled. ${d.booking.ref} has been removed from the studio calendar. We'd love to see you another time.`); return chips(['Reserve a slot']); } await bot('No problem — your booking stays as it is.'); }
+    if (f.step === 'confirmCancel') { flow = null; if (/yes/i.test(t)) { S.cancelBooking(d.booking.id, 'Concierge'); await bot(`Cancelled. ${d.booking.ref} has been removed from the workshop calendar. We'd love to see you another time.`); return chips(['Reserve a slot']); } await bot('No problem — your booking stays as it is.'); }
   }
 
   /* chips that route into flows */

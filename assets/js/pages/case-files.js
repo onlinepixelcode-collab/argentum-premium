@@ -1,5 +1,5 @@
 /* Portfolio (case-files.html): project index, service/brand filters, case files
-   with real studio photographs, reel-only projects, lightbox and #deep links. */
+   with real workshop photographs, reel-only projects, lightbox and #deep links. */
 (function () {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -42,7 +42,7 @@
           <h2 id="t-${p.id}" data-reveal style="--d:60ms">${title(p.car)}</h2>
         </div>
         <ul class="facts" data-reveal style="--d:120ms">
-          <li><span>Time in the studio</span><span>${days(p.days)}</span></li>
+          <li><span>Time in the workshop</span><span>${days(p.days)}</span></li>
           <li><span>Marque</span><span>${esc(p.brand)}</span></li>
           <li><span>Services</span><span>${p.services.map(svcFull).join(', ')}</span></li>
         </ul>

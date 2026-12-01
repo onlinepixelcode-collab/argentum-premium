@@ -91,7 +91,7 @@
   };
   rows.forEach((r) => { r.addEventListener('mouseenter', () => setSvc(r)); r.addEventListener('focus', () => setSvc(r)); });
 
-  /* ---------- studio: colour chips swap the rendered car ---------- */
+  /* ---------- workshop: colour chips swap the rendered car ---------- */
   const sw = [...d.querySelectorAll('.stu__sw button')];
   const stuImgs = [...d.querySelectorAll('.stu__view img')];
   const stuName = d.getElementById('stuName');

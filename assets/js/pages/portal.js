@@ -92,11 +92,11 @@
   const greeting = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 
   const STATUS = {
-    pending: ['Awaiting approval', 'pending'], confirmed: ['Confirmed', 'confirmed'], 'in-studio': ['In the studio', 'studio'],
+    pending: ['Awaiting approval', 'pending'], confirmed: ['Confirmed', 'confirmed'], 'in-studio': ['In the workshop', 'studio'],
     ready: ['Ready for collection', 'ready'], collected: ['Collected', 'done'], cancelled: ['Cancelled', 'cancelled'],
     draft: ['Draft', 'pending'], sent: ['Sent', 'confirmed'], accepted: ['Accepted', 'ready'], declined: ['Declined', 'cancelled'],
     paid: ['Paid', 'done'], unpaid: ['Unpaid', 'pending'], new: ['New', 'ready'], contacted: ['Contacted', 'confirmed'], converted: ['Converted', 'done'], lost: ['Lost', 'cancelled'],
-    out: ['On hire', 'studio'], returned: ['Returned', 'done'], scheduled: ['Scheduled', 'pending'], reviewed: ['Reviewed', 'done'],
+    out: ['On hire', 'studio'], returned: ['Returned', 'done'], scheduled: ['Scheduled', 'pending'], reviewed: ['Reviewed', 'done'], logged: ['Logged', 'confirmed'],
   };
   const pill = (st, label) => { const m = STATUS[st] || [st, 'confirmed']; return `<span class="st st--${m[1]}"><i></i>${esc(label || m[0])}</span>`; };
 
@@ -166,13 +166,13 @@
     let { lines, sum } = bookingLines(b);
     if (!lines.length || sum !== inv.amount) lines = [[`${pkgName(b.pkg)}${b.ref ? ' · ' + b.ref : ''}`, inv.amount]];
     return `<article class="doc">${docHead('Invoice', inv.no, [['Date', fmtD(inv.date)], ['Booking', esc(b.ref || '—')], ['Status', inv.status === 'paid' ? 'Paid' : 'Payment due on collection']])}
-      ${docTo(u, v)}${docLines(lines, inv.amount, 'Payment by card or EFT at collection. Banking details are supplied by the studio on request.')}
+      ${docTo(u, v)}${docLines(lines, inv.amount, 'Payment by card or EFT at collection. Banking details are supplied by the workshop on request.')}
       <footer class="doc__ft"><span>${esc(B.warranty)}</span><span>${esc(B.name)}</span></footer></article>`;
   }
   function quoteDoc(q) {
     const u = user(q.user); const v = veh(q.vehicle);
     return `<article class="doc">${docHead('Quotation', q.no, [['Issued', fmtD(q.created)], ['Valid until', fmtD(q.valid)], ['Status', esc((STATUS[q.status] || [q.status])[0])]])}
-      ${docTo(u, v)}${docLines(q.items, S.quoteTotalOf(q), q.note || 'Final price confirmed after inspection in the studio. Courtesy car available, no deposit.')}
+      ${docTo(u, v)}${docLines(q.items, S.quoteTotalOf(q), q.note || 'Final price confirmed after inspection in the workshop. Courtesy car available, no deposit.')}
       <footer class="doc__ft"><span>${esc(B.warranty)}</span><span>${esc(B.name)}</span></footer></article>`;
   }
   function certDoc(w) {
@@ -334,7 +334,7 @@
     $$('.pgauge', root).forEach((g) => { const p = +g.dataset.p || 0; if (RM) AGUI.setGauge(g, p); else requestAnimationFrame(() => setTimeout(() => AGUI.setGauge(g, p), 60)); });
   }
 
-  /* Pin this tab to the signed-in identity it opened with. The demo session lives in shared
+  /* Pin this tab to the signed-in identity it opened with. The session lives in shared
      localStorage, so without this a client signing in to My Garage in tab B would also change
      who is acting in the studio-team view in tab A. Store methods (log, setStage...) call
      S.session(), so they attribute actions to this tab's user. */

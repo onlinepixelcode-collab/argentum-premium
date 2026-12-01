@@ -56,7 +56,7 @@
   /* ---------- structured data ---------- */
   const B = AG.BIZ;
   const ld = document.createElement('script'); ld.type = 'application/ld+json';
-  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Service', name: 'Courtesy car hire', serviceType: 'Courtesy car while your vehicle is in the studio', areaServed: 'Durban',
+  ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Service', name: 'Courtesy car hire', serviceType: 'Courtesy car while your vehicle is in the workshop', areaServed: 'Durban',
     provider: { '@type': 'AutoRepair', name: B.name, telephone: B.phoneIntl, email: B.email, address: { '@type': 'PostalAddress', streetAddress: '83 Intersite Avenue, Unit 11, Flamingo Business Park', addressLocality: 'Durban', postalCode: '4001', addressCountry: 'ZA' } },
     offers: F.map((c) => ({ '@type': 'Offer', name: c.name, price: c.rate, priceCurrency: 'ZAR', priceSpecification: { '@type': 'UnitPriceSpecification', price: c.rate, priceCurrency: 'ZAR', unitText: 'DAY', valueAddedTaxIncluded: false } })) });
   document.head.appendChild(ld);

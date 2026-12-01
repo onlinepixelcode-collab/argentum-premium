@@ -1,11 +1,11 @@
 /* ==========================================================================
-   ARGENTUM PREMIUM: MY GARAGE, studio-team portal (staff + admin), ported
-   from the first site. The file keeps its old name (command-centre.html) but
-   the UI is always "My Garage" with the kicker "Studio team".
+   ARGENTUM PREMIUM: MY GARAGE, workshop-team portal (staff + admin).
+   The file keeps its old name (command-centre.html) but
+   the UI is always "My Garage" with the kicker "Workshop team".
    Every write goes through AGStore, which saves + broadcasts; every module
    re-renders on AGStore.on('*') so other open tabs (client My Garage, another
-   studio-team tab) update without a reload. WhatsApp/email sends are
-   simulated: they land in the Outbox (the integration seam).
+   workshop-team tab) update without a reload. Client WhatsApp messages open
+   in WhatsApp ready to send and are kept in the Message log (outbox).
    ========================================================================== */
 (function () {
   const S = window.AGStore; const A = window.AGP;
@@ -57,14 +57,14 @@
     { id: 'reports', label: 'Reports', icon: 'chart', group: '', admin: true, hidden: true },
     { id: 'content', label: 'Content', icon: 'edit', group: '', admin: true, hidden: true },
     { id: 'activity', label: 'Activity Log', icon: 'activity', group: '', hidden: true },
-    { id: 'outbox', label: 'Outbox', icon: 'send', group: '', hidden: true },
+    { id: 'outbox', label: 'Message log', icon: 'send', group: '', hidden: true },
   ];
   const nav = NAV.filter((n) => !n.admin || isAdmin());
   const app = A.shell({
-    title: 'My Garage', kicker: 'Studio team', docTitle: 'My Garage · Studio team · Argentum', nav, tabs: ['dashboard', 'board', 'calendar', 'inbox'], defaultRoute: 'dashboard', user: me, roleLabel: me.role === 'admin' ? 'Owner · Admin' : 'Technician',
-    topExtra: `<span class="pt-live" id="liveP" title="Real-time: changes from every open tab appear instantly"><span class="dot-live"></span><span class="t">Live</span></span><span class="pt-clock" id="clk" aria-label="Studio time"></span>`,
-    sideFoot: `<p class="pt-side__note">WhatsApp &amp; email sends are simulated in this demo — every message is queued in the <a href="#outbox">Outbox</a>.</p>`,
-    userMenu: `<a href="my-garage.html?ref=ARG-7KX2Q" target="_blank" rel="noopener">${ic('track', 18)} Preview a client tracker</a>`,
+    title: 'My Garage', kicker: 'Workshop team', docTitle: 'My Garage · Workshop team · Argentum', nav, tabs: ['dashboard', 'board', 'calendar', 'inbox'], defaultRoute: 'dashboard', user: me, roleLabel: me.role === 'admin' ? 'Owner · Admin' : 'Technician',
+    topExtra: `<span class="pt-live" id="liveP" title="Real-time: changes from every open tab appear instantly"><span class="dot-live"></span><span class="t">Live</span></span><span class="pt-clock" id="clk" aria-label="Workshop time"></span>`,
+    sideFoot: `<p class="pt-side__note">Client updates open in WhatsApp, ready to send. Every message is kept in the <a href="#outbox">Message log</a>.</p>`,
+    userMenu: `<a href="#outbox">${ic('send', 18)} Message log</a>`,
     render,
   });
   const view = app.view;
@@ -82,7 +82,7 @@
   const M = {};
   function render(route, param) {
     const n = NAV.find((x) => x.id === route);
-    if (n && n.admin && !isAdmin()) { view.innerHTML = head('—', n.label, 'Admin <span class="serif-o">only.</span>', 'This area is limited to the studio owner. Sign in with an admin account to manage it.') + `<div class="empty-s"><b>Locked</b>Your role: technician.</div>`; return; }
+    if (n && n.admin && !isAdmin()) { view.innerHTML = head('—', n.label, 'Admin <span class="serif-o">only.</span>', 'This area is limited to the workshop owner. Sign in with an admin account to manage it.') + `<div class="empty-s"><b>Locked</b>Your role: technician.</div>`; return; }
     view.innerHTML = M[route](param || '');
     if (M[route + 'After']) M[route + 'After'](param || '');
     A.armGauges(view); badges();
@@ -138,16 +138,16 @@
     const wk = Array.from({ length: 7 }, (_, i) => addD(t, i));
     const feed = S.all('activity').slice(0, 9);
     const hr = new Date().getHours();
-    return head('01', 'Dashboard', `${hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'}, <span class="serif-o">${esc(first(me.name))}.</span>`, `${A.fmtD(t, { weekday: 'long', day: 'numeric', month: 'long' })} · ${studio.length} cars in the studio · ${drops.length} drop-off${drops.length === 1 ? '' : 's'} and ${colls.length} collection${colls.length === 1 ? '' : 's'} today`,
-      `<a class="btn" href="#calendar">${ic('cal', 16)} Calendar</a><a class="btn btn--primary" href="#board">${ic('board', 16)} Job board</a>`)
+    return head('01', 'Dashboard', `${hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'}, <span class="serif-o">${esc(first(me.name))}.</span>`, `${A.fmtD(t, { weekday: 'long', day: 'numeric', month: 'long' })} · ${studio.length} cars in the workshop · ${drops.length} drop-off${drops.length === 1 ? '' : 's'} and ${colls.length} collection${colls.length === 1 ? '' : 's'} today`,
+      `<button class="btn btn--primary" type="button" data-act="bookin">${ic('plus', 16)} Book a car in</button><a class="btn" href="#board">${ic('board', 16)} Job board</a><a class="btn" href="#calendar">${ic('cal', 16)} Calendar</a>`)
       + `<div class="pg pg--4">
         ${kpi('Revenue today', 'bolt', k(revBetween(t, t)), `${drops.length} drop-off${drops.length === 1 ? '' : 's'} booked`)}
-        ${kpi('This week', 'cal', k(revBetween(mon, addD(mon, 6))), `Mon ${U.parse(mon).getDate()} – Sun ${U.parse(addD(mon, 6)).getDate()}`)}
+        ${kpi('This week', 'cal', k(revBetween(mon, addD(mon, 6))), `${A.fmtD(mon, { weekday: 'short', day: 'numeric', month: 'short' })} – ${A.fmtD(addD(mon, 6), { weekday: 'short', day: 'numeric', month: 'short' })}`)}
         ${kpi('This month', 'chart', k(revBetween(mStart, mEnd)), `${U.parse(t).toLocaleDateString('en-ZA', { month: 'long' })} bookings`, 'kpi--hi', spark(dayRev))}
         ${kpi('Average job value', 'tag', k(avg), `${priced.length} priced jobs`)}
       </div>
       <div class="pg pg--4 mt-2">
-        ${kpi('Cars in studio', 'car', studio.length, studio.map((b) => esc(A.veh(b.vehicle).model)).slice(0, 3).join(' · ') || 'Studio is clear')}
+        ${kpi('Cars in workshop', 'car', studio.length, studio.map((b) => esc(A.veh(b.vehicle).model)).slice(0, 3).join(' · ') || 'Workshop is clear')}
         <div class="pc kpi" style="flex-direction:row;align-items:center;gap:16px">${A.gauge(bays.length ? occ / bays.length : 0, 96, `<span class="gauge-num" style="font-size:20px">${occ}/${bays.length}</span>`)}<div><div class="kpi__k" style="justify-content:flex-start">Bay occupancy</div><div class="kpi__v" style="font-size:30px;margin-top:6px">${bays.length ? Math.round((occ / bays.length) * 100) : 0}%</div><div class="kpi__d mt-1">${bays.length - occ} bay${bays.length - occ === 1 ? '' : 's'} free</div></div></div>
         ${kpi('New bookings · 7 days', 'plus', newB.length, `<b>${pend.length}</b> awaiting approval`, '', spark(newSpark))}
         ${kpi('Conversion rate', 'spark', conv + '<small>%</small>', `${b30} bookings ÷ (${b30} + ${openLeads} open leads), 30 days`)}
@@ -187,7 +187,7 @@
       return `<section class="kb__col" data-stage="${i}" aria-label="${esc(name)}"><header class="kb__hd"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${esc(name)}</b><span class="c">${list.length}</span></header>
         <div class="kb__list">${list.map(kcard).join('')}${more ? `<p class="kb__more">+ ${more} later this month · <a class="link-u" href="#calendar">calendar</a></p>` : ''}${!list.length && !more ? '<p class="kb__more">Drop a car here</p>' : ''}</div></section>`;
     }).join('');
-    return head('02', 'Live Job Board', 'Every car, <span class="serif-o">every stage.</span>', 'Drag a card to the next stage (or use “Move to…”). The client’s Live Build Tracker updates instantly and a WhatsApp/email update is queued in the Outbox.', `<span class="pt-live"><span class="dot-live"></span>${jobs.filter(A.active).length} in studio</span><a class="btn" href="#checkin">${ic('clip', 16)} Check in a car</a>`)
+    return head('02', 'Live Job Board', 'Every car, <span class="serif-o">every stage.</span>', 'Drag a card to the next stage (or use “Move to…”). The client’s live tracker updates instantly and WhatsApp opens with the update ready to send.', `<span class="pt-live"><span class="dot-live"></span>${jobs.filter(A.active).length} in workshop</span><button class="btn btn--primary" type="button" data-act="bookin">${ic('plus', 16)} Book a car in</button><button class="btn" type="button" data-act="jobcards">${ic('print', 16)} Print job cards</button><a class="btn" href="#checkin">${ic('clip', 16)} Check in a car</a>`)
       + `<div class="kb" id="kb" aria-describedby="kbHelp">${cols}</div><p class="pmuted" id="kbHelp" style="font-size:12px">Tip: on a phone or tablet, drag with the grip handle ${'⋮⋮'} or use the “Move to…” menu on each card.</p>`;
   };
   function kcard(b) {
@@ -201,6 +201,7 @@
       <div class="kc__ft"><label class="sr-only" for="mv_${b.id}">Move ${esc(b.ref)} to stage</label><select class="select" id="mv_${b.id}" data-move="${b.id}">${STAGES.map((n, i) => `<option value="${i}" ${i === s ? 'selected' : ''}>${i === s ? `Move to…` : `${String(i + 1).padStart(2, '0')} ${n}`}</option>`).join('')}</select>
         <button class="picon" type="button" data-act="snap" data-id="${b.id}" aria-label="Post a stage photo for ${esc(b.ref)}" title="Post photo">${ic('camera', 16)}</button>
         ${b.status === 'ready' ? `<button class="picon" type="button" data-act="collect" data-id="${b.id}" aria-label="Hand back ${esc(b.ref)}" title="Hand back">${ic('check', 16)}</button>` : ''}
+        <button class="picon" type="button" data-act="jobcard" data-id="${b.id}" aria-label="Job card for ${esc(b.ref)}" title="Job card">${ic('print', 16)}</button>
         <button class="picon" type="button" data-act="open" data-id="${b.id}" aria-label="Open ${esc(b.ref)}" title="Open booking">${ic('arrow', 16)}</button></div></article>`;
   }
   M.boardAfter = () => {
@@ -246,7 +247,7 @@
   function photoField(id) {
     return `<div class="field"><span>Stage photo <span class="pmuted" style="letter-spacing:0;text-transform:none;font-weight:500">(optional — shown to the client)</span></span>
       <label class="upl"><input type="file" accept="image/*" capture="environment" id="${id}File"><span>${ic('camera', 24)}</span><span><b>Take or upload a photo</b><span>From your phone in the bay — resized on the device</span></span><img class="upl__prev" id="${id}Prev" alt="" hidden></label>
-      <details class="mt-1"><summary class="pmuted" style="cursor:pointer;font-size:13px">…or pick a studio photo</summary><div class="picker mt-1">${A.ASSETS.map((src) => `<button type="button" data-src="${src}" aria-pressed="false" aria-label="Use ${src.split('/').pop()}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div></details></div>`;
+      <details class="mt-1"><summary class="pmuted" style="cursor:pointer;font-size:13px">…or pick a workshop photo</summary><div class="picker mt-1">${A.ASSETS.map((src) => `<button type="button" data-src="${src}" aria-pressed="false" aria-label="Use ${src.split('/').pop()}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div></details></div>`;
   }
   function bindPhoto(el, id, onSet) {
     const prev = $('#' + id + 'Prev', el);
@@ -261,14 +262,17 @@
     A.modal({
       title: `${esc(STAGES[from])} → <span class="serif-o">${esc(STAGES[to])}</span>`, label: `${b.ref} · ${A.vname(b.vehicle)}`,
       html: `<div class="pf"><label class="field"><span>Note for the client</span><textarea class="textarea" id="mvNote" rows="3">${esc(NOTE[to])}</textarea></label>${photoField('mv')}
-        <div class="notice">${A.waIcon(18)}<span><b>${esc(first(u.name) || 'The client')}</b> sees this instantly in their Live Build Tracker and gets a ${ch} update (queued in the Outbox — simulated in this demo).</span></div></div>`,
+        <label class="check mt-2"><input type="checkbox" id="mvWa" ${u.mobile ? 'checked' : 'disabled'}><span>${A.waIcon(16)} Send ${esc(first(u.name) || 'the client')} a WhatsApp update now${u.mobile ? ` <span class="pmuted">(${esc(u.mobile)})</span>` : ' <span class="pmuted">(no mobile on file)</span>'}</span></label>
+        <p class="pmuted" style="font-size:12.5px;margin:6px 0 0">The live tracker in My Garage updates straight away. WhatsApp opens with the message written; press send.</p></div>`,
       actions: `<button class="btn btn--sm" data-close>Cancel</button><button class="btn btn--sm btn--primary" data-ok>${ic('check', 16)} Move &amp; notify</button>`,
       onMount(el, close) {
         bindPhoto(el, 'mv', (p) => (photo = p));
         $('[data-ok]', el).addEventListener('click', () => {
           if (to >= 1 && b.status === 'pending') S.setBooking(b.id, { status: 'confirmed' });
-          st.fresh = b.id; S.setStage(b.id, to, $('#mvNote', el).value.trim(), photo); close();
-          A.toast(`${b.ref} → ${STAGES[to]}`, `${first(u.name) || 'Client'} notified · tracker updated live.`);
+          const note = $('#mvNote', el).value.trim(); const sendWa = $('#mvWa', el).checked && u.mobile;
+          st.fresh = b.id; S.setStage(b.id, to, note, photo); close();
+          if (sendWa) waOpen(S.waText(S.find('bookings', b.id), STAGES[to]) + (note ? `\n\n${note}` : ''), u.mobile);
+          A.toast(`${b.ref} → ${STAGES[to]}`, sendWa ? `WhatsApp opened for ${first(u.name)} · tracker updated live.` : 'Tracker updated live.');
         });
       },
     });
@@ -299,7 +303,7 @@
         <span class="grow"></span>
         ${isAdmin() ? `<div class="row" style="gap:8px"><span class="pmuted" style="font-size:13px">Capacity / day</span><button class="picon picon--sm" data-act="cap" data-id="-1" aria-label="Decrease capacity">−</button><b class="num" style="min-width:20px;text-align:center">${s.capacity}</b><button class="picon picon--sm" data-act="cap" data-id="1" aria-label="Increase capacity">+</button></div>` : `<span class="pmuted">Capacity ${s.capacity} / day</span>`}
       </div>${body}
-      <div class="legend mt-3"><span><i class="s"></i>In studio</span><span><i></i>Booked</span><span><i class="o"></i>Full day</span><span><i class="c"></i>Closed · holiday · blocked</span><span>${ic('clock', 14)} ${esc(hrs)}</span></div>
+      <div class="legend mt-3"><span><i class="s"></i>In workshop</span><span><i></i>Booked</span><span><i class="o"></i>Full day</span><span><i class="c"></i>Closed · holiday · blocked</span><span>${ic('clock', 14)} ${esc(hrs)}</span></div>
       <div class="notice mt-2">${ic('bolt')}<span><b>Live availability.</b> Changes here (reschedules, blocked days, capacity) feed the public booking page and the AI Concierge instantly via the same availability engine.</span></div>`;
   };
   function baysView(anchor) {
@@ -375,8 +379,8 @@
   }
   function dayView(d) {
     const L = S.dayLoad(d); const kd = S.dayKind(d); const jobs = live().filter((b) => b.status !== 'collected' && S.workingDaysFrom(b.date, b.days || 1).includes(d));
-    return `<div class="pg pg--side"><div class="pc"><div class="pc__hd"><h3>${jobs.length} job${jobs.length === 1 ? '' : 's'} in the studio <small>${L.status === 'closed' ? esc(kindLabel(d)) : `${L.booked} of ${L.capacity} bays`}</small></h3></div>
-      ${jobs.length ? `<div class="rows">${jobs.map((b) => `<button class="rowi" data-act="open" data-id="${b.id}"><div class="thumb"><img src="${esc(A.vphoto(A.veh(b.vehicle)))}" alt=""></div><div class="rowi__m"><b>${esc(A.vname(b.vehicle))} ${b.date === d ? '<span class="tagc tagc--o">Drop-off ' + S.slotTime(b.slot) + '</span>' : A.handBack(b) === d ? '<span class="tagc tagc--o">Hand-back</span>' : ''}</b><span>${esc(cname(b.user))} · ${esc(A.pkgName(b.pkg))} · ${esc(b.bay || 'No bay')}</span></div><div class="rowi__r">${A.pill(b.status)}</div></button>`).join('')}</div>` : empty('Nothing on', kd === 'open' ? 'This day is open for bookings.' : 'The studio is closed.')}</div>
+    return `<div class="pg pg--side"><div class="pc"><div class="pc__hd"><h3>${jobs.length} job${jobs.length === 1 ? '' : 's'} in the workshop <small>${L.status === 'closed' ? esc(kindLabel(d)) : `${L.booked} of ${L.capacity} bays`}</small></h3></div>
+      ${jobs.length ? `<div class="rows">${jobs.map((b) => `<button class="rowi" data-act="open" data-id="${b.id}"><div class="thumb"><img src="${esc(A.vphoto(A.veh(b.vehicle)))}" alt=""></div><div class="rowi__m"><b>${esc(A.vname(b.vehicle))} ${b.date === d ? '<span class="tagc tagc--o">Drop-off ' + S.slotTime(b.slot) + '</span>' : A.handBack(b) === d ? '<span class="tagc tagc--o">Hand-back</span>' : ''}</b><span>${esc(cname(b.user))} · ${esc(A.pkgName(b.pkg))} · ${esc(b.bay || 'No bay')}</span></div><div class="rowi__r">${A.pill(b.status)}</div></button>`).join('')}</div>` : empty('Nothing on', kd === 'open' ? 'This day is open for bookings.' : 'The workshop is closed.')}</div>
       <div class="pc"><div class="pc__hd"><h3>Availability</h3></div><div class="pg" style="gap:14px">
         <div class="frow"><span class="pmuted">Status</span>${L.status === 'closed' ? A.pill('cancelled', kindLabel(d) || 'Closed') : L.status === 'full' ? A.pill('ready', 'Full') : L.status === 'limited' ? A.pill('pending', 'Limited') : A.pill('confirmed', 'Open')}</div>
         <div class="frow"><span class="pmuted">Drop-off slots left</span><b class="num">${S.slotsFor(d).map((x) => x.time).join(', ') || 'None'}</b></div>
@@ -403,7 +407,7 @@
   /* ======================= BOOKING MANAGEMENT ======================= */
   M.bookings = () => {
     const f = st.bk.f; const q = st.bk.q.toLowerCase();
-    const F = [['active', 'Active'], ['pending', 'Pending'], ['confirmed', 'Confirmed'], ['in-studio', 'In studio'], ['ready', 'Ready'], ['collected', 'Collected'], ['cancelled', 'Cancelled'], ['all', 'All']];
+    const F = [['active', 'Active'], ['pending', 'Pending'], ['confirmed', 'Confirmed'], ['in-studio', 'In workshop'], ['ready', 'Ready'], ['collected', 'Collected'], ['cancelled', 'Cancelled'], ['all', 'All']];
     const all = S.all('bookings');
     const match = (b) => (f === 'all' || (f === 'active' ? !['collected', 'cancelled'].includes(b.status) : b.status === f)) && (!q || [b.ref, cname(b.user), A.vname(b.vehicle), A.pkgName(b.pkg), A.veh(b.vehicle).reg].join(' ').toLowerCase().includes(q));
     const list = all.filter(match).sort((a, b) => (a.date < b.date ? (f === 'collected' ? 1 : -1) : (f === 'collected' ? -1 : 1)));
@@ -443,6 +447,7 @@
             ${b.status === 'ready' ? `<button class="btn btn--sm btn--primary btn--block" data-x="collect">${ic('key', 14)} Hand back &amp; issue warranty</button>` : ''}
             ${!inv && b.status !== 'cancelled' ? `<button class="btn btn--sm btn--block" data-x="invoice">${ic('file', 14)} Raise invoice</button>` : ''}
             <a class="btn btn--sm btn--block" href="my-garage.html?ref=${esc(b.ref)}" target="_blank" rel="noopener">${ic('track', 14)} Open client tracker</a>
+            <button class="btn btn--sm btn--block" data-x="jobcard">${ic('print', 14)} Job card (print / PDF)</button>
             <button class="btn btn--sm btn--block" data-x="copy">${ic('copy', 14)} Copy tracking link</button>
             ${!['cancelled', 'collected'].includes(b.status) ? `<button class="btn btn--sm btn--block btn--danger" data-x="cancel">Cancel booking</button>` : ''}
           </div></div></div></div>`,
@@ -453,24 +458,130 @@
             const patch = { tech: $('#bmTech', el).value || null, bay: $('#bmBay', el).value || null, notes: $('#bmNotes', el).value };
             const nd = $('#bmDate', el).value, ns = $('#bmSlot', el).value;
             S.setBooking(b.id, patch, `${me.name} updated ${b.ref} (tech, bay, notes)`);
-            if (nd && (nd !== b.date || ns !== b.slot)) { if (S.isClosed(nd)) { A.toast('Studio closed that day', 'Choose another date.'); return; } S.reschedule(b.id, nd, ns, me.name); }
+            if (nd && (nd !== b.date || ns !== b.slot)) { if (S.isClosed(nd)) { A.toast('Workshop closed that day', 'Choose another date.'); return; } S.reschedule(b.id, nd, ns, me.name); }
             close(); A.toast('Booking saved', b.ref);
           }
-          if (a === 'approve') { S.setBooking(b.id, { status: 'confirmed' }, `${me.name} approved ${b.ref}`); S.queue('whatsapp', S.find('bookings', b.id), 'confirmation'); S.setBooking(b.id, {}); close(); A.toast('Approved', `${first(u.name)} has been sent the confirmation (Outbox).`); }
+          if (a === 'approve') { S.setBooking(b.id, { status: 'confirmed' }, `${me.name} approved ${b.ref}`); S.queue('whatsapp', S.find('bookings', b.id), 'confirmation'); S.setBooking(b.id, {}); close(); if (u.mobile) waOpen(S.waText(S.find('bookings', b.id)), u.mobile); A.toast('Approved', u.mobile ? `WhatsApp opened with ${first(u.name)}’s confirmation.` : 'Booking confirmed.'); }
+          if (a === 'jobcard') { jobCard(b.id); }
           if (a === 'job') { close(); moveDialog(b.id, 1); }
           if (a === 'ready') { close(); moveDialog(b.id, LAST); }
           if (a === 'collect') { close(); collect(b.id); }
           if (a === 'invoice') { const i = S.createInvoice(b.id); close(); A.toast('Invoice raised', `${i.no} · ${AG.fmt(i.amount)}`); }
           if (a === 'copy') { const l = S.trackLink(b); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => A.toast('Tracking link copied', l)).catch(() => A.toast('Tracking link', l, 8000)); }
-          if (a === 'cancel') { if (await A.confirm(`Cancel ${b.ref}?`, `${esc(u.name || 'The client')} will be notified by WhatsApp (Outbox).`, 'Cancel booking', true)) { S.cancelBooking(b.id, me.name); close(); A.toast('Booking cancelled', b.ref); } }
+          if (a === 'cancel') { if (await A.confirm(`Cancel ${b.ref}?`, `${esc(u.name || 'The client')} gets a WhatsApp to let them know.`, 'Cancel booking', true)) { S.cancelBooking(b.id, me.name); close(); if (u.mobile) waOpen(S.waText(S.find('bookings', b.id), 'cancellation'), u.mobile); A.toast('Booking cancelled', b.ref); } }
         });
       },
     });
   }
+
+  /* ======================= WHATSAPP · BOOK A CAR IN · JOB CARDS ======================= */
+  function waOpen(text, mobile) { const w = window.open(S.waLink(text, mobile), '_blank', 'noopener'); if (!w) A.toast('Allow pop-ups to open WhatsApp', 'Or use the WhatsApp button on the booking.'); }
+
+  function bookIn() {
+    const pk = AG.allPackages(); const t = T();
+    const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
+    A.modal({
+      title: 'Book a car <span class="serif-o">in</span>', label: 'Walk-in or phone booking', wide: true,
+      html: `<form class="pf" id="biForm" novalidate>
+        <p class="plabel"><span class="n">01</span> Client</p>
+        <div class="pf pf--3"><label class="field"><span>Full name *</span><input class="input" name="name" autocomplete="off" placeholder="First and last name"></label>
+          <label class="field"><span>Mobile *</span><input class="input" name="mobile" type="tel" placeholder="072 555 0142"></label>
+          <label class="field"><span>Email</span><input class="input" name="email" type="email" placeholder="Optional"></label></div>
+        <p class="pmuted" id="biKnown" style="font-size:12.5px;margin:-4px 0 4px"></p>
+        <p class="plabel mt-2"><span class="n">02</span> Vehicle</p>
+        <div class="pf pf--3"><label class="field"><span>Make *</span><input class="input" name="make" placeholder="BMW"></label>
+          <label class="field"><span>Model *</span><input class="input" name="model" placeholder="X5 M Sport"></label>
+          <label class="field"><span>Year</span><input class="input" name="year" inputmode="numeric" placeholder="${new Date().getFullYear()}"></label>
+          <label class="field"><span>Registration</span><input class="input" name="reg" placeholder="ND 123-456"></label>
+          <label class="field"><span>Colour</span><input class="input" name="colour" placeholder="Black"></label>
+          <label class="field"><span>Size</span><select class="select" name="size">${AG.SIZES.map((z) => opt(z.id, `${z.label} · ${z.hint}`, z.id === 'sedan')).join('')}</select></label></div>
+        <p class="plabel mt-2"><span class="n">03</span> Work</p>
+        <div class="pf pf--2"><label class="field"><span>Package *</span><select class="select" name="pkg">${AG.SERVICES.map((sv) => `<optgroup label="${esc(sv.name)}">${sv.packages.map((x) => opt(x.id, x.name.replace(/^PPF — /, 'PPF · ')))}</optgroup>`).join('')}</select></label>
+          <label class="field"><span>Price for this car</span><input class="input" id="biPrice" readonly></label></div>
+        <div class="field"><span>Add-ons</span><div class="chips">${AG.ADDONS.map((a) => `<label class="chip"><input type="checkbox" name="addons" value="${a.id}" style="margin-right:6px">${esc(a.name)}${a.price ? ' · ' + AG.fmt(a.price) : ' · on quote'}</label>`).join('')}</div></div>
+        <p class="plabel mt-2"><span class="n">04</span> When</p>
+        <div class="pf pf--3"><label class="field"><span>Drop-off date</span><input class="input" type="date" name="date" value="${t}"></label>
+          <label class="field"><span>Slot</span><select class="select" name="slot">${opt('morning', 'Morning · 08:00', true)}${opt('afternoon', 'Afternoon · 13:00')}</select></label>
+          <label class="field"><span>Bay</span><select class="select" name="bay"><option value="">No bay yet</option>${(S.settings().bays || []).map((x) => opt(x, x)).join('')}</select></label></div>
+        <label class="check"><input type="checkbox" name="here" checked><span>The car is here now: put it straight on the job board and open the check-in</span></label>
+        <label class="check"><input type="checkbox" name="wa" checked><span>${A.waIcon(16)} Send the client their booking confirmation on WhatsApp</span></label>
+        <label class="field"><span>Notes for the job card</span><textarea class="textarea" name="notes" rows="2" placeholder="Client requests, existing marks, keys, accessories left in the car"></textarea></label>
+        <p class="ferr" aria-live="assertive"></p></form>`,
+      actions: `<button class="btn btn--sm" data-close>Cancel</button><button class="btn btn--sm btn--primary" data-ok>${ic('check', 16)} Book in</button>`,
+      onMount(el, close) {
+        const f = $('#biForm', el);
+        const price = () => { const v = Object.fromEntries(new FormData(f).entries()); const ad = $$('input[name=addons]:checked', f).map((c) => c.value); const q = S.quoteTotal(v.pkg, ad, v.size); $('#biPrice', el).value = q.total ? (q.from ? 'From ' : '') + AG.fmt(q.total) + (q.from ? ' · confirmed on inspection' : '') : 'Quoted after inspection'; };
+        f.addEventListener('input', price); f.addEventListener('change', price); price();
+        f.elements.mobile.addEventListener('blur', () => { const u = S.userByContact(f.elements.mobile.value); $('#biKnown', el).textContent = u ? `Existing client: ${u.name}. The booking goes on their record.` : ''; if (u) { if (!f.elements.name.value) f.elements.name.value = u.name; if (!f.elements.email.value) f.elements.email.value = u.email || ''; } });
+        $('[data-ok]', el).addEventListener('click', () => {
+          const v = Object.fromEntries(new FormData(f).entries()); const errEl = $('.ferr', f);
+          const mob = (v.mobile || '').replace(/[\s-]/g, '');
+          if ((v.name || '').trim().split(/\s+/).length < 2) { errEl.textContent = 'Enter the client’s first and last name.'; return; }
+          if (!/^(\+?27|0)\d{9}$/.test(mob)) { errEl.textContent = 'Enter a South African mobile number.'; return; }
+          if (!v.make.trim() || !v.model.trim()) { errEl.textContent = 'Enter the vehicle make and model.'; return; }
+          if (S.isClosed(v.date) && !v.here) { errEl.textContent = 'The workshop is closed on that date. Choose another day.'; return; }
+          const P = AG.pkg(v.pkg);
+          const existing = S.userByContact(v.mobile) || (v.email && S.userByContact(v.email));
+          st.quiet = Date.now(); const b = S.createBooking({ staff: true, vehicle: { make: v.make.trim(), model: v.model.trim(), year: +v.year || '', reg: v.reg.trim(), colour: v.colour.trim(), size: v.size }, vehicleId: null,
+            service: P ? P.service : '', pkg: v.pkg, addons: $$('input[name=addons]:checked', f).map((c) => c.value), date: v.date, slot: v.slot, courtesy: null, collection: false,
+            contact: { name: (existing && existing.name) || v.name.trim(), mobile: v.mobile.trim(), email: v.email.trim(), pref: 'whatsapp', notes: v.notes.trim() }, confirmVia: ['whatsapp'], source: 'Walk-in' });
+          S.setBooking(b.id, { bay: v.bay || null, notes: v.notes.trim() }, `${me.name} booked in ${b.ref} (${v.make} ${v.model})`);
+          close();
+          if (v.wa && v.mobile) waOpen(S.waText(S.find('bookings', b.id)), v.mobile);
+          A.toast(`${b.ref} booked in`, `${v.make} ${v.model} · ${P ? P.name : ''}`);
+          if (v.here) app.go('checkin/' + b.id); else render(location.hash.slice(1).split('/')[0] || 'dashboard');
+        });
+      },
+    });
+  }
+
+  function jobCardHTML(b) {
+    const u = A.user(b.user), v = A.veh(b.vehicle), P = AG.pkg(b.pkg) || {}; const c = b.checkin || {};
+    const adds = (b.addons || []).map((a) => AG.addon(a)).filter(Boolean);
+    const ups = S.where('updates', (x) => x.booking === b.id).sort((a, c2) => a.at - c2.at);
+    const tech = b.tech ? A.user(b.tech).name : ''; const B = AG.BIZ;
+    const row = (k, val) => `<tr><th style="width:32%">${esc(k)}</th><td>${val || '—'}</td></tr>`;
+    const dt = (ms) => new Date(ms).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<div class="prt" style="page-break-after:always">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px"><div><img src="assets/brand/logo-on-light.png" style="height:46px" alt=""><p style="margin:6px 0 0;font-size:11px;color:#555">${esc(B.address)} · ${esc(B.phone)} · ${esc(B.email)}</p></div>
+        <div style="text-align:right"><h1 style="margin:0">Job card</h1><p style="margin:2px 0;font-size:15px"><b>${esc(b.ref)}</b></p><p style="margin:0;font-size:11px;color:#555">Printed ${dt(Date.now())}</p></div></div>
+      <table><tbody>
+        ${row('Client', `${esc(u.name || '')}<br>${esc(u.mobile || '')}${u.email ? ' · ' + esc(u.email) : ''}`)}
+        ${row('Vehicle', `${esc([v.year, v.make, v.model].filter(Boolean).join(' '))}${v.colour ? ' · ' + esc(v.colour) : ''}${v.reg ? ' · <b>' + esc(v.reg) + '</b>' : ''} · ${esc((AG.SIZES.find((z) => z.id === v.size) || {}).label || '')}`)}
+        ${row('Package', esc(P.name || ''))}
+        ${row('Add-ons', adds.map((a) => esc(a.name) + (a.price ? ' (' + AG.fmt(a.price) + ')' : ' (on quote)')).join('<br>'))}
+        ${row('Estimate', b.total ? (b.from ? 'From ' : '') + AG.fmt(b.total) + (b.from ? ', confirmed on inspection' : '') : 'Quoted after inspection')}
+        ${row('Drop-off', `${A.fmtD(b.date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · ${S.slotTime(b.slot)}`)}
+        ${row('Est. hand-back', A.fmtD(A.handBack(b), { weekday: 'long', day: 'numeric', month: 'long' }))}
+        ${row('Bay · technician', [b.bay, tech].filter(Boolean).map(esc).join(' · '))}
+        ${row('Current stage', `${esc(STAGES[b.stage || 0])} · ${esc(A.STATUS[b.status] ? A.STATUS[b.status][0] : b.status)}`)}
+        ${row('Source', esc(b.source || 'Website'))}
+        ${row('Notes', esc(b.notes || '').replace(/\n/g, '<br>'))}
+      </tbody></table>
+      <h2 style="font-size:15px;margin:18px 0 4px">Check-in</h2>
+      ${c.at ? `<table><tbody>${row('Checked in', `${dt(c.at)}${c.by ? ' by ' + esc(c.by) : ''}`)}${row('Mileage', c.km ? Number(c.km).toLocaleString('en-ZA') + ' km' : '')}${row('Fuel', esc(c.fuel || ''))}${row('Checklist', (c.checks || []).map(esc).join(' · '))}${row('Existing damage', (c.damage || []).map((m, i) => `${i + 1}. ${esc(m.type)}${m.note ? ' (' + esc(m.note) + ')' : ''}`).join('<br>') || 'None recorded')}${row('Signed by client', esc(c.signedBy || ''))}</tbody></table>
+        ${(c.photos || []).length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${c.photos.slice(0, 6).map((ph) => `<img src="${ph}" style="width:110px;height:80px;object-fit:cover;border:1px solid #ddd" alt="">`).join('')}</div>` : ''}
+        ${c.signature ? `<img src="${c.signature}" alt="Client signature" style="height:60px;margin-top:8px;border-bottom:1px solid #999">` : ''}`
+      : '<p style="font-size:12px;color:#555;margin:4px 0">Not checked in yet. Mileage ______ km · Fuel ______ · Existing damage: ________________________________</p>'}
+      <h2 style="font-size:15px;margin:18px 0 4px">Work log</h2>
+      <table><thead><tr><th>When</th><th>Stage</th><th>By</th><th>Note</th></tr></thead><tbody>${ups.length ? ups.map((x) => `<tr><td>${dt(x.at)}</td><td>${esc(STAGES[x.stage] || '')}</td><td>${esc(x.by || '')}</td><td>${esc(x.note || '')}</td></tr>`).join('') : '<tr><td colspan="4">No stage updates yet.</td></tr>'}</tbody></table>
+      <h2 style="font-size:15px;margin:18px 0 4px">Stages</h2>
+      <table><tbody>${STAGES.map((n, i) => `<tr><td style="width:24px">${i <= (b.stage || 0) && A.active(b) ? '✔' : '☐'}</td><td>${String(i + 1).padStart(2, '0')} ${esc(n)}</td><td style="width:30%">Initials ________</td></tr>`).join('')}</tbody></table>
+      <div style="display:flex;gap:30px;margin-top:26px;font-size:12px"><div style="flex:1">Technician sign-off<br><br>______________________________</div><div style="flex:1">Quality check<br><br>______________________________</div><div style="flex:1">Client collection<br><br>______________________________</div></div>
+    </div>`;
+  }
+  function jobCard(id) { const b = S.find('bookings', id); if (!b) return; A.printHTML(jobCardHTML(b)); S.log(`${me.name} printed the job card for ${b.ref}`); }
+  function jobCards() {
+    const jobs = live().filter((b) => A.active(b) || (b.status === 'confirmed' && b.date === T())).sort((a, c) => (a.date < c.date ? -1 : 1));
+    if (!jobs.length) return A.toast('No open jobs', 'Book a car in or check one in first.');
+    A.printHTML(jobs.map(jobCardHTML).join('')); S.log(`${me.name} printed ${jobs.length} job card${jobs.length > 1 ? 's' : ''}`);
+  }
   async function collect(id) {
     const b = S.find('bookings', id); if (!b) return;
-    if (!(await A.confirm(`Hand back ${b.ref}?`, `Marks the job collected, issues the 1-year warranty certificate, raises the invoice if needed and thanks ${esc(first(cname(b.user)))} on WhatsApp (Outbox).`, 'Hand back'))) return;
-    S.collect(id); A.toast('Handed back', `${A.vname(b.vehicle)} · warranty issued.`);
+    if (!(await A.confirm(`Hand back ${b.ref}?`, `Marks the job collected, issues the 1-year warranty certificate, raises the invoice if needed and opens a thank-you WhatsApp to ${esc(first(cname(b.user)))}.`, 'Hand back'))) return;
+    S.collect(id); const cu = A.user(b.user);
+    if (cu.mobile) waOpen(`Hi ${first(cu.name)}, thank you for trusting Argentum Bespoke Motorworks with your ${A.vname(b.vehicle)}. Your 1-year warranty certificate is in My Garage: ${S.trackLink(b)}\n\nIf you are happy with the work, a Google review would mean a lot to the team.`, cu.mobile);
+    A.toast('Handed back', `${A.vname(b.vehicle)} · warranty issued.`);
   }
 
   /* ======================= VEHICLE CHECK-IN ======================= */
@@ -619,7 +730,7 @@
     const chs = ['all', 'WhatsApp', 'Email', 'Website', 'Concierge'];
     const ts = S.all('threads'); if (!st.inbox.sel || !S.find('threads', st.inbox.sel)) st.inbox.sel = (ts.slice().sort((a, b) => lastAt(b) - lastAt(a))[0] || {}).id;
     const t = S.find('threads', st.inbox.sel); const u = t && t.user ? A.user(t.user) : (t && t.guest) || {};
-    return head('08', 'Messages Inbox', 'One <span class="serif-o">inbox.</span>', 'WhatsApp, email, website and AI Concierge conversations in one place. Replies to WhatsApp and email threads are queued in the Outbox (simulated).')
+    return head('08', 'Messages Inbox', 'One <span class="serif-o">inbox.</span>', 'Website, email and AI Concierge conversations in one place. Reply here, or tap WhatsApp on a thread to continue on the client’s phone.')
       + `<div class="chips mb-3" role="group" aria-label="Channel">${chs.map((c) => `<button class="chip" data-act="inch" data-id="${c}" aria-pressed="${st.inbox.ch === c}">${c === 'all' ? 'All' : c} <span class="cnt">${c === 'all' ? ts.length : ts.filter((x) => x.channel === c).length}</span></button>`).join('')}</div>
       <div class="thr ${st.inbox.open ? 'is-open' : ''}"><div class="thr__list" id="inList">${inboxList()}</div>
       <div class="thr__main">${t ? `<div class="thr__hd"><button class="picon picon--sm thr__back" data-act="inback" aria-label="Back to conversations">${ic('back', 16)}</button><span class="pt-av">${esc(A.initials(tName(t)))}</span><div style="min-width:0"><b>${esc(tName(t))}</b><small>${esc(t.channel)} · ${esc(t.subject)}</small></div>
@@ -661,11 +772,11 @@
 
   /* ======================= DEALER / FLEET ACCOUNTS ======================= */
   M.dealers = () => {
-    const ds = S.clients().filter((u) => u.dealer);
+    const ds = S.clients().filter((u) => u.dealer || (u.tags || []).includes('Dealer') || (u.tags || []).includes('Fleet')); ds.forEach((u) => { if (!u.dealer) u.dealer = u.name; });
     if (!st.dealer.sel || !ds.find((d) => d.id === st.dealer.sel)) st.dealer.sel = ds[0] && ds[0].id;
     const d = S.find('users', st.dealer.sel);
     const months = Array.from({ length: 6 }, (_, i) => { const x = new Date(U.parse(T()).getFullYear(), U.parse(T()).getMonth() - i, 1); return U.iso(x).slice(0, 7); });
-    const cards = ds.map((u) => { const jb = live().filter((b) => b.user === u.id); return `<button class="pc card--link" data-act="dealer" data-id="${u.id}" style="text-align:left;${u.id === st.dealer.sel ? 'border-color:var(--orange)' : ''}"><div class="kpi__k">${ic('building', 18)} Partner</div><h3 class="h4 mt-2">${esc(u.dealer)}</h3><div class="frow mt-2"><span class="pmuted">${jb.length} job${jb.length === 1 ? '' : 's'} · ${jb.filter(A.active).length} in studio</span><b class="num">${k(jb.reduce((s, b) => s + (b.total || 0), 0))}</b></div></button>`; }).join('');
+    const cards = ds.map((u) => { const jb = live().filter((b) => b.user === u.id); return `<button class="pc card--link" data-act="dealer" data-id="${u.id}" style="text-align:left;${u.id === st.dealer.sel ? 'border-color:var(--orange)' : ''}"><div class="kpi__k">${ic('building', 18)} Partner</div><h3 class="h4 mt-2">${esc(u.dealer)}</h3><div class="frow mt-2"><span class="pmuted">${jb.length} job${jb.length === 1 ? '' : 's'} · ${jb.filter(A.active).length} in workshop</span><b class="num">${k(jb.reduce((s, b) => s + (b.total || 0), 0))}</b></div></button>`; }).join('');
     let det = '';
     if (d) {
       const jb = S.where('bookings', (b) => b.user === d.id).sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -676,7 +787,7 @@
           <div class="frow mt-2"><span class="pmuted">Total</span><b class="num" style="font-size:22px">${AG.fmt(mj.reduce((s, b) => s + (b.total || 0), 0))}</b></div>
           <div class="row mt-2"><button class="btn btn--xs" data-act="stmt">${ic('print', 14)} Print / PDF</button><button class="btn btn--xs" data-act="stmtcsv">${ic('download', 14)} CSV</button></div></div></div>`;
     }
-    return head('10', 'Dealer & Fleet Accounts', 'Trusted <span class="serif-o">partners.</span>', 'Dealer job lists and monthly statements for BMW Umhlanga, BMW Durban South and Lexus Umhlanga.') + `<div class="pg pg--3">${cards}</div>${det}`;
+    return head('10', 'Dealer & Fleet Accounts', 'Dealer &amp; fleet <span class="serif-o">accounts.</span>', 'Job lists and monthly statements for dealer and fleet clients. Tag a client as Dealer in Clients to add them here.') + `<div class="pg pg--3">${cards}</div>${det}`;
   };
   M.dealersAfter = () => { const m = $('#dlM'); m && m.addEventListener('change', () => { st.dealer.month = m.value; render('dealers'); }); };
   function statement(csvOnly) {
@@ -726,7 +837,7 @@
       <label class="field"><span>Package</span><select class="select" id="qbP"><option value="">— Choose a package —</option>${AG.SERVICES.map((s) => `<optgroup label="${esc(s.name)}">${s.packages.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
       <div class="field"><span>Add-ons</span><div class="pg pg--2" style="gap:8px">${AG.ADDONS.map((a) => `<label class="check"><input type="checkbox" name="qbA" value="${a.id}"><span>${esc(a.name)} <span class="pmuted">${a.quote ? 'quote' : AG.fmt(a.price)}</span></span></label>`).join('')}</div></div>
       <div class="pf" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><label class="field"><span>Custom line</span><input class="input" id="qbCn" placeholder="e.g. Film ceramic coating over PPF"></label><label class="field"><span>Amount (R)</span><input class="input" id="qbCa" inputmode="numeric" placeholder="2500"></label></div>
-      <label class="field"><span>Note on the quote</span><textarea class="textarea" id="qbNote" rows="2" placeholder="Final price confirmed after inspection in the studio."></textarea></label></div>
+      <label class="field"><span>Note on the quote</span><textarea class="textarea" id="qbNote" rows="2" placeholder="Final price confirmed after inspection in the workshop."></textarea></label></div>
       <div class="pc" style="align-self:start;position:sticky;top:calc(var(--top-h) + 16px)"><div class="pc__hd"><h3>Quote preview</h3></div><div id="qbLines"></div><div class="frow mt-2"><span class="pmuted">Total</span><b class="num" id="qbTot" style="font-size:28px">R0</b></div>
         <p class="ferr" id="qbErr"></p><div class="pg mt-2" style="gap:8px"><button type="button" class="btn btn--primary btn--block" data-act="qbsend">${A.waIcon(16)} Create &amp; send on WhatsApp</button><button type="button" class="btn btn--block" data-act="qbsave">Save as draft</button></div>
         <p class="pmuted mt-2" style="font-size:12px">Prices come live from the Services &amp; Pricing Manager for the vehicle’s size.</p></div></form>`;
@@ -826,12 +937,11 @@
           <label class="field"><span>WhatsApp — booking confirmed</span><textarea class="textarea" name="whatsapp" rows="2">${esc(t.whatsapp || '')}</textarea></label>
           <label class="field"><span>WhatsApp — stage update</span><textarea class="textarea" name="stage" rows="2">${esc(t.stage || '')}</textarea></label>
           <label class="field"><span>Email — booking confirmed</span><textarea class="textarea" name="email" rows="3">${esc(t.email || 'Hi {Name},\n\nYour reservation {Ref} for your {Vehicle} is confirmed for {Date}. Track your car live in My Garage.\n\nArgentum Bespoke Motorworks')}</textarea></label>
-          <div class="notice">${ic('bolt')}<span>Preview: ${esc((t.stage || '').replace('{Name}', 'Thando').replace('{Vehicle}', 'BMW X5').replace('{Stage}', 'Curing').replace('{Note}', 'Curing under IR lamps.'))}</span></div>`)}
+          <div class="notice">${ic('bolt')}<span>Preview: ${esc((t.stage || '').replace('{Name}', 'Jane').replace('{Vehicle}', 'BMW X5').replace('{Stage}', 'Curing').replace('{Note}', 'Curing under IR lamps.'))}</span></div>`)}
       </div>
       <div class="pc mt-2"><div class="pc__hd"><h3>Team access &amp; roles</h3></div><div class="rows">${team.map((u) => `<div class="rowi"><span class="pt-av" style="width:42px;height:42px">${esc(A.initials(u.name))}</span><div class="rowi__m"><b>${esc(u.name)}${u.id === me.id ? ' <span class="tagc">You</span>' : ''}</b><span>${esc(u.email)}${u.invited ? ' · invited' : ''}</span></div><div class="rowi__r"><label class="sr-only" for="role_${u.id}">Role for ${esc(u.name)}</label><select class="select" id="role_${u.id}" data-role="${u.id}" style="height:38px;width:170px;font-size:13px" ${u.id === me.id ? 'disabled' : ''}><option value="staff" ${u.role === 'staff' ? 'selected' : ''}>Technician (staff)</option><option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Owner (admin)</option></select></div></div>`).join('')}</div>
         <form class="pf pf--3 mt-3" id="invForm" novalidate style="align-items:end"><label class="field"><span>Name</span><input class="input" name="name" placeholder="New team member"></label><label class="field"><span>Email</span><input class="input" name="email" type="email" placeholder="name@argentumbespoke.co.za"></label><div class="pf" style="grid-template-columns:1fr auto;align-items:end"><label class="field"><span>Role</span><select class="select" name="role"><option value="staff">Technician</option><option value="admin">Owner</option></select></label><button class="btn btn--sm btn--primary" type="submit">Invite</button></div></form>
-        <p class="pmuted mt-2" style="font-size:12px">Technicians see operations, clients and messages. Pricing, reports, content and settings are owner-only. Invites are simulated in this demo (no email is sent).</p></div>
-      <div class="pc mt-2"><div class="pc__hd"><h3>Demo data</h3></div><p class="pmuted" style="margin:0 0 12px">Restore the original demo bookings, clients and messages. Signs everyone out on this device.</p><button class="btn btn--sm btn--danger" data-act="reset">Reset demo data</button></div>`;
+        <p class="pmuted mt-2" style="font-size:12px">Technicians see operations, clients and messages. Pricing, reports, content and settings are owner-only. New team members sign in with the email and the temporary password you give them.</p></div>`;
   };
 
   /* ======================= ACTIVITY + OUTBOX ======================= */
@@ -848,8 +958,8 @@
     const list = all.filter((o) => ch === 'all' || o.channel === ch);
     const icn = (c) => (c === 'email' ? ic('mail', 18) : c === 'reminder' ? ic('clock', 18) : A.waIcon(18));
     const lab = (o) => (o.channel === 'stage' ? `Stage update · ${o.kind}` : o.channel === 'reminder' ? `Reminder · ${o.kind} before drop-off` : `${o.channel === 'email' ? 'Email' : 'WhatsApp'} · ${o.kind}`);
-    return head('19', 'Outbox', 'The integration <span class="serif-o">seam.</span>', 'Every WhatsApp, email and reminder the system would send. In this demo nothing leaves the browser — in production this queue is handed to the WhatsApp Business API and the email provider.')
-      + `<div class="pg pg--4 mb-3">${kpi('Queued messages', 'send', all.length, 'Since the demo started')}${kpi('Stage updates', 'board', all.filter((o) => o.channel === 'stage').length, 'One per job-board move')}${kpi('Scheduled reminders', 'clock', all.filter((o) => o.status === 'scheduled').length, '24 h and 2 h before drop-off')}${kpi('Delivery', 'bolt', 'Simulated', 'Open any WhatsApp below to send it for real')}</div>
+    return head('19', 'Message log', 'Every <span class="serif-o">message.</span>', 'Every WhatsApp, email and reminder written for a client, newest first. Tap the WhatsApp icon on a row to open it ready to send. Automatic email and reminder sending switches on with the WordPress setup.')
+      + `<div class="pg pg--4 mb-3">${kpi('Messages', 'send', all.length, 'All time')}${kpi('Stage updates', 'board', all.filter((o) => o.channel === 'stage').length, 'One per job-board move')}${kpi('Scheduled reminders', 'clock', all.filter((o) => o.status === 'scheduled').length, '24 h and 2 h before drop-off')}${kpi('WhatsApp', 'bolt', 'Ready to send', 'Open any WhatsApp below to send it for real')}</div>
       <div class="chips mb-3">${F.map(([id, l]) => `<button class="chip" data-act="obf" data-id="${id}" aria-pressed="${ch === id}">${l} <span class="cnt">${id === 'all' ? all.length : all.filter((o) => o.channel === id).length}</span></button>`).join('')}</div>
       <div class="pc">${list.length ? list.slice(0, 120).map((o) => `<div class="ob" data-ob="${o.id}"><span class="ob__ic ${o.channel !== 'email' && o.channel !== 'reminder' ? 'wa' : ''}">${icn(o.channel)}</span><div class="ob__m"><b>${esc(o.name || '')}</b><small>${esc(o.to || '')} · ${esc(lab(o))}${o.ref ? ' · ' + esc(o.ref) : ''}</small>${o.text ? `<p>${esc(o.text.split('\n')[0])}</p><pre>${esc(o.text)}</pre>` : `<p>${esc(o.channel === 'email' ? 'Branded confirmation email with calendar invite and tracking link.' : 'Reminder with drop-off details and directions.')}</p>`}</div>
         <div class="rowi__r">${A.pill(o.status)}<span class="pmuted" style="font-size:12px;white-space:nowrap">${A.ago(o.at)}</span>${o.text ? `<button class="picon picon--sm" data-act="obx" data-id="${o.id}" aria-label="Show full message" aria-expanded="false">${ic('list', 14)}</button>` : ''}${o.text && o.channel !== 'email' && o.to ? `<a class="picon picon--sm" href="${S.waLink(o.text, o.to)}" target="_blank" rel="noopener" aria-label="Open in WhatsApp">${A.waIcon(14)}</a>` : ''}</div></div>`).join('') : empty('Nothing queued')}</div>`;
@@ -862,6 +972,9 @@
     const id = t.dataset.id; const act = t.dataset.act;
     switch (act) {
       case 'open': return openBooking(id);
+      case 'bookin': return bookIn();
+      case 'jobcard': return jobCard(id);
+      case 'jobcards': return jobCards();
       case 'snap': return snapDialog(id);
       case 'collect': return collect(id);
       case 'calview': st.cal.view = id; return render('calendar');
@@ -902,14 +1015,14 @@
       case 'preset': S.setPrice(id, null); return A.toast('Reset to published price', AG.pkg(id).name);
       case 'rng': st.rep.range = +id; return render('reports');
       case 'repcsv': return A.download(`argentum-report-${st.rep.range}d-${T()}.csv`, A.csv([['Date', 'Ref', 'Service', 'Package', 'Source', 'Technician', 'Status', 'Total'], ...reportRows().map((b) => [b.date, b.ref, (AG.service(b.service) || {}).name || b.service, A.pkgName(b.pkg), b.source || '', b.tech ? A.user(b.tech).name : '', b.status, b.total || 0])]));
-      case 'reppdf': { const rows = reportRows(); const tot = rows.reduce((s, b) => s + (b.total || 0), 0); return A.printHTML(`<div class="prt"><img src="assets/brand/logo-on-light.png" style="height:48px" alt=""><h1>Studio report · last ${st.rep.range} days + booked ahead</h1><p>${rows.length} bookings · ${AG.fmt(tot)}</p><h2>Revenue by service</h2><table><tbody>${AG.SERVICES.map((s) => `<tr><td>${esc(s.name)}</td><td>${AG.fmt(rows.filter((b) => b.service === s.id).reduce((x, b) => x + (b.total || 0), 0))}</td></tr>`).join('')}</tbody></table><h2>Bookings</h2><table><thead><tr><th>Date</th><th>Ref</th><th>Package</th><th>Source</th><th>Status</th><th>Total</th></tr></thead><tbody>${rows.map((b) => `<tr><td>${b.date}</td><td>${esc(b.ref)}</td><td>${esc(A.pkgName(b.pkg))}</td><td>${esc(b.source || '')}</td><td>${esc(b.status)}</td><td>${A.money(b.total, b.from)}</td></tr>`).join('')}</tbody></table></div>`); }
+      case 'reppdf': { const rows = reportRows(); const tot = rows.reduce((s, b) => s + (b.total || 0), 0); return A.printHTML(`<div class="prt"><img src="assets/brand/logo-on-light.png" style="height:48px" alt=""><h1>Workshop report · last ${st.rep.range} days + booked ahead</h1><p>${rows.length} bookings · ${AG.fmt(tot)}</p><h2>Revenue by service</h2><table><tbody>${AG.SERVICES.map((s) => `<tr><td>${esc(s.name)}</td><td>${AG.fmt(rows.filter((b) => b.service === s.id).reduce((x, b) => x + (b.total || 0), 0))}</td></tr>`).join('')}</tbody></table><h2>Bookings</h2><table><thead><tr><th>Date</th><th>Ref</th><th>Package</th><th>Source</th><th>Status</th><th>Total</th></tr></thead><tbody>${rows.map((b) => `<tr><td>${b.date}</td><td>${esc(b.ref)}</td><td>${esc(A.pkgName(b.pkg))}</td><td>${esc(b.source || '')}</td><td>${esc(b.status)}</td><td>${A.money(b.total, b.from)}</td></tr>`).join('')}</tbody></table></div>`); }
       case 'ctab': st.content.tab = id; return render('content');
       case 'cedit': return contentEdit('projects', id);
       case 'fedit': return contentEdit('faqs', id);
       case 'cord': { const ord = ((S.content('collection').order || {}).ids || AG.PROJECTS.filter((p) => p.photos).map((p) => p.id)).slice(); const i = ord.indexOf(id); const j = i + +t.dataset.dir; if (j < 0 || j >= ord.length) return; [ord[i], ord[j]] = [ord[j], ord[i]]; S.setContent('collection', 'order', { ids: ord }); return render('content'); }
       case 'unblock': S.toggleBlocked(id, false); return render('settings');
       case 'blkadd': { const d = $('#blkD').value; if (!d) return; S.toggleBlocked(d, true); A.toast('Day blocked', A.fmtShort(d)); return render('settings'); }
-      case 'reset': if (await A.confirm('Reset all demo data?', 'Bookings, clients, messages and prices go back to the original demo. Everyone on this device is signed out.', 'Reset', true)) { S.reset(); S.logout(); location.href = 'login.html'; } return;
+      case 'reset': if (await A.confirm('Clear all data on this device?', 'Bookings, clients, messages and price changes stored on this device are removed. Everyone on this device is signed out.', 'Reset', true)) { S.reset(); S.logout(); location.href = 'login.html'; } return;
       case 'actcsv': return A.download(`argentum-activity-${T()}.csv`, A.csv([['Time', 'Who', 'What'], ...S.all('activity').map((a) => [new Date(a.at).toISOString(), a.who, a.what])]));
       case 'obf': st.ob.ch = id; return render('outbox');
       case 'obx': { const row = t.closest('.ob'); const o = row.classList.toggle('is-open'); t.setAttribute('aria-expanded', o); return; }
@@ -966,7 +1079,7 @@
       if (l && l.from === 'client') { if (app.current !== 'inbox') A.toast(`New message · ${tName(t)}`, esc(l.text.slice(0, 90))); }
       if (app.current === 'inbox') { inboxRefresh(); return; }
     }
-    if (evt && evt.type === 'booking:new') A.toast('New booking', `${evt.ref || ''} just came in.`);
+    if (evt && evt.type === 'booking:new' && evt.ref && Date.now() - (st.quiet || 0) > 2000 && st.lastNew !== evt.ref) { st.lastNew = evt.ref; A.toast('New booking', `${evt.ref} just came in.`); }
     if (evt && evt.type === 'quotes') { const q = S.find('quotes', evt.id); if (q && q.status === 'accepted' && Date.now() - (q.accepted || 0) < 5000) A.toast(`${q.no} accepted`, `${cname(q.user)} · ${AG.fmt(S.quoteTotalOf(q))}`); }
     if (evt && evt.type === 'stage' && evt.id) st.fresh = evt.id;
     rerender(evt);

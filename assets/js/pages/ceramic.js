@@ -29,13 +29,13 @@
           <h3>${esc(TIER[p.id])}</h3>
           <p class="price">${AG.fmt(AG.priceOf(p, size))}</p>
           <ul>${p.covers.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-          <p class="pkg__meta"><span>${daysTxt(p.days)} in studio</span></p>
+          <p class="pkg__meta"><span>${daysTxt(p.days)} in workshop</span></p>
           <a class="btn ${rec[i] ? 'btn--solid' : ''}" href="reserve.html?service=ceramic&pkg=${p.id}&size=${size}"><span>Reserve ${TIER[p.id]}</span>${ARROW}</a>
         </article>`).join('');
       if (mx) mx.innerHTML = `<caption class="sr-only">Ceramic packages compared</caption>
         <thead><tr><th scope="col"><span class="sr-only">Included</span></th>${S.packages.map((p, i) => `<th scope="col" class="${rec[i] ? 'is-rec' : ''}">${TIER[p.id]}</th>`).join('')}</tr></thead>
         <tbody>${ROWS.map(([k, v]) => `<tr><th scope="row">${k}</th>${v.map((x, i) => `<td class="${rec[i] ? 'is-rec' : ''}">${cell(x)}</td>`).join('')}</tr>`).join('')}
-        <tr><th scope="row">Time in studio</th>${S.packages.map((p, i) => `<td class="${rec[i] ? 'is-rec' : ''}">${daysTxt(p.days)}</td>`).join('')}</tr></tbody>
+        <tr><th scope="row">Time in workshop</th>${S.packages.map((p, i) => `<td class="${rec[i] ? 'is-rec' : ''}">${daysTxt(p.days)}</td>`).join('')}</tr></tbody>
         <tfoot><tr><th scope="row">Price</th>${S.packages.map((p) => `<td>${AG.fmt(AG.priceOf(p, size))}</td>`).join('')}</tr></tfoot>`;
     };
     seg.addEventListener('click', (e) => { const b = e.target.closest('[data-size]'); if (b && b.dataset.size !== size) { size = b.dataset.size; render(); } });

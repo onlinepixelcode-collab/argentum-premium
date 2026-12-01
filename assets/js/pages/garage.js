@@ -68,8 +68,8 @@
   ];
   const app = A.shell({
     title: 'My Garage', kicker: 'Client portal', docTitle: 'My Garage · Argentum', nav: NAV, tabs: ['overview', 'tracker', 'bookings', 'messages'], defaultRoute: 'overview', user: me, roleLabel: 'Client',
-    topExtra: `<span class="pt-live" title="Live — updates from the studio appear instantly"><span class="dot-live"></span><span class="t">Live</span></span>`,
-    sideFoot: `<button type="button" class="pt-nav__a" data-chat>${ic('spark')}<span class="t">Ask the Concierge</span></button><a class="pt-nav__a" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(20)}<span class="t">WhatsApp the studio</span></a>`,
+    topExtra: `<span class="pt-live" title="Live — updates from the workshop appear instantly"><span class="dot-live"></span><span class="t">Live</span></span>`,
+    sideFoot: `<button type="button" class="pt-nav__a" data-chat>${ic('spark')}<span class="t">Ask the Concierge</span></button><a class="pt-nav__a" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(20)}<span class="t">WhatsApp the workshop</span></a>`,
     userMenu: `<a href="#profile">${ic('user', 18)} Profile &amp; preferences</a><a href="reserve.html">${ic('cal', 18)} Reserve a slot</a>`,
     render,
   });
@@ -108,7 +108,7 @@
     const v = A.veh(b.vehicle); const p = A.stageP(b); const s = b.stage || 0;
     const now = b.status === 'collected' ? 'Collected' : STAGES[s];
     return `<div class="trk__gauge">${A.gauge(p, big ? 132 : 108, `<span class="gauge-num">${Math.round(p * 100)}<small>%</small></span>`)}
-      <div><span class="plabel">${b.status === 'ready' ? 'Ready now' : 'Current stage'}</span><p class="trk__stage">${esc(now)}</p><p class="pmuted" style="margin:6px 0 0">${b.status === 'ready' ? 'Collect any time during studio hours' : `Est. hand-back ${A.fmtShort(A.handBack(b))} by ${handTime(A.handBack(b))}`}</p></div></div>`;
+      <div><span class="plabel">${b.status === 'ready' ? 'Ready now' : 'Current stage'}</span><p class="trk__stage">${esc(now)}</p><p class="pmuted" style="margin:6px 0 0">${b.status === 'ready' ? 'Collect any time during workshop hours' : `Est. hand-back ${A.fmtShort(A.handBack(b))} by ${handTime(A.handBack(b))}`}</p></div></div>`;
   }
   function cd(ts) { return `<div class="cd" data-cd="${ts}" aria-label="Countdown to drop-off"><div><b>0</b><span>Days</span></div><div><b>00</b><span>Hrs</span></div><div><b>00</b><span>Min</span></div><div><b>00</b><span>Sec</span></div></div>`; }
   function tick() {
@@ -127,12 +127,12 @@
     const d = data(); const a = d.active[0]; const nx = d.upcoming[0];
     const activeW = d.warranties.filter((w) => w.end >= A.todayISO());
     const spend = d.bookings.filter((b) => b.status !== 'cancelled').reduce((s, b) => s + (b.total || 0), 0);
-    const sub = [a ? `${d.active.length} car${d.active.length > 1 ? 's' : ''} in the studio right now` : 'No cars in the studio right now', nx ? `next drop-off ${A.fmtShort(nx.date)}` : 'nothing booked yet'].join(' · ');
+    const sub = [a ? `${d.active.length} car${d.active.length > 1 ? 's' : ''} in the workshop right now` : 'No cars in the workshop right now', nx ? `next drop-off ${A.fmtShort(nx.date)}` : 'nothing booked yet'].join(' · ');
     let hero;
     if (a) {
       const v = A.veh(a.vehicle);
       hero = `<article class="car-hero car-hero--text" style="min-height:440px">
-        <div class="car-hero__top"><span class="glass-tag"><span class="dot-live"></span>In the studio · Live</span><span class="glass-tag">${esc(a.bay || 'Bay')} · ${esc(a.ref)}</span></div>
+        <div class="car-hero__top"><span class="glass-tag"><span class="dot-live"></span>In the workshop · Live</span><span class="glass-tag">${esc(a.bay || 'Bay')} · ${esc(a.ref)}</span></div>
         <div class="car-hero__in"><div><span class="plabel">${esc(A.pkgName(a.pkg))}</span><h2 class="h2" style="margin-top:12px;font-size:clamp(30px,3.4vw,52px)">${esc(A.vname(a.vehicle))}</h2>
         <div class="mt-3">${stageBlock(a, true)}</div></div>
         <a class="btn btn--primary" href="#tracker/${a.id}">Open live tracker ${AGUI.I.arrow}</a></div></article>`;
@@ -156,7 +156,7 @@
       ${wNear && A.daysBetween(A.todayISO(), wNear.end) < 60 ? `<div class="notice notice--o mt-2">${ic('shield')}<span>Your ${esc(wNear.service)} warranty ends soon. <a class="link-u" href="#warranty">Book a check-up</a></span></div>` : ''}</div>`;
     const ups = d.bookings.flatMap((b) => updatesOf(b.id).map((u) => ({ ...u, b }))).sort((x, y) => y.at - x.at).slice(0, 4);
     const feed = `<div class="pc span-2"><div class="pc__hd"><h3>Latest from the bay</h3>${a ? `<a href="#tracker/${a.id}">Live tracker</a>` : ''}</div>
-      ${ups.length ? `<div class="pg pg--2">${ups.map((u) => `<div class="upd upd--np" style="animation:none"><div><span class="tagc tagc--o">${esc(STAGES[u.stage])}</span><p style="margin-top:8px">${esc(u.note || 'Update from the studio.')}</p><small>${esc(A.vname(u.b.vehicle))} · ${A.ago(u.at)}</small></div></div>`).join('')}</div>` : empty('No updates yet', 'Notes from the bay appear here at every stage of your build.')}</div>`;
+      ${ups.length ? `<div class="pg pg--2">${ups.map((u) => `<div class="upd upd--np" style="animation:none"><div><span class="tagc tagc--o">${esc(STAGES[u.stage])}</span><p style="margin-top:8px">${esc(u.note || 'Update from the workshop.')}</p><small>${esc(A.vname(u.b.vehicle))} · ${A.ago(u.at)}</small></div></div>`).join('')}</div>` : empty('No updates yet', 'Notes from the bay appear here at every stage of your build.')}</div>`;
     const lastDone = d.bookings.filter((b) => b.status === 'collected').slice(-3).reverse();
     const again = `<div class="pc"><div class="pc__hd"><h3>Reserve again</h3></div>
       ${lastDone.length ? `<div class="rows">${lastDone.map((b) => { const v = A.veh(b.vehicle); return `<a class="rowi" href="${reserveLink(b, v)}"><div class="thumb"><img src="${esc(A.vphoto(v))}" alt=""></div><div class="rowi__m"><b>${esc(A.pkgName(b.pkg))}</b><span>${esc(A.vname(b.vehicle))} · ${A.fmtD(b.date, { month: 'short', year: 'numeric' })}</span></div><div class="rowi__r">${ic('arrow', 18)}</div></a>`; }).join('')}</div>` : ''}
@@ -164,7 +164,7 @@
       <a class="btn btn--block btn--sm btn--ghost mt-1" href="reserve.html?service=detailing&pkg=det-decon">Book a maintenance wash</a></div>`;
     const stats = `<div class="pg pg--4 mt-3">
       <div class="pc kpi"><div class="kpi__k">Vehicles ${ic('car', 18)}</div><div class="kpi__v">${d.vehicles.length}</div><div class="kpi__d"><a class="link-u" href="#vehicles">Manage garage</a></div></div>
-      <div class="pc kpi"><div class="kpi__k">Studio visits ${ic('cal', 18)}</div><div class="kpi__v">${d.bookings.filter((b) => b.status !== 'cancelled').length}</div><div class="kpi__d">Since ${A.fmtD(me.created, { month: 'short', year: 'numeric' })}</div></div>
+      <div class="pc kpi"><div class="kpi__k">Workshop visits ${ic('cal', 18)}</div><div class="kpi__v">${d.bookings.filter((b) => b.status !== 'cancelled').length}</div><div class="kpi__d">Since ${A.fmtD(me.created, { month: 'short', year: 'numeric' })}</div></div>
       <div class="pc kpi"><div class="kpi__k">Active warranties ${ic('shield', 18)}</div><div class="kpi__v">${activeW.length}</div><div class="kpi__d">1 year on every service</div></div>
       <div class="pc kpi kpi--hi"><div class="kpi__k">Protection invested ${ic('star', 18)}</div><div class="kpi__v">${AG.fmt(spend)}</div><div class="kpi__d">Across ${d.vehicles.length} vehicle${d.vehicles.length === 1 ? '' : 's'}</div></div></div>`;
     return head('01', 'My Garage', `${A.greeting()}, <span class="serif-o">${esc(first(me.name))}.</span>`, sub, `<a class="btn btn--primary" href="reserve.html">${d.bookings.length ? 'Reserve again' : 'Reserve your slot'} ${AGUI.I.arrow}</a>`)
@@ -228,7 +228,7 @@
     let b = cands.find((x) => x.id === st.trk) || cands[0];
     if (!b) return head('02', 'Live Build Tracker', 'Live build <span class="serif-o">tracker.</span>', 'Follow your car through every stage, live from the bay.') + empty('No builds to track yet', 'When your car is with us you’ll see every stage here — inspection, decontamination, correction, protection, curing and the final quality check.', '<a class="btn btn--sm btn--primary" href="reserve.html">Reserve your slot</a>');
     st.trk = b.id;
-    const pick = cands.length > 1 ? `<div class="trk-pick" role="group" aria-label="Choose a vehicle">${cands.map((c) => `<button type="button" data-act="trk" data-id="${c.id}" aria-pressed="${c.id === b.id}">${esc(A.vname(c.vehicle))} · ${A.active(c) ? 'In studio' : c.status === 'collected' ? 'Delivered' : A.fmtShort(c.date)}</button>`).join('')}</div>` : '';
+    const pick = cands.length > 1 ? `<div class="trk-pick" role="group" aria-label="Choose a vehicle">${cands.map((c) => `<button type="button" data-act="trk" data-id="${c.id}" aria-pressed="${c.id === b.id}">${esc(A.vname(c.vehicle))} · ${A.active(c) ? 'In workshop' : c.status === 'collected' ? 'Delivered' : A.fmtShort(c.date)}</button>`).join('')}</div>` : '';
     return head('02', 'Live Build Tracker', `Your ${esc(A.veh(b.vehicle).model || 'car')}, <span class="serif-o">live.</span>`, 'Every stage, the moment the team posts it. No refresh needed.', `<span class="pt-live"><span class="dot-live"></span>Updating live</span>`) + pick + trackerCore(b);
   }
 
@@ -239,7 +239,7 @@
       const hist = d.bookings.filter((b) => b.vehicle === v.id).reverse();
       const war = d.warranties.filter((w) => w.vehicle === v.id && w.end >= A.todayISO());
       const act = hist.find(A.active);
-      return `<article class="pc vcard"><div class="vcard__img"><img src="${esc(A.vphoto(v))}" alt="${esc(v.make)} ${esc(v.model)}" loading="lazy">${act ? `<span class="glass-tag"><span class="dot-live"></span>In the studio</span>` : ''}</div>
+      return `<article class="pc vcard"><div class="vcard__img"><img src="${esc(A.vphoto(v))}" alt="${esc(v.make)} ${esc(v.model)}" loading="lazy">${act ? `<span class="glass-tag"><span class="dot-live"></span>In the workshop</span>` : ''}</div>
         <div class="vcard__bd"><div class="frow"><h3>${esc(v.make)} ${esc(v.model)}</h3>${v.reg ? `<span class="plate">${esc(v.reg)}</span>` : ''}</div>
           <div class="vcard__meta">${v.year ? `<span class="tagc">${esc(v.year)}</span>` : ''}${v.colour ? `<span class="tagc">${esc(v.colour)}</span>` : ''}${v.size ? `<span class="tagc">${esc(sizeLabel(v.size))}</span>` : ''}${war.length ? `<span class="tagc tagc--o">${war.length} warranty</span>` : ''}</div>
           <div><span class="pmuted" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:500">Service history</span>
@@ -263,8 +263,8 @@
         <label class="field"><span>Size</span><select class="select" name="size">${AG.SIZES.map((s) => `<option value="${s.id}" ${v.size === s.id ? 'selected' : ''}>${s.label} — ${s.hint}</option>`).join('')}</select></label></div>
         <div class="field"><span>Photo</span>
           <label class="upl"><input type="file" accept="image/*" id="vFile"><span>${ic('camera', 24)}</span><span><b>Upload your own photo</b><span>JPG or PNG — resized on your device</span></span><img class="upl__prev" id="vPrev" src="${esc(photo)}" alt="Selected photo"></label>
-          <span class="pmuted" style="font-size:12px;margin-top:6px">…or choose one from the studio</span>
-          <div class="picker" role="group" aria-label="Studio photos">${A.ASSETS.map((src) => `<button type="button" data-src="${src}" aria-pressed="${src === photo}" aria-label="Use photo ${src.split('/').pop()}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div></div>
+          <span class="pmuted" style="font-size:12px;margin-top:6px">…or choose one from the workshop</span>
+          <div class="picker" role="group" aria-label="Workshop photos">${A.ASSETS.map((src) => `<button type="button" data-src="${src}" aria-pressed="${src === photo}" aria-label="Use photo ${src.split('/').pop()}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div></div>
         <p class="ferr"></p></form>`,
       actions: `<button class="btn btn--sm" data-close>Cancel</button><button class="btn btn--sm btn--primary" data-save>${id ? 'Save changes' : 'Add to garage'}</button>`,
       onMount(el, close) {
@@ -302,11 +302,11 @@
   }
   function bookings() {
     const d = data();
-    const tabs = [['upcoming', 'Upcoming', d.upcoming], ['studio', 'In the studio', d.active], ['past', 'Past', d.past]];
+    const tabs = [['upcoming', 'Upcoming', d.upcoming], ['studio', 'In the workshop', d.active], ['past', 'Past', d.past]];
     const cur = tabs.find((t) => t[0] === st.btab) || tabs[0];
     return head('04', 'Bookings', 'Your <span class="serif-o">reservations.</span>', `Reschedule, add extras or cancel — ${esc(S.settings().cancellation || '')}`, `<a class="btn btn--primary" href="reserve.html">${ic('plus', 16)} New reservation</a>`)
       + `<div class="tabs-u" role="tablist">${tabs.map(([id, l, arr]) => `<button role="tab" aria-selected="${id === cur[0]}" data-act="btab" data-id="${id}">${l} <span class="pmuted">${arr.length}</span></button>`).join('')}</div>`
-      + (cur[2].length ? `<div class="pg">${cur[2].map(bookingCard).join('')}</div>` : empty(cur[0] === 'upcoming' ? 'No upcoming reservations' : cur[0] === 'studio' ? 'Nothing in the studio right now' : 'No past visits yet', 'Your reservations will appear here.', cur[0] !== 'past' ? '<a class="btn btn--sm btn--primary" href="reserve.html">Reserve your slot</a>' : ''));
+      + (cur[2].length ? `<div class="pg">${cur[2].map(bookingCard).join('')}</div>` : empty(cur[0] === 'upcoming' ? 'No upcoming reservations' : cur[0] === 'studio' ? 'Nothing in the workshop right now' : 'No past visits yet', 'Your reservations will appear here.', cur[0] !== 'past' ? '<a class="btn btn--sm btn--primary" href="reserve.html">Reserve your slot</a>' : ''));
   }
   function mcalHTML(b, ym, sel) {
     const [y, m] = ym; const firstD = new Date(y, m, 1); const startPad = (firstD.getDay() + 6) % 7; const dim = new Date(y, m + 1, 0).getDate();
@@ -326,7 +326,7 @@
     const t = S.utils.today(); let ym = [t.getFullYear(), t.getMonth()]; let sel = null, slot = null;
     A.modal({
       title: 'Choose a new drop-off', label: `Reschedule · ${b.ref}`,
-      html: `<p class="pmuted" style="margin-top:0">${esc(A.pkgName(b.pkg))} takes about ${b.days || 1} working day${(b.days || 1) > 1 ? 's' : ''}. Dates reflect live studio availability.</p><div id="mc"></div><div id="slots" class="mt-3"></div>`,
+      html: `<p class="pmuted" style="margin-top:0">${esc(A.pkgName(b.pkg))} takes about ${b.days || 1} working day${(b.days || 1) > 1 ? 's' : ''}. Dates reflect live workshop availability.</p><div id="mc"></div><div id="slots" class="mt-3"></div>`,
       actions: `<button class="btn btn--sm" data-close>Keep current date</button><button class="btn btn--sm btn--primary" data-ok disabled>Confirm new date</button>`,
       onMount(el, close) {
         const ok = $('[data-ok]', el);
@@ -378,7 +378,7 @@
     }).join('');
     const offer = d.upcoming.filter((b) => !b.courtesy);
     const offerHTML = offer.length ? `<div class="pc mt-3"><div class="pc__hd"><h3>Need wheels while we work? <small>Courtesy car, no deposit</small></h3></div>${offer.map((b) => `<p class="pmuted" style="margin:0 0 10px">For <b class="head">${esc(A.vname(b.vehicle))}</b> · ${A.fmtShort(b.date)} – ${A.fmtShort(A.handBack(b))}</p><div class="pg pg--auto">${AG.FLEET.filter((f) => S.fleetAvailable(f.id, b.date, b.days || 1)).slice(0, 4).map((f) => `<div class="pc pc--panel" style="padding:14px"><div style="background:#fff;border-radius:10px;padding:10px;aspect-ratio:16/9;display:grid;place-items:center"><img src="${esc(f.img)}" alt="${esc(f.name)}" style="max-height:100%;object-fit:contain" loading="lazy"></div><div class="frow mt-2"><b class="head" style="font-size:14px">${esc(f.name)}</b><span class="num">${AG.fmt(f.rate)}<span class="pmuted">/day</span></span></div><button class="btn btn--xs btn--block mt-2" data-act="addcar" data-id="${b.id}" data-car="${f.id}">Add to ${esc(b.ref)}</button></div>`).join('')}</div>`).join('<hr class="divider">')}</div>` : '';
-    return head('05', 'Courtesy Car', 'Keep <span class="serif-o">moving.</span>', 'Courtesy cars while your vehicle is in the studio — no deposit required.')
+    return head('05', 'Courtesy Car', 'Keep <span class="serif-o">moving.</span>', 'Courtesy cars while your vehicle is in the workshop — no deposit required.')
       + (cards ? `<div class="pg">${cards}</div>` : empty('No courtesy car booked', 'Add one to an upcoming reservation below.')) + offerHTML;
   }
 
@@ -424,8 +424,8 @@
   }
   async function acceptQuote(id) {
     const q = S.find('quotes', id); if (!q) return;
-    if (!(await A.confirm(`Accept ${q.no}?`, `${esc(A.vname(q.vehicle))} · ${AG.fmt(S.quoteTotalOf(q))}. The studio will confirm a date with you on WhatsApp — or choose one yourself on the reserve page.`, 'Accept quote'))) return;
-    S.acceptQuote(id); A.toast('Quote accepted', `${q.no} — the studio has been notified.`);
+    if (!(await A.confirm(`Accept ${q.no}?`, `${esc(A.vname(q.vehicle))} · ${AG.fmt(S.quoteTotalOf(q))}. The workshop will confirm a date with you on WhatsApp — or choose one yourself on the reserve page.`, 'Accept quote'))) return;
+    S.acceptQuote(id); A.toast('Quote accepted', `${q.no} — the workshop has been notified.`);
   }
 
   /* ======================= WARRANTY ======================= */
@@ -475,9 +475,9 @@
     const d = data();
     if (!st.thread || !d.threads.find((t) => t.id === st.thread)) st.thread = d.threads[0] && d.threads[0].id;
     const t = d.threads.find((x) => x.id === st.thread);
-    return head('09', 'Messages', 'Talk to the <span class="serif-o">studio.</span>', 'Messages reach the studio team instantly. Prefer WhatsApp? We’re there too.', `<button class="btn" data-act="newthr">${ic('plus', 16)} New conversation</button><a class="btn btn--wa" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp</a>`)
+    return head('09', 'Messages', 'Talk to the <span class="serif-o">workshop.</span>', 'Messages reach the workshop team instantly. Prefer WhatsApp? We’re there too.', `<button class="btn" data-act="newthr">${ic('plus', 16)} New conversation</button><a class="btn btn--wa" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp</a>`)
       + `<div class="thr ${st.openMobile ? 'is-open' : ''}" id="thr"><div class="thr__list" id="thrList">${threadList(d) || `<div class="pc__pad pmuted">No conversations yet.</div>`}</div>
-        <div class="thr__main">${t ? `<div class="thr__hd"><button class="picon picon--sm thr__back" data-act="thrback" aria-label="Back to conversations">${ic('back', 16)}</button><span class="pt-av">AG</span><div><b>${esc(t.subject)}</b><small>Argentum studio · ${esc(t.channel)}</small></div></div>
+        <div class="thr__main">${t ? `<div class="thr__hd"><button class="picon picon--sm thr__back" data-act="thrback" aria-label="Back to conversations">${ic('back', 16)}</button><span class="pt-av">AG</span><div><b>${esc(t.subject)}</b><small>Argentum workshop · ${esc(t.channel)}</small></div></div>
           <div class="thr__body" id="thrBody" aria-live="polite">${threadBody(t)}</div>
           <form class="thr__ft" id="thrForm"><label class="sr-only" for="thrIn">Message</label><textarea id="thrIn" rows="1" placeholder="Write a message…" maxlength="1000"></textarea><button class="thr__send" aria-label="Send message">${ic('send', 20)}</button></form>` : `<div class="pc__pad" style="margin:auto">${empty('Start a conversation', 'Ask anything about your car, a quote or your booking.', `<button class="btn btn--sm btn--primary" data-act="newthr">New conversation</button>`)}</div>`}</div></div>`;
   }
@@ -492,7 +492,7 @@
     A.modal({ title: 'New conversation', label: 'Messages',
       html: `<div class="pf"><label class="field"><span>Subject</span><input class="input" id="ntS" value="${esc(prefill || '')}" placeholder="e.g. Glass coating on my Golf"></label><label class="field"><span>Message</span><textarea class="textarea" id="ntM" placeholder="How can we help?"></textarea></label><p class="ferr"></p></div>`,
       actions: `<button class="btn btn--sm" data-close>Cancel</button><button class="btn btn--sm btn--primary" data-ok>Send</button>`,
-      onMount(el, close) { $('[data-ok]', el).addEventListener('click', () => { const s = $('#ntS', el).value.trim(), m = $('#ntM', el).value.trim(); if (!m) { $('.ferr', el).textContent = 'Write a message first.'; return; } const t = S.newThread(me.id, s || 'New message', m, 'client', 'Website'); st.thread = t.id; st.openMobile = true; close(); app.go('messages'); A.toast('Message sent', 'The studio usually replies within the hour during studio hours.'); }); } });
+      onMount(el, close) { $('[data-ok]', el).addEventListener('click', () => { const s = $('#ntS', el).value.trim(), m = $('#ntM', el).value.trim(); if (!m) { $('.ferr', el).textContent = 'Write a message first.'; return; } const t = S.newThread(me.id, s || 'New message', m, 'client', 'Website'); st.thread = t.id; st.openMobile = true; close(); app.go('messages'); A.toast('Message sent', 'The workshop usually replies within the hour during workshop hours.'); }); } });
   }
 
   /* ======================= PROFILE ======================= */
@@ -525,7 +525,7 @@
           <div class="ref-code ref-code--hero"><code id="refLink">${esc(link)}</code><button class="btn btn--xs btn--primary" data-act="copy" data-id="${esc(link)}">${ic('copy', 14)} Copy</button></div>
           <div class="row mt-2"><a class="btn btn--sm" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${A.waIcon(16)} Share on WhatsApp</a><a class="btn btn--sm" href="mailto:?subject=${encodeURIComponent('Argentum Bespoke Motorworks')}&body=${encodeURIComponent(msg)}">${ic('mail', 16)} Email</a></div></div></div>
         <div class="pg" style="align-content:start"><div class="pc kpi"><div class="kpi__k">Your code ${ic('gift', 18)}</div><div class="kpi__v" style="font-size:30px">${esc(code)}</div><div class="kpi__d">${count} friend${count === 1 ? '' : 's'} referred so far</div></div>
-          <div class="pc"><div class="pc__hd"><h3>Rewards</h3></div><ul class="list-check" style="margin:0"><li><b class="head">Your friend</b> — a complimentary glass coating with their first protection package.</li><li><b class="head">You</b> — a complimentary maintenance wash once their car is handed back.</li></ul><p class="pmuted" style="font-size:12px;margin:12px 0 0">Example programme for this demo — the studio confirms current referral rewards.</p></div></div></div>
+          <div class="pc"><div class="pc__hd"><h3>Rewards</h3></div><p class="pmuted" style="margin:0">Share your code with friends. Ask the workshop about the current referral reward for you and your friend.</p></div></div></div>
         <div class="steps3 mt-4"><div><b>01</b><h4>Share your link</h4><p>Send it on WhatsApp, email or wherever your car friends are.</p></div><div><b>02</b><h4>They reserve</h4><p>Your code is attached automatically when they book.</p></div><div><b>03</b><h4>You’re both rewarded</h4><p>Applied at hand-back — we’ll let you know in Messages.</p></div></div>`;
   }
 
@@ -539,7 +539,7 @@
     if (act === 'btab') { st.btab = id; return render('bookings'); }
     if (act === 'resched') return reschedModal(id);
     if (act === 'addons') return addonsModal(id);
-    if (act === 'cancel') return (async () => { const b = S.find('bookings', id); if (await A.confirm(`Cancel ${b.ref}?`, `${esc(A.pkgName(b.pkg))} on ${A.fmtShort(b.date)}. ${esc(S.settings().cancellation || '')}`, 'Cancel reservation', true)) { S.cancelBooking(id, me.name); A.toast('Reservation cancelled', 'We’ve let the studio know. Reply on WhatsApp any time to rebook.'); } })();
+    if (act === 'cancel') return (async () => { const b = S.find('bookings', id); if (await A.confirm(`Cancel ${b.ref}?`, `${esc(A.pkgName(b.pkg))} on ${A.fmtShort(b.date)}. ${esc(S.settings().cancellation || '')}`, 'Cancel reservation', true)) { S.cancelBooking(id, me.name); A.toast('Reservation cancelled', 'We’ve let the workshop know. Reply on WhatsApp any time to rebook.'); } })();
     if (act === 'inv' || act === 'quote') return docModal(act, id);
     if (act === 'invpdf') { const i = S.find('invoices', id); return i && A.printHTML(A.invoiceDoc(i)); }
     if (act === 'accept') return acceptQuote(id);
@@ -587,7 +587,7 @@
       const t = S.find('threads', evt.id);
       if (t && t.user === me.id) {
         const l = t.msgs[t.msgs.length - 1];
-        if (l && l.from === 'studio' && app.current !== 'messages') A.toast('New message from the studio', esc(l.text.slice(0, 90)));
+        if (l && l.from === 'studio' && app.current !== 'messages') A.toast('New message from the workshop', esc(l.text.slice(0, 90)));
         if (app.current === 'messages') { refreshThread(); badges(); return; }
       }
     }
@@ -611,13 +611,13 @@
         return;
       }
       const owner = A.user(b.user);
-      v.innerHTML = `<div class="ph"><div><span class="plabel"><span class="n">${esc(b.ref)}</span> / Live build tracker</span><h1>Hi ${esc(first(owner.name))}, here’s your <span class="serif-o">${esc(A.veh(b.vehicle).model || 'car')}.</span></h1><p>This page updates by itself the moment the team posts a new stage or photo. Sign in to see quotes, invoices and your warranty.</p></div><div class="ph__r"><a class="btn" href="${S.waLink(`Hi Argentum, a question about ${b.ref}.`)}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp the studio</a></div></div>` + trackerCore(b, { guest: true });
+      v.innerHTML = `<div class="ph"><div><span class="plabel"><span class="n">${esc(b.ref)}</span> / Live build tracker</span><h1>Hi ${esc(first(owner.name))}, here’s your <span class="serif-o">${esc(A.veh(b.vehicle).model || 'car')}.</span></h1><p>This page updates by itself the moment the team posts a new stage or photo. Sign in to see quotes, invoices and your warranty.</p></div><div class="ph__r"><a class="btn" href="${S.waLink(`Hi Argentum, a question about ${b.ref}.`)}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp the workshop</a></div></div>` + trackerCore(b, { guest: true });
       A.armGauges(v); tick();
     };
     draw();
     S.on('*', (evt) => {
       const b = S.bookingByRef(refQ);
-      if (evt && evt.type === 'stage' && b && evt.id === b.id) { st.fresh = b.id + ':' + evt.stage; A.toast(`Your ${A.veh(b.vehicle).model || 'car'} is now at ${STAGES[evt.stage]}`, 'Live update from the studio.', 6000); }
+      if (evt && evt.type === 'stage' && b && evt.id === b.id) { st.fresh = b.id + ':' + evt.stage; A.toast(`Your ${A.veh(b.vehicle).model || 'car'} is now at ${STAGES[evt.stage]}`, 'Live update from the workshop.', 6000); }
       draw(evt);
     });
     v.addEventListener('click', (e) => { const t = e.target.closest('[data-act="photo"]'); if (t) A.lightbox(t.dataset.src, t.dataset.cap); });

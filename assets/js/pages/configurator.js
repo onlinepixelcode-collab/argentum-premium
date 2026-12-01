@@ -1,6 +1,6 @@
 /* ==========================================================================
    Argentum premium: The Studio, 3D build configurator (ES module)
-   One car (Ferrari 458 Italia, CC BY 4.0) in a detailing studio that follows the
+   One car (Ferrari 458 Italia, CC BY 4.0) in a detailing workshop that follows the
    site theme (dark charcoal room, or a porcelain room in the light theme).
    Steps: Colour → Finish → Protection → Glass → Extras → Notes → Summary.
    The UI, pricing, saving and sharing work without WebGL; three.js r160 is
@@ -129,8 +129,8 @@ const STEPS = [
   { k: 'finish', t: 'Finish', lede: 'Change the colour with a vinyl wrap, or keep your paint under clear film in gloss or stealth matte.' },
   { k: 'protection', t: 'Protection', lede: 'Choose how much of the car gets self-healing film. Tap a panel and the camera moves to it.' },
   { k: 'glass', t: 'Glass', lede: 'Window film by visible light transmission (VLT). Lower is darker.' },
-  { k: 'extras', t: 'Extras', lede: 'Finishing touches the studio adds while your car is in.' },
-  { k: 'notes', t: 'Notes', lede: 'Anything else we should know? Notes stay with the build and reach the studio when you reserve.' },
+  { k: 'extras', t: 'Extras', lede: 'Finishing touches the workshop adds while your car is in.' },
+  { k: 'notes', t: 'Notes', lede: 'Anything else we should know? Notes stay with the build and reach the workshop when you reserve.' },
   { k: 'summary', t: 'Summary', lede: 'Your build at a glance. Prices are estimates; the final quote follows a quick inspection.' },
 ];
 
@@ -346,7 +346,7 @@ const P = {
   },
   glass() {
     return `<div class="optlist" role="radiogroup" aria-label="Window tint">${TINT.map((t) => opt('tint', t, { html: `<span class="tintv" style="--a:${t.op}" aria-hidden="true"></span>${optBody(t.name, t.sub, t.id === 'factory' ? '' : 'Quote')}` })).join('')}</div>
-      <p class="hint">South African law asks for at least 35% VLT on the front side windows. We’ll advise on legal combinations in studio.</p>`;
+      <p class="hint">South African law asks for at least 35% VLT on the front side windows. We’ll advise on legal combinations in workshop.</p>`;
   },
   extras() {
     return `<div class="optlist">${ADDONS.map((a) => `<button type="button" class="opt opt--check" role="checkbox" aria-checked="${state.extras.includes(a.id)}" data-x="${a.id}">${optBody(a.name, a.needs === 'ppf' ? 'Needs PPF coverage' : '', a.price ? fmt(a.price) : 'Quote')}<span class="opt__tick">${tick}</span></button>`).join('')}</div>`;
@@ -354,7 +354,7 @@ const P = {
   notes() {
     return `<h3 class="grp">Quick requests</h3><div class="chiprow chiprow--wrap">${CHIPS.map((c) => `<button type="button" class="chip" aria-pressed="${state.chips.includes(c.id)}" data-chip="${c.id}">${esc(c.name)}</button>`).join('')}</div>
       <label class="fld"><span>Special requests</span><textarea class="textarea" id="cfgNotes" rows="5" maxlength="600" placeholder="e.g. Keep the factory badges, wrap the door shuts, I’d like it back before 12 December.">${esc(state.notes)}</textarea><small class="fld__count"><span id="cfgNotesN">0</span>/600</small></label>
-      <p class="hint">Notes are saved with the build, included in share links and sent to the studio when you reserve.</p>`;
+      <p class="hint">Notes are saved with the build, included in share links and sent to the workshop when you reserve.</p>`;
   },
   summary() {
     return `<div class="carbox"><h3 class="grp">Your car</h3>
@@ -688,11 +688,11 @@ function fail(msg) {
 }
 function webglOK() { try { const c = document.createElement('canvas'); return !!(window.WebGL2RenderingContext && c.getContext('webgl2')) || !!c.getContext('webgl'); } catch (e) { return false; } }
 
-if (!webglOK()) fail('This browser or device doesn’t support WebGL, so the 3D studio can’t run here. Every step and price still works.');
+if (!webglOK()) fail('This browser or device doesn’t support WebGL, so the 3D workshop can’t run here. Every step and price still works.');
 else startScene().catch((err) => { console.warn('[configurator] 3D failed:', err); fail(); });
 
 async function startScene() {
-  setProgress(0.03, 'Opening the studio');
+  setProgress(0.03, 'Opening the workshop');
   const THREE = await import('three');
   const [{ GLTFLoader }, { DRACOLoader }, { OrbitControls }, { Reflector }, { RectAreaLightUniformsLib }, { HorizontalBlurShader }, { VerticalBlurShader }] = await Promise.all([
     import('three/addons/loaders/GLTFLoader.js'),
@@ -704,7 +704,7 @@ async function startScene() {
     import('three/addons/shaders/VerticalBlurShader.js'),
   ]);
   window.__cfgBoot = true;
-  setProgress(0.1, 'Lighting the studio');
+  setProgress(0.1, 'Lighting the workshop');
 
   const MOBILE = matchMedia('(max-width: 900px), (pointer: coarse)').matches;
   const DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2);
@@ -728,7 +728,7 @@ async function startScene() {
   const canvasTex = (w, h, draw, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const radialTex = canvasTex(256, 256, (x, w) => { const g = x.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); });
 
-  /* ---------- the studio ---------- */
+  /* ---------- the workshop ---------- */
   const ROOM = { w: 24, d: 24, h: 9.5 };
   const FRONT_AZ = 0.62; // default camera azimuth; the strip + logo wall faces the camera from here
   const room = new THREE.Group(); room.rotation.y = FRONT_AZ; scene.add(room);
@@ -836,7 +836,7 @@ diffuseColor.a = mix(${MOBILE ? '0.68' : '0.68'}, 0.96, smoothstep(2.5, 11.0, le
   stripXs.forEach((sx) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), spillMat); m.rotation.x = -Math.PI / 2; m.position.set(sx, 0.005, BACK_Z + 0.7); m.renderOrder = 2; room.add(m); });
   if (MOBILE) { const ms = strips.clone(); ms.scale.y = -1; room.add(ms); }
 
-  /* reflections on paint and glass: a PMREM of this studio (softboxes, strips, logo) */
+  /* reflections on paint and glass: a PMREM of this workshop (softboxes, strips, logo) */
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envs = {};
   const envFor = (light) => {
@@ -857,7 +857,7 @@ diffuseColor.a = mix(${MOBILE ? '0.68' : '0.68'}, 0.96, smoothstep(2.5, 11.0, le
   const themeLight = () => document.documentElement.dataset.theme === 'light';
   scene.environment = envFor(themeLight());
 
-  /* studio look per site theme: charcoal room (dark) or porcelain room (light). The car lights stay off in both. */
+  /* workshop look per site theme: charcoal room (dark) or porcelain room (light). The car lights stay off in both. */
   const STUDIO = {
     dark: { bg: 0x050506, low: 0x202023, high: 0x09090a, ceil: 0x040404, under: 0x040404, marble: 0x9a9a9a, hemi: 0.35, glow: 0.28, spill: 0.1, halo: 0.16, shadow: 0.95 },
     light: { bg: 0xe6e3dd, low: 0xc9c5be, high: 0xe9e6e0, ceil: 0xf1eee9, under: 0xb9b6b0, marble: 0xd4d1cb, hemi: 0.75, glow: 0.12, spill: 0.04, halo: 0, shadow: 0.7 },
@@ -1397,7 +1397,7 @@ float agTyre;`)
   // follow the site theme (header toggle sets data-theme; compat.applyTheme also fires 'ag:theme')
   const syncTheme = () => {
     setStudio(themeLight());
-    lightsOn.to = 0; /* the studio car stays switched off in both themes */
+    lightsOn.to = 0; /* the workshop car stays switched off in both themes */
     lightsOn.v = 0; setLightsLevel(0);
     wake();
   };

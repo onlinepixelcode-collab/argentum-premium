@@ -1,17 +1,14 @@
 /* ==========================================================================
-   AGStore — demo data layer.
+   AGStore: data layer.
    Browser-local database (localStorage) with live sync between tabs via
    BroadcastChannel, so the Command Centre and My Garage update each other in
-   real time on the same device. In production this file is the one seam to
-   swap for the real API + websocket client (same method names).
-
-   Demo sign-ins (seed data, demo only):
-     client  →  client@argentum.demo  / argentum
-     staff   →  staff@argentum.demo   / argentum
-     admin   →  admin@argentum.demo   / argentum
+   real time on the same device. When the site moves to WordPress this file is
+   the one seam to swap for the real API (same method names).
+   There are no built-in accounts: the workshop owner creates the admin
+   account on first visit to the sign-in page; clients register themselves.
    ========================================================================== */
 (function () {
-  const KEY = 'ag.db.v1';
+  const KEY = 'ag.db.v2';   // v2: starts empty (no sample records)
   const SKEY = 'ag.session';
   const chan = 'BroadcastChannel' in window ? new BroadcastChannel('argentum-live') : null;
   const listeners = {};
@@ -34,89 +31,8 @@
   function seed() {
     const t = today();
     const D = (n) => iso(addDays(t, n));
-    const users = [
-      { id: 'u_client', role: 'client', name: 'Thando Mkhize', email: 'client@argentum.demo', mobile: '072 555 0142', pw: hash('argentum'), prefs: { whatsapp: true, email: true, push: false }, created: D(-120), tags: ['VIP'], referral: 'THANDO-AG' },
-      { id: 'u_staff', role: 'staff', name: 'Sipho (Technician)', email: 'staff@argentum.demo', mobile: '073 000 0001', pw: hash('argentum') },
-      { id: 'u_admin', role: 'admin', name: 'Matthew Nzimande', email: 'admin@argentum.demo', mobile: '073 810 4496', pw: hash('argentum') },
-      { id: 'u_c2', role: 'client', name: 'Ayesha Patel', email: 'ayesha@example.com', mobile: '083 555 0199', pw: hash('x'), created: D(-60), tags: [] },
-      { id: 'u_c3', role: 'client', name: 'BMW Umhlanga (Fleet)', email: 'fleet@bmw-umhlanga.example', mobile: '031 555 0100', pw: hash('x'), created: D(-300), tags: ['Dealer'], dealer: 'BMW Umhlanga' },
-      { id: 'u_c4', role: 'client', name: 'Lexus Umhlanga (Fleet)', email: 'fleet@lexus-umhlanga.example', mobile: '031 555 0110', pw: hash('x'), created: D(-280), tags: ['Dealer'], dealer: 'Lexus Umhlanga' },
-      { id: 'u_c5', role: 'client', name: 'Kyle Naidoo', email: 'kyle@example.com', mobile: '084 555 0123', pw: hash('x'), created: D(-20), tags: [] },
-      { id: 'u_c6', role: 'client', name: 'BMW Durban South (Fleet)', email: 'fleet@bmw-ds.example', mobile: '031 555 0120', pw: hash('x'), created: D(-200), tags: ['Dealer'], dealer: 'BMW Durban South' },
-    ];
-    const vehicles = [
-      { id: 'v1', owner: 'u_client', make: 'BMW', model: 'X5 M Sport', year: 2025, colour: 'Black Sapphire', reg: 'ND 123-456', size: 'suv', photo: 'assets/photo/m4-matte.jpg' },
-      { id: 'v2', owner: 'u_client', make: 'Volkswagen', model: 'Golf 8 R', year: 2024, colour: 'Oryx White', reg: 'NU 88-21 ZN', size: 'hatch', photo: 'assets/photo/supercar-white.jpg' },
-      { id: 'v3', owner: 'u_c2', make: 'BMW', model: 'M3 Competition', year: 2024, colour: 'Frozen Grey', reg: 'CA 777-001', size: 'sedan', photo: 'assets/photo/hero-1.jpg' },
-      { id: 'v4', owner: 'u_c3', make: 'BMW', model: 'X3 (G45)', year: 2025, colour: 'Black', reg: 'DEALER-01', size: 'suv', photo: 'assets/photo/foam-x6.jpg' },
-      { id: 'v5', owner: 'u_c5', make: 'Land Rover', model: 'Range Rover Vogue', year: 2022, colour: 'Santorini Black', reg: 'ND 45-90', size: 'lsuv', photo: 'assets/photo/tunnel.jpg' },
-      { id: 'v6', owner: 'u_c4', make: 'Lexus', model: 'RX 350h', year: 2025, colour: 'Sonic Titanium', reg: 'DEALER-07', size: 'suv', photo: 'assets/photo/coupe-street.jpg' },
-      { id: 'v7', owner: 'u_c6', make: 'BMW', model: 'X1', year: 2024, colour: 'Alpine White', reg: 'DEALER-12', size: 'suv', photo: 'assets/photo/matte-side.jpg' },
-    ];
-    const mk = (o) => ({ id: uid('b'), ref: ref(), created: D(-3), source: 'Website', status: 'confirmed', addons: [], courtesy: null, notes: '', bay: null, tech: null, ...o });
-    const bookings = [
-      mk({ id: 'b1', ref: 'ARG-7KX2Q', user: 'u_client', vehicle: 'v1', service: 'ppf', pkg: 'ppf-full-body', addons: ['add-filmceramic', 'add-glass'], date: D(-2), slot: 'morning', days: 5, total: 58650, status: 'in-studio', stage: 4, bay: 'Bay 1', tech: 'u_staff', courtesy: 'corolla', source: 'Website' }),
-      mk({ id: 'b2', ref: 'ARG-3M9PT', user: 'u_c2', vehicle: 'v3', service: 'ceramic', pkg: 'cer-premier', date: D(-1), slot: 'morning', days: 2, total: 10350, status: 'in-studio', stage: 6, bay: 'Bay 2', tech: 'u_staff', source: 'Concierge' }),
-      mk({ id: 'b3', ref: 'ARG-9QH4W', user: 'u_c3', vehicle: 'v4', service: 'ppf', pkg: 'ppf-full-body', date: D(0), slot: 'morning', days: 5, total: 56925, status: 'in-studio', stage: 1, bay: 'Bay 3', source: 'Dealer' }),
-      mk({ id: 'b4', ref: 'ARG-5TR8N', user: 'u_c5', vehicle: 'v5', service: 'ceramic', pkg: 'cer-platinum', addons: ['add-leather'], date: D(2), slot: 'afternoon', days: 3, total: 18975, status: 'confirmed', source: 'Instagram' }),
-      mk({ id: 'b5', ref: 'ARG-2WD6K', user: 'u_client', vehicle: 'v2', service: 'ceramic', pkg: 'cer-diamond', date: D(9), slot: 'morning', days: 2, total: 13225, status: 'confirmed', source: 'Website' }),
-      mk({ id: 'b6', ref: 'ARG-8LP3C', user: 'u_c4', vehicle: 'v6', service: 'ceramic', pkg: 'cer-deluxe', date: D(1), slot: 'morning', days: 1, total: 5175, status: 'pending', source: 'Dealer' }),
-      mk({ id: 'b7', ref: 'ARG-4ZB7M', user: 'u_c6', vehicle: 'v7', service: 'detailing', pkg: 'det-correction', addons: ['add-decon'], date: D(4), slot: 'morning', days: 2, total: 0, status: 'confirmed', source: 'Dealer' }),
-      mk({ id: 'b8', ref: 'ARG-6HN2R', user: 'u_client', vehicle: 'v2', service: 'aesthetics', pkg: 'aes-smoked', date: D(-95), slot: 'morning', days: 1, total: 1725, status: 'collected', stage: 8, created: D(-100) }),
-      mk({ id: 'b9', ref: 'ARG-1VC9S', user: 'u_client', vehicle: 'v1', service: 'ceramic', pkg: 'cer-deluxe', date: D(-200), slot: 'morning', days: 1, total: 5175, status: 'collected', stage: 8, created: D(-205) }),
-      mk({ id: 'b10', ref: 'ARG-7YT5F', user: 'u_c2', vehicle: 'v3', service: 'aesthetics', pkg: 'aes-glass', date: D(-30), slot: 'afternoon', days: 1, total: 1725, status: 'collected', stage: 8, source: 'Website' }),
-    ];
-    // fill the coming weeks so the calendar shows real-looking availability
-    const busy = [[3, 'ppf-full-front', 2, 21160], [5, 'ppf-full-body', 5, 48875], [5, 'cer-premier', 2, 10350], [6, 'cer-deluxe', 1, 5175], [7, 'ppf-full-body', 5, 56925], [7, 'wrap-premium', 5, 41975], [8, 'cer-platinum', 3, 16100], [11, 'ppf-quarter', 1, 10695], [12, 'ppf-full-body', 5, 48875], [12, 'cer-diamond', 2, 13225], [14, 'cer-premier', 2, 10350], [16, 'ppf-full-front', 2, 21160]];
-    busy.forEach(([d, p, days, total], i) => {
-      const dd = addDays(t, d); if (dd.getDay() === 0) return;
-      bookings.push(mk({ user: ['u_c2', 'u_c5', 'u_c3', 'u_c4'][i % 4], vehicle: ['v3', 'v5', 'v4', 'v6'][i % 4], service: p.split('-')[0] === 'cer' ? 'ceramic' : p.startsWith('wrap') ? 'wrap' : 'ppf', pkg: p, date: iso(dd), slot: i % 2 ? 'afternoon' : 'morning', days, total, status: 'confirmed', source: ['Website', 'Concierge', 'WhatsApp', 'Instagram'][i % 4] }));
-    });
-    const updates = [
-      { id: uid('up'), booking: 'b1', stage: 1, at: Date.now() - 2 * DAY, by: 'u_staff', note: 'Checked in. Mileage 4,210 km. Courtesy Corolla handed over.', photo: 'assets/photo/headlight-black.jpg' },
-      { id: uid('up'), booking: 'b1', stage: 2, at: Date.now() - 2 * DAY + 3 * 36e5, by: 'u_staff', note: 'Inspection complete. Paint depth even across panels — no correction surprises.', photo: 'assets/photo/m4-matte.jpg' },
-      { id: uid('up'), booking: 'b1', stage: 3, at: Date.now() - DAY, by: 'u_staff', note: 'Decontaminated: snow foam, iron fallout and clay. Bumpers off for edge wrapping.', photo: 'assets/photo/wash-gtr.jpg' },
-      { id: uid('up'), booking: 'b1', stage: 4, at: Date.now() - 5 * 36e5, by: 'u_staff', note: 'Panel prep and light enhancement before film goes on. Rear quarter film already laid.', photo: 'assets/photo/ppf-film.jpg' },
-      { id: uid('up'), booking: 'b2', stage: 6, at: Date.now() - 3 * 36e5, by: 'u_staff', note: 'Coating applied, curing under IR lamps.', photo: 'assets/photo/matte-led.jpg' },
-    ];
-    const quotes = [
-      { id: 'q1', no: 'Q-1042', user: 'u_client', vehicle: 'v2', items: [['PPF — Full Frontal', 21160], ['Film ceramic coating over PPF', 2500]], status: 'sent', created: D(-1), valid: D(13) },
-      { id: 'q2', no: 'Q-1039', user: 'u_c5', vehicle: 'v5', items: [['Platinum Base Ceramic Protection', 16100], ['Leather & Plastics Coating', 2875]], status: 'accepted', created: D(-6), valid: D(8) },
-      { id: 'q3', no: 'Q-1044', user: 'u_c2', vehicle: 'v3', items: [['Premium Vinyl Wrap — Satin Black', 41975]], status: 'sent', created: D(0), valid: D(14) },
-    ];
-    const invoices = [
-      { id: 'i1', no: 'INV-2201', user: 'u_client', booking: 'b8', amount: 1725, status: 'paid', date: D(-94) },
-      { id: 'i2', no: 'INV-2088', user: 'u_client', booking: 'b9', amount: 5175, status: 'paid', date: D(-199) },
-      { id: 'i3', no: 'INV-2310', user: 'u_c2', booking: 'b10', amount: 1725, status: 'paid', date: D(-29) },
-      { id: 'i4', no: 'INV-2340', user: 'u_c3', booking: 'b3', amount: 56925, status: 'unpaid', date: D(0) },
-    ];
-    const warranties = [
-      { id: 'w1', user: 'u_client', vehicle: 'v2', service: 'Medium Smoked Lights — Full Front', start: D(-94), end: D(-94 + 365) },
-      { id: 'w2', user: 'u_client', vehicle: 'v1', service: 'Deluxe Ceramic Coating', start: D(-199), end: D(-199 + 365) },
-    ];
-    const threads = [
-      { id: 't1', user: 'u_client', channel: 'Website', subject: 'BMW X5 — full-body PPF', msgs: [
-        { from: 'studio', at: Date.now() - 2 * DAY, text: 'Hi Thando, your X5 is checked in. We will post photos at every stage here and on WhatsApp.' },
-        { from: 'client', at: Date.now() - 2 * DAY + 600000, text: 'Perfect, thank you. Can you also coat the glass?' },
-        { from: 'studio', at: Date.now() - 2 * DAY + 1800000, text: 'Done — glass coating added to the job (R1,725). It will be applied after curing.' },
-      ] },
-      { id: 't2', user: 'u_c5', channel: 'WhatsApp', subject: 'Range Rover ceramic', msgs: [{ from: 'client', at: Date.now() - 5 * 36e5, text: 'Can I drop off a bit earlier on the day, around 7:30?' }] },
-      { id: 't3', user: 'u_c2', channel: 'Concierge', subject: 'AI Concierge transcript — wrap quote', msgs: [
-        { from: 'client', at: Date.now() - DAY, text: 'How much to wrap an M3 in satin black?' },
-        { from: 'concierge', at: Date.now() - DAY + 2000, text: 'Premium Vinyl Wraps start from R41,975 for a full colour change. Final quote after inspection.' },
-      ] },
-      { id: 't4', user: null, guest: { name: 'Lerato M.', mobile: '082 555 0177' }, channel: 'Email', subject: 'Fleet enquiry — 6 vehicles', msgs: [{ from: 'client', at: Date.now() - 8 * 36e5, text: 'We run a fleet of six Hilux bakkies. Can you do ceramic on all of them over two weeks?' }] },
-    ];
-    const leads = [
-      { id: 'l1', name: 'Sanele Dube', mobile: '076 555 0133', email: 'sanele@example.com', interest: 'PPF — Full Frontal · Audi RS3', source: 'Abandoned booking (step 4)', at: Date.now() - 3 * 36e5, status: 'new' },
-      { id: 'l2', name: 'Lerato M.', mobile: '082 555 0177', email: '', interest: 'Fleet ceramic × 6', source: 'Email', at: Date.now() - 8 * 36e5, status: 'new' },
-      { id: 'l3', name: 'Ravi Govender', mobile: '079 555 0166', email: 'ravi@example.com', interest: 'Ceramic — Diamond · Mercedes GLC', source: 'Concierge', at: Date.now() - DAY, status: 'contacted' },
-    ];
-    const fleetLog = [
-      { id: 'f1', car: 'corolla', booking: 'b1', out: D(-2), due: D(3), km: 48210, fuel: 'Full', status: 'out' },
-    ];
     const settings = {
-      bays: ['Bay 1', 'Bay 2', 'Bay 3', 'Bay 4'], capacity: 4, blocked: [D(20)],
+      bays: ['Bay 1', 'Bay 2', 'Bay 3', 'Bay 4'], capacity: 4, blocked: [],
       hours: { mon: '08:00-17:00', tue: '08:00-17:00', wed: '08:00-17:00', thu: '08:00-17:00', fri: '08:00-17:00', sat: '08:00-13:00', sun: 'closed' },
       deposit: { enabled: false, percent: 20 }, cancellation: 'Free changes up to 48 hours before drop-off.',
       templates: {
@@ -124,13 +40,7 @@
         stage: 'Hi {Name}, update on your {Vehicle}: {Stage}. {Note}',
       },
     };
-    const reviewRequests = [{ id: 'rr1', booking: 'b10', sent: D(-28), status: 'reviewed', stars: 5 }];
-    const activity = [
-      { at: Date.now() - 5 * 36e5, who: 'Sipho (Technician)', what: 'Moved ARG-7KX2Q to Paint Correction' },
-      { at: Date.now() - 3 * 36e5, who: 'Sipho (Technician)', what: 'Moved ARG-3M9PT to Curing' },
-      { at: Date.now() - 36e5, who: 'System', what: 'New dealer booking ARG-9QH4W (BMW Umhlanga)' },
-    ];
-    return { users, vehicles, bookings, updates, quotes, invoices, warranties, threads, leads, fleetLog, settings, priceOverrides: {}, outbox: [], reviewRequests, activity, version: 1 };
+    return { users: [], vehicles: [], bookings: [], updates: [], quotes: [], invoices: [], warranties: [], threads: [], leads: [], fleetLog: [], settings, priceOverrides: {}, outbox: [], reviewRequests: [], activity: [], jobcards: [], version: 2 };
   }
 
   /* ---------------- core ---------------- */
@@ -157,7 +67,7 @@
     update(col, id, patch, evt) { const o = S.find(col, id); if (!o) return null; Object.assign(o, patch); save(false, evt || { type: col, id }); return o; },
     remove(col, id) { db[col] = (db[col] || []).filter((x) => x.id !== id); save(false, { type: col }); },
     settings() { return db.settings; },
-    setSettings(patch) { Object.assign(db.settings, patch); S.log('Updated studio settings'); save(false, { type: 'settings' }); },
+    setSettings(patch) { Object.assign(db.settings, patch); S.log('Updated workshop settings'); save(false, { type: 'settings' }); },
     reset() { localStorage.removeItem(KEY); load(); save(false, { type: 'reset' }); },
     utils: { iso, parse, today, addDays, uid, ref, pad },
 
@@ -175,6 +85,13 @@
       if (!u) return null; localStorage.setItem(SKEY, JSON.stringify({ id: u.id, at: Date.now() })); emit('auth', u); return u;
     },
     logout() { localStorage.removeItem(SKEY); emit('auth', null); },
+    hasAdmin() { return db.users.some((u) => u.role === 'admin'); },
+    createOwner({ name, email, mobile, password }) {
+      if (S.hasAdmin()) return { error: 'The owner account already exists. Sign in instead.' };
+      const u = S.insert('users', { role: 'admin', name, email, mobile, pw: hash(password), created: iso(today()), tags: [] }, { type: 'users' });
+      S.log(`${name} created the owner account`);
+      localStorage.setItem(SKEY, JSON.stringify({ id: u.id, at: Date.now() })); emit('auth', u); return { user: u };
+    },
     register({ name, email, mobile, password }) {
       if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) return { error: 'An account with this email already exists.' };
       const u = S.insert('users', { role: 'client', name, email, mobile, pw: hash(password || Math.random()), prefs: { whatsapp: true, email: true, push: false }, created: iso(today()), tags: [], referral: (name.split(' ')[0] || 'AG').toUpperCase() + '-AG', popia: Date.now() }, { type: 'users' });
@@ -231,7 +148,8 @@
     /* ---------- bookings ---------- */
     createBooking(p) {
       // p: { vehicle:{make,model,year,size,colour,reg,photo}, vehicleId?, service, pkg, addons[], date, slot, courtesy, collection, contact:{name,mobile,email,pref,notes}, account:bool, password?, confirmVia[], source }
-      let user = S.session() || S.userByContact(p.contact.email) || S.userByContact(p.contact.mobile);
+      const me = S.session(); const actingStaff = p.staff || (me && me.role !== 'client');   // the team books on behalf of a client
+      let user = (actingStaff ? null : me) || (p.contact.email && S.userByContact(p.contact.email)) || S.userByContact(p.contact.mobile);
       if (!user) {
         user = S.insert('users', { role: 'client', name: p.contact.name, email: p.contact.email || '', mobile: p.contact.mobile, pw: hash(p.password || Math.random()), prefs: { whatsapp: p.contact.pref !== 'email', email: p.contact.pref !== 'whatsapp', push: false }, created: iso(today()), tags: [], guest: !p.account }, { type: 'users' });
       }
@@ -283,7 +201,7 @@
     /* ---------- messages / notifications (outbox mirrors WhatsApp Business API + email sends) ---------- */
     queue(channel, b, kind) {
       const u = S.find('users', b.user) || {};
-      db.outbox.unshift({ id: uid('ob'), channel, kind, booking: b.id, ref: b.ref, to: channel === 'email' ? u.email : u.mobile, name: u.name, at: Date.now(), status: kind === '24h' || kind === '2h' ? 'scheduled' : 'sent', text: channel === 'whatsapp' || channel === 'stage' ? S.waText(b, kind) : '' });
+      db.outbox.unshift({ id: uid('ob'), channel, kind, booking: b.id, ref: b.ref, to: channel === 'email' ? u.email : u.mobile, name: u.name, at: Date.now(), status: kind === '24h' || kind === '2h' ? 'scheduled' : 'logged', text: channel === 'whatsapp' || channel === 'stage' ? S.waText(b, kind) : '' });
     },
     sendMessage(threadId, from, text) {
       const t = S.find('threads', threadId); if (!t) return;
@@ -313,11 +231,11 @@ Service: ${P.name || ''}${adds.length ? ' + ' + adds.join(', ') : ''}
 Drop-off: ${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}
 Est. hand-back: ${S.fmtDate(S.handBack(b.date, b.days))}
 Total: ${total}
-Studio: ${AG.BIZ.addressShort}
+Workshop: ${AG.BIZ.addressShort}
 Track your car live: ${S.trackLink(b)}
 Reply here to change anything.`;
     },
-    // wa.me link: to the client's own number (sends the confirmation to themselves) or to the studio
+    // wa.me link: to the client's own number (sends the confirmation to themselves) or to the workshop
     waLink(text, to) { const n = (to || AG.BIZ.whatsapp).replace(/\D/g, '').replace(/^0/, '27'); return `https://wa.me/${n}?text=${encodeURIComponent(text)}`; },
     calLinks(b) {
       const v = S.find('vehicles', b.vehicle) || {}; const P = AG.pkg(b.pkg) || {};

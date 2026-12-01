@@ -1,6 +1,6 @@
 /* ==========================================================================
    ARGENTUM PREMIUM: shared helpers for the content pages
-   (About, Portfolio, Collection, Gallery, Reviews, Trusted by, Knowledge base,
+   (About, Portfolio, Collection, Gallery, Reviews, Knowledge base,
    Warranty). Ported from the first site's kit.js. Loaded after core.js.
    Exposes window.AGP.
    ========================================================================== */
@@ -46,20 +46,20 @@
       sameAs: [B.instagram, B.tiktok] };
   };
 
-  /* ---------- real Argentum studio photographs, per project (assets/img) ---------- */
+  /* ---------- real Argentum workshop photographs, per project (assets/img) ---------- */
   const R = (n) => `assets/img/${n}.jpg`;
   const REAL = {
-    'x5-ppf': [['x5-black', 'Black BMW X5 M Sport in the Argentum studio after full-body PPF', 1], ['x5-exterior', 'The BMW X5 outside the studio'], ['x5-rear-ppf', 'Film being fitted to the rear of the BMW X5'], ['x5-bumper-off', 'The BMW X5 with its bumper removed so the film can wrap the edges']],
+    'x5-ppf': [['x5-black', 'Black BMW X5 M Sport in the Argentum workshop after full-body PPF', 1], ['x5-exterior', 'The BMW X5 outside the workshop'], ['x5-rear-ppf', 'Film being fitted to the rear of the BMW X5'], ['x5-bumper-off', 'The BMW X5 with its bumper removed so the film can wrap the edges']],
     'x4-ppf': [['x4-rear-1', 'BMW X4 with the rear bumper removed for full-body PPF', 1], ['x4-rear-2', 'Rear of the BMW X4 during the film install'], ['x4-rear-3', 'The BMW X4 rear with film fitted']],
-    m3: [['m3-front', 'Grey BMW M3 Competition after its ceramic coating'], ['m3-exterior', 'The BMW M3 Competition outside the studio'], ['m3-outside', 'Side view of the coated BMW M3 Competition', 1], ['m3-wheel', 'Coated forged wheel on the BMW M3']],
-    golf8r: [['golf-r', 'White Volkswagen Golf 8 R with front PPF'], ['golf-r-2', 'The Golf 8 R in the studio'], ['golf-front-ppf', 'Front-end PPF on the Golf 8 R'], ['golf8-ppf', 'Film being fitted to the Golf 8 R'], ['golf-white', 'The finished Golf 8 R']],
+    m3: [['m3-front', 'Grey BMW M3 Competition after its ceramic coating'], ['m3-exterior', 'The BMW M3 Competition outside the workshop'], ['m3-outside', 'Side view of the coated BMW M3 Competition', 1], ['m3-wheel', 'Coated forged wheel on the BMW M3']],
+    golf8r: [['golf-r', 'White Volkswagen Golf 8 R with front PPF'], ['golf-r-2', 'The Golf 8 R in the workshop'], ['golf-front-ppf', 'Front-end PPF on the Golf 8 R'], ['golf8-ppf', 'Film being fitted to the Golf 8 R'], ['golf-white', 'The finished Golf 8 R']],
     rangerover: [['range-rover', 'Black Range Rover Vogue after paint correction and ceramic coating']],
     x7: [['x7-stripped', 'BMW X7 with its front end stripped for PPF']],
-    x3: [['x3-bonnet', 'BMW in the studio with the bonnet open during preparation']],
-    golf6: [['golf6-studio', 'Silver Volkswagen Golf 6 in the studio after correction and ceramic'], ['golf6-rear', 'Rear of the corrected Golf 6']],
+    x3: [['x3-bonnet', 'BMW in the workshop with the bonnet open during preparation']],
+    golf6: [['golf6-studio', 'Silver Volkswagen Golf 6 in the workshop after correction and ceramic'], ['golf6-rear', 'Rear of the corrected Golf 6']],
     cruiser: [['urban-cruiser', 'Toyota Urban Cruiser after its ceramic coating']],
-    'night-motion': [['hilux', 'Blue Toyota Hilux outside the Argentum studio after its ceramic coating']],
-    gwm: [['bakkie-studio', 'Grey GWM P-Series outside the Argentum studio'], ['bakkie-exterior', 'The GWM P-Series after ceramic and smoked lights']],
+    'night-motion': [['hilux', 'Blue Toyota Hilux outside the Argentum workshop after its ceramic coating']],
+    gwm: [['bakkie-studio', 'Grey GWM P-Series outside the Argentum workshop'], ['bakkie-exterior', 'The GWM P-Series after ceramic and smoked lights']],
   };
   /* photos for a project: [{src, alt, land}] (empty for reel-only projects) */
   const photos = (p) => (REAL[p.id] || []).map(([n, alt, land]) => ({ src: R(n), alt, land: !!land }));
@@ -97,7 +97,7 @@
     P('porsche-tail', 'Full-width tail-light bar on a grey sports car', ['Ceramic'], true),
     P('coupe-street', 'Matte grey performance coupé parked on a city street', ['Wraps'], true),
     P('brake-system', 'Drilled brake disc and calliper on a car with its wheel off', ['Detailing'], true),
-    P('hero-2', 'A red sports car lit by a single red light panel in a black studio', ['Studio'], true),
+    P('hero-2', 'A red sports car lit by a single red light panel in a black workshop', ['Studio'], true),
     P('hero-3', 'The outline of a sports car emerging from deep blue darkness', ['Studio'], true),
     P('silhouette', 'A low sports car in silhouette against a black backdrop', ['Studio'], true),
     P('night-motion', 'A sports car in motion at night against blurred city lights', ['Studio'], true),

@@ -3,7 +3,7 @@
    Contracts (all optional, per page):
      body[data-service]      service id from AG.SERVICES
      [data-from]             "From R…" for the service (data-from="num" gives the number only; data-svc picks another service)
-     [data-days]             time in studio for the service ("1–5 days")
+     [data-days]             time in workshop for the service ("1–5 days")
      [data-faq]              FAQ accordion + FAQPage JSON-LD (data-faq="ppf,general", data-general="3")
    Exposes window.AGSVC with small helpers for the page scripts.
    ========================================================================== */

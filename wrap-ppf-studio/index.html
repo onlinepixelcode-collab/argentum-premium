@@ -540,7 +540,7 @@
     { id: 'gloss', name: 'Clear Gloss PPF', short: 'Clear Gloss', desc: 'Self-healing, adds a wet gloss.', long: 'Self-healing clear urethane film that absorbs stone chips and light scratches and adds a deep, wet gloss.' },
     { id: 'matte', name: 'Matte Stealth PPF', short: 'Matte Stealth', desc: 'Turns any colour satin to matte.', long: 'Self-healing satin film that protects the surface and turns any colour satin to matte.' },
   ];
-  // PPF offer from the Argentum site: three packages, the track pack, ten individual panels, film ceramic add-on
+  // PPF offer from the Argentum site: three packages, ten individual panels (Custom, on quote), film ceramic add-on
   const PANELS = [
     { id: 'edge', n: 'Bonnet leading edge', t: 'The first 50 cm (about 20 in) of the bonnet and wing tops, where most stone chips land.' },
     { id: 'bonnet', n: 'Full bonnet', t: 'Edge to windscreen in one piece, so there is no line across the bonnet.' },
@@ -557,7 +557,6 @@
   const PACKS = [
     { id: 'quarter', name: 'Quarter front', price: 10695, days: 1, ids: ['edge', 'bumper', 'mirrors', 'headlights'], list: ['Front bumper', 'First 50 cm of bonnet and wings', 'Mirror caps', 'Headlights'] },
     { id: 'front', name: 'Full front', price: 21160, days: 2, ids: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights'], list: ['Full bonnet', 'Front bumper', 'Front wings', 'Mirrors', 'Headlights'] },
-    { id: 'track', name: 'Track pack', price: 21160, extra: true, days: 3, ids: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights', 'pillars', 'sills', 'arches'], list: ['Full front (bonnet, wings, bumper, mirrors)', 'A-pillars & screen frame', 'Sills & lower doors', 'Rear arches & impact areas', 'Headlights'] },
     { id: 'full', name: 'Full body', price: 48875, days: 5, ids: ['full', 'headlights'], list: ['Every painted panel', 'Headlights & tail-lights', 'Door cups & sills'] },
   ];
   const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
@@ -824,7 +823,7 @@
     floor.material.map = dark ? FLOOR_TEX.dark : FLOOR_TEX.light; floor.material.needsUpdate = true;
     shadowCatcher.material.opacity = dark ? .55 : MODES.day.shadow; blob.material.opacity = dark ? .8 : MODES.day.blob;
   }
-  const readTheme = () => { try { return (document.documentElement.classList.contains('is-embed') ? top.document.documentElement.dataset.theme : localStorage.getItem('agp.theme')) || 'light'; } catch (e) { return 'light'; } };
+  const readTheme = () => { try { return (document.documentElement.classList.contains('is-embed') ? top.document.documentElement.dataset.theme : localStorage.getItem('agp.theme')) || 'dark'; } catch (e) { return 'dark'; } };
   let siteDark = readTheme() === 'dark';
   function applyTheme() {
     siteDark = readTheme() === 'dark';
@@ -1200,7 +1199,7 @@
 
   /* ---------- book: hand the build to the Argentum reserve page ---------- */
   const RESERVE = 'https://onlinepixelcode-collab.github.io/argentum-premium/reserve.html';
-  const PKG_IDS = { quarter: 'ppf-quarter', front: 'ppf-full-front', track: 'ppf-full-front', full: 'ppf-full-body' };
+  const PKG_IDS = { quarter: 'ppf-quarter', front: 'ppf-full-front', full: 'ppf-full-body' };
   const EMBED = document.documentElement.classList.contains('is-embed');
   const HOST = EMBED ? top : window; /* links and the address bar belong to the site page when embedded */
   const buildLink = (extra = '') => `${HOST.location.origin}${HOST.location.pathname}?${buildParams()}${extra}`;
@@ -1582,12 +1581,12 @@
         top = 74;
       }
       const heroH = (Wp - 2 * M) / (hasPrep ? 2.3 : 2.05);
-      imgBox(shots.front.data, M, top, Wp - 2 * M, heroH, shots.front.label + (prep.pCar ? `  ·  shown on a demonstration model` : ''));
+      imgBox(shots.front.data, M, top, Wp - 2 * M, heroH, shots.front.label + (prep.pCar ? `  ·  shown on our preview car` : ''));
 
       let y = top + heroH + 13;
       eyebrow('01 / Your selection', M, y); y += 5;
       const rows = [
-        ['Vehicle', 'McLaren P1 (demonstration model)', ''],
+        ['Vehicle', 'McLaren P1 (preview car)', ''],
         ['Wrap colour', state.wrap.name, state.wrap.hex.toUpperCase()],
         ['Finish', fin.name, fin.desc],
         ['Paint protection film', state.film.name, state.film.long],
@@ -1642,7 +1641,7 @@
 
       eyebrow('04 / What the film covers', M, y); y += 6;
       doc.setFont('InterTight', 'normal'); doc.setFontSize(9); doc.setTextColor(...BODY);
-      const covTxt = state.film.id === 'none' ? 'No paint protection film is included in this build. Ask us about a quarter front, full front, track pack, full-body film or individual panels to keep the wrap looking new.' : `${state.film.long} Coverage: ${state.cover.panels.join(', ')}.${state.ceramic ? ' Finished with a film ceramic coating for easier washing.' : ''} All edges are wrapped where the panel allows and finished by hand.`;
+      const covTxt = state.film.id === 'none' ? 'No paint protection film is included in this build. Ask us about a quarter front, full front, full-body film or individual panels to keep the wrap looking new.' : `${state.film.long} Coverage: ${state.cover.panels.join(', ')}.${state.ceramic ? ' Finished with a film ceramic coating for easier washing.' : ''} All edges are wrapped where the panel allows and finished by hand.`;
       const covLines = doc.splitTextToSize(covTxt, Wp - 2 * M); doc.text(covLines, M, y); y += covLines.length * 4.2 + 8;
 
       /* ---- page 3 ---- */
@@ -1667,7 +1666,7 @@
           ly += 6 + tl.length * 3.5;
         });
         doc.setFont('InterTight', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...MUTED);
-        doc.text(doc.splitTextToSize('Highlighted panels show where the film goes on this demonstration model. Exact cut lines are confirmed for your car at inspection.', Wp - M - lx), lx, Math.max(ly + 2, y + mh - 8));
+        doc.text(doc.splitTextToSize('Highlighted panels show where the film goes on this preview car. Exact cut lines are confirmed for your car at inspection.', Wp - M - lx), lx, Math.max(ly + 2, y + mh - 8));
         y += mh + 16;
       }
       if (prep.pNotes) {
@@ -1702,7 +1701,7 @@
       doc.setTextColor(...OR); doc.text(BIZ.web, Wp - M - 7, y + 11, { align: 'right' });
       y += 38;
       doc.setFont('InterTight', 'normal'); doc.setFontSize(7.3); doc.setTextColor(...MUTED);
-      doc.text(doc.splitTextToSize('This document is a digital preview generated by the Argentum Bespoke configurator. Colours are rendered on screen and may differ from the physical film; ask to see a sample in the studio. Prices are indicative, from-prices based on a sedan-size vehicle and are confirmed after inspection. The 3D vehicle is a demonstration model, shown without manufacturer badging.', Wp - 2 * M), M, y);
+      doc.text(doc.splitTextToSize('This document is a digital preview generated by the Argentum Bespoke configurator. Colours are rendered on screen and may differ from the physical film; ask to see a sample in the studio. Prices are indicative, from-prices based on a sedan-size vehicle and are confirmed after inspection. The 3D vehicle is a preview car, shown without manufacturer badging.', Wp - 2 * M), M, y);
 
       if (opts.preview) return doc.output('datauristring');
       if (opts.blob) return { blob: doc.output('blob'), name: `Argentum-Bespoke-${state.wrap.id}-${ref}.pdf` };

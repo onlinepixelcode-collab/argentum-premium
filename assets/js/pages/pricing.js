@@ -53,7 +53,7 @@
       <h3>${esc(short(p))}</h3>
       <p class="price">${quote ? '<small>Price</small>On inspection' : `${fromP ? '<small>From</small>' : ''}<b data-v="${price}" style="font-weight:300">${AG.fmt(price)}</b>${varies(p) ? `<small class="after">${esc(sizeLabel(size))}</small>` : ''}`}</p>
       <ul>${p.covers.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
-      <p class="pkg__meta"><span>${daysTxt(p.days)} in studio</span></p>
+      <p class="pkg__meta"><span>${daysTxt(p.days)} in workshop</span></p>
       <a class="btn ${isRec || s.packages.length === 1 ? 'btn--solid' : ''}" href="reserve.html?service=${s.id}&amp;pkg=${p.id}&amp;size=${size}" aria-label="Reserve ${esc(p.name)}"><span>Reserve</span>${ARROW}</a>
     </article>`;
   }
@@ -61,7 +61,7 @@
       <div><i class="orb orb--gloss" aria-hidden="true"></i><b>Gloss</b><span>Deep, wet shine</span></div>
       <div><i class="orb orb--satin" aria-hidden="true"></i><b>Satin</b><span>Soft sheen</span></div>
       <div><i class="orb orb--matte" aria-hidden="true"></i><b>Matte</b><span>Flat, no glare</span></div></div>
-      <p class="note-s">Swatches are illustrative. Your colour is chosen from physical samples in the studio.</p></div>`;
+      <p class="note-s">Swatches are illustrative. Your colour is chosen from physical samples in the workshop.</p></div>`;
   const EXTRA = `<article class="pkg"><span class="mono k">How quoting works</span>
       <h3>Seen first, then priced.</h3>
       <ol class="qsteps"><li><span><b>Inspection</b>Your car under studio light, panel by panel.</span></li><li><span><b>Paint depth readings</b>So we know how much clear coat there is to work with.</span></li><li><span><b>Your quote</b>Only the stages your paint needs, confirmed before work starts.</span></li></ol>
@@ -167,7 +167,7 @@
     $('#bFrom').textContent = label;
     $('#bNote').textContent = quoted.length ? `Plus ${quoted.join(', ').toLowerCase()}, quoted after inspection.` : (fromF ? 'Final price confirmed after inspection.' : 'Package prices as published. Final price confirmed on booking.');
     const d = p.days + ([...chosen].includes('add-correction') && sid !== 'detailing' ? 1 : 0);
-    $('#bDays').innerHTML = `About <b>${daysTxt(d)}</b> in studio · 1-year warranty`;
+    $('#bDays').innerHTML = `About <b>${daysTxt(d)}</b> in workshop · 1-year warranty`;
     const u = new URLSearchParams({ service: sid, pkg: p.id, size }); if (chosen.size) u.set('addons', [...chosen].join(','));
     $('#bGo').href = 'reserve.html?' + u.toString();
   }

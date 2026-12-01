@@ -38,7 +38,7 @@
       ['Water and dirt', [m(3) + 'Good; best with film ceramic on top', m(5) + 'Excellent beading and easy washing', m(3) + 'Good with the right care products']],
       ['Self-healing', ['Yes, light swirls heal with warmth', 'No', 'No']],
       ['Lifespan', ['Many years with proper care', 'Years, longer at higher levels', 'Several years; fully removable']],
-      ['Time in studio', [dayRange(ppf), dayRange(cer), 'About 5 days']],
+      ['Time in workshop', [dayRange(ppf), dayRange(cer), 'About 5 days']],
     ];
     cmp.innerHTML = `<caption class="sr-only">Paint protection film, ceramic coating and vinyl wrap compared</caption>
       <thead><tr><th scope="col"><span class="sr-only">Feature</span></th>${[['PPF', ppf], ['Ceramic', cer], ['Vinyl wrap', wr]].map(([n, s]) => `<th scope="col">${n}<small>${esc(s.tag)}</small></th>`).join('')}</tr></thead>
@@ -73,7 +73,7 @@
         <ul class="facts">
           <li><span>${esc(p.name.replace(/^PPF — /, 'PPF, '))}</span><span>${p.quote || !v ? 'On inspection' : (AG.isFrom(p, 'sedan') ? 'From ' : '') + AG.fmt(v)}</span></li>
           <li><span>Service ${k.toLowerCase()}</span><span>${from}</span></li>
-          <li><span>Time in studio</span><span>${dayRange(s)}</span></li>
+          <li><span>Time in workshop</span><span>${dayRange(s)}</span></li>
         </ul>
         <div class="btn-row"><a class="btn btn--solid" href="${s.slug}"><span>Explore ${esc(s.short)}</span>${ARROW}</a><button class="btn" type="button" data-chat>Ask the Concierge</button></div>`;
     };

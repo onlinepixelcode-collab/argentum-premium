@@ -65,7 +65,7 @@
 
     const item = (z, i) => `<button type="button" class="cmap__it" data-z="${z.id}" aria-pressed="false">
         <span class="cmap__thumb" style="background-image:url('${z.img}');${z.photo ? '' : `background-size:300%;background-position:${thumbPos(z.pt2 || z.pt)}`}"></span>
-        <span><b>${esc(z.n)}</b><span class="mono">${String(i + 1).padStart(2, '0')}${z.photo ? ' · Studio photo' : ''}</span></span></button>`;
+        <span><b>${esc(z.n)}</b><span class="mono">${String(i + 1).padStart(2, '0')}${z.photo ? ' · Workshop photo' : ''}</span></span></button>`;
     const imgs = [M.base, ...M.zones.map((z) => z.img), ...M.packages.map((p) => p.img)].filter((v, i, a) => a.indexOf(v) === i);
     const left = M.zones.filter((z) => z.side === 'l'), right = M.zones.filter((z) => z.side === 'r');
     root.innerHTML = `
@@ -154,7 +154,7 @@
         const pk = AGD.pkg && AGD.pkg(P0.pkg);
         h.innerHTML = `${esc(P0.n)} <em>package.</em>`;
         p.textContent = P0.extra ? 'Full front plus the A-pillars, sills and rear arches: the panels a track day or a gravel road destroys first.' : (pk ? pk.covers.join(', ') + '.' : '');
-        tags.innerHTML = P0.zones.map((id) => `<span class="tagc">${esc(byId[id].n)}</span>`).join('') + (pk ? `<span class="tagc tagc--o">${pk.days} day${pk.days > 1 ? 's' : ''} in studio</span>` : '');
+        tags.innerHTML = P0.zones.map((id) => `<span class="tagc">${esc(byId[id].n)}</span>`).join('') + (pk ? `<span class="tagc tagc--o">${pk.days} day${pk.days > 1 ? 's' : ''} in workshop</span>` : '');
         pr.innerHTML = `<span class="mono">${P0.extra ? 'Quoted on inspection' : 'Package price'}</span><span class="num">${pkgPrice(P0)}</span><a class="btn btn--solid" href="reserve.html?service=ppf&pkg=${P0.pkg}&size=${size}"><span>Reserve this coverage</span>${arrow}</a>`;
       } else if (z) {
         const Z = byId[z]; const zp = zonePrice(Z);

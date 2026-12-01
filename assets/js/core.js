@@ -18,7 +18,7 @@
     address: '83 Intersite Avenue, Unit 11, Flamingo Business Park, Durban',
     maps: 'https://www.google.com/maps/search/?api=1&query=83+Intersite+Avenue+Flamingo+Business+Park+Durban',
     instagram: 'https://www.instagram.com/argentum_za/', tiktok: 'https://www.tiktok.com/@argentum_za',
-    // [day index 0=Sun..6=Sat] -> [open, close] or null. Hours still to be confirmed with the studio.
+    // [day index 0=Sun..6=Sat] -> [open, close] or null. Hours still to be confirmed with the workshop.
     hours: { 0: null, 1: ['08:00', '17:00'], 2: ['08:00', '17:00'], 3: ['08:00', '17:00'], 4: ['08:00', '17:00'], 5: ['08:00', '17:00'], 6: ['08:00', '13:00'] },
   };
   // data.js (when loaded first) owns AG.BIZ; core only adds what is missing and exposes the weekly hours map.
@@ -84,7 +84,7 @@
     <div class="fsm__list">
       <ol>${MENU.map(([h, l], i) => `<li><a class="fl" href="${h}" data-i="${i}" style="--i:${i}"${cur(h)}>${l}</a></li>`).join('')}</ol>
       <div class="fsm__foot">
-        <div><span class="mono">Studio</span>${BIZ.address.replace(', Durban', '')}<br>Durban</div>
+        <div><span class="mono">Workshop</span>${BIZ.address.replace(', Durban', '')}<br>Durban</div>
         <div><span class="mono">Call</span><a href="tel:${BIZ.phoneIntl}">${BIZ.phone}</a><br><a href="https://wa.me/${BIZ.whatsapp}" target="_blank" rel="noopener">WhatsApp</a></div>
         <div><span class="mono">Account</span><a href="my-garage.html">My Garage</a><br><a href="reserve.html">Reserve a slot</a></div>
       </div>
@@ -159,7 +159,7 @@
       <div class="ftr__cta-in">
         <div>
           <p class="eyebrow"><span class="rule"></span>Flamingo Business Park, Durban</p>
-          <h2 class="d-l" data-reveal><span class="mask"><span class="ln">Come and see</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>the studio.</em></span></span></h2>
+          <h2 class="d-l" data-reveal><span class="mask"><span class="ln">Come and see</span></span><span class="mask"><span class="ln" style="--d:90ms"><em>the workshop.</em></span></span></h2>
         </div>
         <div class="btn-row" data-reveal style="--d:150ms">
           <a class="btn btn--light" href="reserve.html"><span>Reserve a slot</span>${I.arrow}</a>
@@ -198,7 +198,7 @@
       </div>
     </div>
     <div class="ftr__hours">
-      <div class="ftr__hours-head"><h4>Studio hours</h4><span class="status" id="ftrStatus"><i></i><span></span></span></div>
+      <div class="ftr__hours-head"><h4>Workshop hours</h4><span class="status" id="ftrStatus"><i></i><span></span></span></div>
       <ul class="days">${daysHTML}</ul>
     </div>
     <div class="ftr__mq" aria-hidden="true"><div class="ftr__mq-track">${('<span>Argentum <i></i> <em>Bespoke Motorworks</em> <i></i></span>').repeat(4)}</div></div>
@@ -244,7 +244,7 @@
     ['What does PPF cost for my car?', 'Paint protection film starts at R10,695 for a quarter front and R21,160 for a full front. A full body starts at R48,875. <a href="pricing.html">See every package</a>.'],
     ['PPF or ceramic coating?', 'PPF is a physical film that stops stone chips and scratches. Ceramic is a hard glass layer that adds gloss and makes washing easier. Many clients pair film on the front with ceramic everywhere else.'],
     ['How long will my car be with you?', 'A ceramic coating takes one to three days. A full front of PPF takes about two days, and a full body or wrap about five. We offer courtesy cars with no deposit.'],
-    ['Talk to the studio', `Call <a href="tel:${BIZ.phoneIntl}">${BIZ.phone}</a> or <a href="https://wa.me/${BIZ.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a>. You can also <a href="reserve.html">reserve a slot online</a>.`],
+    ['Talk to the workshop', `Call <a href="tel:${BIZ.phoneIntl}">${BIZ.phone}</a> or <a href="https://wa.me/${BIZ.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a>. You can also <a href="reserve.html">reserve a slot online</a>.`],
   ];
   chat.innerHTML = `
     <div class="chat__head"><div><b>Argentum Concierge</b><small>Replies instantly · the team follows up</small></div><button class="chat__close" type="button" aria-label="Close concierge">${I.close}</button></div>
@@ -262,7 +262,7 @@
     setTimeout(() => say(SUGG[pick][1], 'bot'), 420);
   };
   const openChat = (o) => { chat.classList.toggle('is-open', o); if (o) setTimeout(() => chat.querySelector('input').focus(), 300); };
-  // The full Concierge (books, quotes, tracks against the demo data) loads on first open, with its
+  // The full Concierge (books, quotes and tracks against the booking data) loads on first open, with its
   // dependencies if this page didn't include them. If anything fails, the simple panel above is used.
   const loadScript = (src) => new Promise((res, rej) => { const s = d.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; d.head.appendChild(s); });
   let full = null;

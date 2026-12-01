@@ -1,4 +1,4 @@
-/* Wrap Studio page: keep the closing "Reserve this build" link in step with the studio */
+/* Wrap Studio page: keep the closing "Reserve this build" link in step with the workshop */
 (function () {
   'use strict';
   const go = document.getElementById('studioQuote');

@@ -134,7 +134,7 @@
   <tr><td class="px" style="padding:32px 40px 36px 40px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${T.card}" style="background:${T.card};border:1px solid ${T.line};border-radius:3px;"><tr>
       <td class="stack stack-pad" width="55%" style="padding:22px 24px;vertical-align:top;font-family:${font};font-size:13px;line-height:21px;color:${T.text};">
-        <p style="margin:0 0 8px 0;${lab()}">The studio</p>
+        <p style="margin:0 0 8px 0;${lab()}">The workshop</p>
         <a href="${B.maps}" target="_blank" style="color:${T.head};text-decoration:none;">83 Intersite Avenue, Unit 11<br>Flamingo Business Park, Durban, 4001</a>
       </td>
       <td class="stack stack-pad" width="45%" style="padding:22px 24px;vertical-align:top;font-family:${font};font-size:13px;line-height:21px;color:${T.text};">
@@ -142,7 +142,7 @@
         <a href="tel:${B.phoneIntl}" style="color:${T.head};text-decoration:none;">${B.phone}</a><br>
         Bookings <a href="tel:${B.bookings[0].replace(/\s/g, '')}" style="color:${T.head};text-decoration:none;">${B.bookings[0]}</a><br>
         <a href="mailto:${B.email}" style="color:${T.head};text-decoration:none;">${B.email}</a><br>
-        <a href="https://wa.me/${B.whatsapp}" target="_blank" style="color:${T.head};text-decoration:underline;">WhatsApp the studio</a>
+        <a href="https://wa.me/${B.whatsapp}" target="_blank" style="color:${T.head};text-decoration:underline;">WhatsApp the workshop</a>
       </td>
     </tr></table>
   </td></tr>
@@ -167,13 +167,13 @@
   if (!$('#ep')) return;
   const base = location.origin + location.pathname.replace(/[^/]*$/, '');
   const params = new URLSearchParams(location.search);
-  const pick = (r) => S.bookingByRef(r) || S.bookingByRef('ARG-7KX2Q') || S.all('bookings')[0];
+  const pick = (r) => S.bookingByRef(r) || S.all('bookings').slice(-1)[0];
   let b = pick(params.get('ref'));
-  if (!b) { $('#epSubject').textContent = 'No bookings in the demo data yet.'; return; }
+  if (!b) { $('#epSubject').textContent = 'No bookings yet. Email previews appear once a booking exists.'; return; }
   let theme = params.get('theme') || (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   let width = params.get('w') === 'mobile' ? 'mobile' : 'desktop';
 
-  const opts = S.all('bookings').filter((x) => x.status !== 'cancelled').slice().sort((a, c) => (a.ref === 'ARG-7KX2Q' ? -1 : c.ref === 'ARG-7KX2Q' ? 1 : 0));
+  const opts = S.all('bookings').filter((x) => x.status !== 'cancelled').slice().reverse();
   $('#epRef').innerHTML = opts.map((x) => `<option value="${x.ref}" ${x.ref === b.ref ? 'selected' : ''}>${x.ref} · ${e(S.vehicleName(x.vehicle))}</option>`).join('');
 
   const frame = $('#ep');

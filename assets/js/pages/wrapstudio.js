@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ARGENTUM PREMIUM: Wrap Studio (finish visualiser on Argentum studio photos; the body masks are drawn for these exact photos)
-   Markup:  <div data-wrapstudio></div>            full studio
+   ARGENTUM PREMIUM: Wrap Studio (finish visualiser on Argentum workshop photos; the body masks are drawn for these exact photos)
+   Markup:  <div data-wrapstudio></div>            full workshop
             <div data-wrapstudio="compact"></div>  smaller embed (finish + colour)
    Optional attributes: data-view="side|front|rear", data-colour="Nardo Grey",
                         data-finish="gloss|satin|matte", data-coverage="full-body"
@@ -148,7 +148,7 @@
           <canvas class="ws__cv" role="img" aria-label="Visualisation of the selected wrap on a car photograph"></canvas>
           <div class="ws__load" aria-hidden="true"><i></i></div>
           <div class="ws__meta">
-            <span class="ws__tag"><span class="dot-live"></span>Visualisation · studio photo</span>
+            <span class="ws__tag"><span class="dot-live"></span>Visualisation · workshop photo</span>
             <span class="ws__car"></span>
           </div>
           <button type="button" class="ws__orig" aria-pressed="false">${SVG.eye}<span>Hold for original</span></button>

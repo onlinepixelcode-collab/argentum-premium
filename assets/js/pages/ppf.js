@@ -37,7 +37,7 @@
     $('#covPrice').textContent = (AG.isFrom(p, size) ? 'From ' : '') + AG.fmt(price);
     const rec = p.recommended && p.recommended.includes(size);
     $('#covFrom').textContent = AG.isFrom(p, size) ? 'Final quote after inspection' : (rec ? `Recommended for a ${sizeLabel(size).toLowerCase()}` : 'Fixed package price');
-    $('#covList').innerHTML = `<li><span>Time in studio</span><span>${daysTxt(p.days)}</span></li>
+    $('#covList').innerHTML = `<li><span>Time in workshop</span><span>${daysTxt(p.days)}</span></li>
       <li><span>Covers</span><span>${p.covers.map(esc).join(', ')}</span></li>`;
     $('#covReserve').href = `reserve.html?service=ppf&pkg=${pkg}&size=${size}`;
   }
