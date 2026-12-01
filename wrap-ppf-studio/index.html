@@ -127,11 +127,35 @@
   .est__size { display: flex; align-items: center; gap: 6px; }
   .est__size select { appearance: none; -webkit-appearance: none; font: 400 10.5px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FF4E00' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center / 9px 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 24px 5px 10px; cursor: pointer; }
   .est__size select option { color: #111110; }
-  .carpick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
-  .carpick span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, var(--ink)); }
-  .carpick select { flex: 1; max-width: 260px; appearance: none; -webkit-appearance: none; font: 500 14px/1.2 inherit; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FF4E00' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center / 10px 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 32px 9px 14px; cursor: pointer; }
-  .carpick select option { color: #111110; }
-  .carpick select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* preview car: a card that opens the car drawer */
+  .carcard { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 8px 12px 8px 8px; text-align: left; color: var(--ink); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); border-radius: 16px; cursor: pointer; transition: border-color .3s var(--ease), box-shadow .3s var(--ease), transform .2s var(--ease); }
+  .carcard:hover { border-color: var(--accent); box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .carcard:active { transform: scale(.99); }
+  .carcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .carcard__img { display: grid; place-items: center; height: 54px; border-radius: 11px; background: radial-gradient(120% 90% at 50% 70%, color-mix(in srgb, var(--ink) 7%, transparent), transparent 70%); overflow: hidden; }
+  .carcard__img img { width: 100%; height: 100%; object-fit: contain; }
+  .carcard__txt { display: grid; gap: 2px; min-width: 0; }
+  .carcard__txt .mono { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .carcard__txt b { font: 500 16px/1.15 var(--f-head); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .carcard__txt small { font-size: 12px; color: var(--muted); }
+  .carcard__cta { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 12px/1 var(--f-ui); white-space: nowrap; }
+  .carcard__cta svg { width: 11px; height: 11px; }
+  .drawer--cars { width: min(560px, calc(100% - 24px)); }
+  .drawer--cars .note { margin: 0; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+  .cars-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 18px; align-content: start; }
+  .carpick-opt { display: grid; gap: 2px; padding: 10px 10px 12px; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; position: relative; transition: border-color .3s var(--ease), transform .2s var(--ease), box-shadow .3s var(--ease); }
+  .carpick-opt:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line-2)); transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .5); }
+  .carpick-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .carpick-opt[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .carpick-opt__img { height: 92px; margin: 0 0 8px; border-radius: 10px; background: radial-gradient(110% 90% at 50% 75%, color-mix(in srgb, var(--ink) 8%, transparent), transparent 72%); display: grid; place-items: center; }
+  .carpick-opt__img img { width: 100%; height: 100%; object-fit: contain; }
+  .carpick-opt .mono { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .carpick-opt b { font: 500 15px/1.2 var(--f-head); letter-spacing: -.02em; }
+  .carpick-opt small { font-size: 12px; color: var(--muted); }
+  .carpick-opt__on { position: absolute; top: 10px; right: 10px; display: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; place-items: center; }
+  .carpick-opt__on svg { width: 12px; height: 12px; }
+  .carpick-opt[aria-current="true"] .carpick-opt__on { display: grid; }
+  @media (max-width: 420px) { .carcard { grid-template-columns: 74px 1fr auto; gap: 10px; } .carcard__cta { padding: 7px 10px; } .cars-grid { gap: 8px; padding: 12px; } .carpick-opt__img { height: 74px; } }
   .est__size select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .film .rec-badge { display: block; margin-top: 5px; font: 400 9.5px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .pdf { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 500; transition: transform .3s var(--ease), box-shadow .3s; box-shadow: 0 10px 24px -12px rgba(255,78,0,.7); }
@@ -343,7 +367,11 @@
   <div class="hint" id="hint" aria-hidden="true">Drag to rotate · scroll to zoom</div>
 
   <section class="panel" aria-label="Configure your build">
-    <label class="carpick"><span class="mono">Preview car</span><select id="carSel" aria-label="Preview car"></select></label>
+    <button class="carcard" type="button" id="carBtn" aria-haspopup="dialog" aria-controls="cars">
+      <span class="carcard__img"><img id="carImg" alt="" width="720" height="300"></span>
+      <span class="carcard__txt"><span class="mono">Preview car</span><b id="carName">McLaren P1</b><small id="carType">Hypercar</small></span>
+      <span class="carcard__cta">Change car<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+    </button>
     <nav class="steps" aria-label="Steps">
       <ol id="stepList"></ol>
       <span class="steps__bar" aria-hidden="true"><i id="stepBar"></i></span>
@@ -429,6 +457,12 @@
     <div class="drawer__head"><div><span class="mono">My garage</span><b>Saved builds</b></div><button class="x" type="button" id="garClose" aria-label="Close garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="drawer__list" id="garList"></div>
     <p class="note">Builds are saved on this device so you can carry on later.</p>
+  </aside>
+
+  <aside class="drawer drawer--cars" id="cars" aria-label="Choose a preview car" hidden>
+    <div class="drawer__head"><div><span class="mono">Preview car</span><b>Choose your car</b></div><button class="x" type="button" id="carsClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cars-grid" id="carsGrid" role="list"></div>
+    <p class="note">Your colour, film, coverage and tint stay the same when you switch. The estimate changes to the size of the car you pick.</p>
   </aside>
 
   <aside class="drawer drawer--share" id="media" aria-label="Save an image or video" hidden>
@@ -618,15 +652,15 @@
   /* Preview cars. L = measured landmarks in metres (nose +z): front axle z, rear axle z, wheel radius, body half width,
      bonnet front z, bonnet height, windscreen base z, windscreen top-back z, windscreen top y, windscreen half width */
   const CARS = [
-    { id: 'p1', name: 'McLaren P1', file: 'assets/p1.glb', size: 'sedan', legacy: true },
-    { id: 'mc', name: 'McLaren 750S', file: 'assets/cars/mc.glb', size: 'sedan', L: [1.211, -1.464, .351, .967, 2.03, .713, 1.384, .384, 1.21, .822], flare: [.614, .509, 1.979] },
-    { id: 'm4', name: 'BMW M4 Competition', file: 'assets/cars/m4.glb', size: 'sedan', L: [1.54, -1.324, .348, .946, 2.265, 1.042, .872, .175, 1.342, .689], flare: [.591, .697, 2.146] },
-    { id: 'csl', name: 'BMW M4 CSL', file: 'assets/cars/csl.glb', size: 'sedan', L: [1.529, -1.326, .336, .954, 2.269, .95, .874, .14, 1.244, .675], flare: [.601, .604, 2.151] },
-    { id: 'm2', name: 'BMW M2', file: 'assets/cars/m2.glb', size: 'sedan', L: [1.43, -1.311, .328, .942, 1.95, .979, .815, .089, 1.28, .667], flare: [.626, .7, 2.108] },
-    { id: 'g21', name: 'BMW 330i', file: 'assets/cars/g21.glb', size: 'sedan', L: [1.551, -1.304, .337, .918, 2.289, .952, 1.011, .011, 1.354, .753], flare: [.589, .668, 2.17] },
-    { id: 'x7', name: 'BMW X7 M60i', file: 'assets/cars/x7.glb', size: 'lsuv', L: [1.681, -1.423, .406, 1.002, 2.55, 1.233, 1.164, .431, 1.659, .852], flare: [.598, .98, 2.426] },
-    { id: 'a6', name: 'Audi A6 Sedan', file: 'assets/cars/a6.glb', size: 'sedan', L: [1.552, -1.375, .367, .947, 2.327, .924, 1.211, .211, 1.392, .795], flare: [.757, .849, 2.278] },
-    { id: 's3', name: 'Audi S3 Sportback', file: 'assets/cars/s3.glb', size: 'hatch', L: [1.261, -1.372, .326, .897, 1.623, 1.025, .795, .284, 1.303, .65], flare: [.573, .678, 1.976] },
+    { id: 'p1', name: 'McLaren P1', type: 'Hypercar', file: 'assets/p1.glb', size: 'sedan', legacy: true },
+    { id: 'mc', name: 'McLaren 750S', type: 'Supercar', file: 'assets/cars/mc.glb', size: 'sedan', L: [1.211, -1.464, 0.351, 0.967, 2.03, 0.713, 1.384, 0.384, 1.21, 0.822], flare: [0.614, 0.509, 1.979] },
+    { id: 'm4', name: 'BMW M4 Competition', type: 'Coupé', file: 'assets/cars/m4.glb', size: 'sedan', L: [1.54, -1.324, 0.348, 0.946, 2.265, 1.042, 0.872, 0.175, 1.342, 0.689], flare: [0.591, 0.697, 2.146] },
+    { id: 'csl', name: 'BMW M4 CSL', type: 'Track coupé', file: 'assets/cars/csl.glb', size: 'sedan', L: [1.529, -1.326, 0.336, 0.954, 2.269, 0.95, 0.874, 0.14, 1.244, 0.675], flare: [0.601, 0.604, 2.151] },
+    { id: 'm2', name: 'BMW M2', type: 'Compact coupé', file: 'assets/cars/m2.glb', size: 'sedan', L: [1.43, -1.311, 0.328, 0.942, 1.95, 0.979, 0.815, 0.089, 1.28, 0.667], flare: [0.626, 0.7, 2.108] },
+    { id: 'g21', name: 'BMW 330i', type: 'Saloon', file: 'assets/cars/g21.glb', size: 'sedan', L: [1.551, -1.304, 0.337, 0.918, 2.289, 0.952, 1.011, 0.011, 1.354, 0.753], flare: [0.589, 0.668, 2.17] },
+    { id: 'x7', name: 'BMW X7 M60i', type: 'Large SUV', file: 'assets/cars/x7.glb', size: 'lsuv', L: [1.681, -1.423, 0.406, 1.002, 2.55, 1.233, 1.164, 0.431, 1.659, 0.852], flare: [0.598, 0.98, 2.426] },
+    { id: 'a6', name: 'Audi A6 Sedan', type: 'Executive saloon', file: 'assets/cars/a6.glb', size: 'sedan', L: [1.552, -1.375, 0.367, 0.947, 2.327, 0.924, 1.211, 0.211, 1.392, 0.795], flare: [0.757, 0.849, 2.278] },
+    { id: 's3', name: 'Audi S3 Sportback', type: 'Hatchback', file: 'assets/cars/s3.glb', size: 'hatch', rimTint: '#6c6f74', L: [1.261, -1.372, 0.326, 0.897, 1.623, 1.025, 0.795, 0.284, 1.303, 0.65], flare: [0.573, 0.678, 1.976] },
   ];
   const CAR = findBy(CARS, q.get('car'), CARS[0]);
   const state = {
@@ -907,6 +941,26 @@
   const tex = (m) => m.map || null;
   function restyle(m, mesh) {
     const n = (m.name || '').toLowerCase();
+    if (n.includes('~')) {   // other cars: the model's own material and textures, tidied for this studio
+      const cls = n.slice(n.lastIndexOf('~') + 1), metal = ['rim', 'chrome', 'satin', 'mirror', 'brake_disk', 'headlights'].includes(cls);
+      if (!m.metalnessMap) m.metalness = metal ? m.metalness : Math.min(m.metalness, .25);
+      if (!m.roughnessMap) m.roughness = THREE.MathUtils.clamp(m.roughness, metal ? .05 : .18, 1);
+      const glassy = cls === 'windows' || cls === 'clear_glass' || (m.transparent && m.opacity < .9);   // real glass and lamp lenses stay see-through
+      if (glassy && cls !== 'windows') { m.depthWrite = false; mesh.renderOrder = 2; mesh.castShadow = false; }
+      if (cls === 'mirror') { m.transparent = false; m.opacity = 1; m.map = null; m.color.set('#d9dde2'); m.metalness = 1; m.roughness = .05; }
+      else if (!glassy) { m.transparent = false; m.opacity = 1; m.depthWrite = true; m.alphaTest = m.map && /grill|mesh|net|hex|honeycomb/i.test(n) ? .5 : 0; }   // game textures carry alpha that is not opacity
+      const plainWhite = !m.map && m.color.r > .7 && Math.abs(m.color.r - m.color.g) < .02 && Math.abs(m.color.g - m.color.b) < .02;   // texture missing from the model
+      if ((plainWhite && ['int_dark', 'ab_trimglossblack', 'matte_black'].includes(cls)) || (cls === 'carbon' && !m.map)) m.color.set('#141416');
+      if (cls === 'tyre' && !m.map) m.color.set('#151515');
+      if (cls === 'rim' && !m.map && m.color.r > .5) m.color.multiplyScalar(.55);
+      if (cls === 'rim' && CAR.rimTint) m.color.set(CAR.rimTint);
+      if (cls === 'tyre') { m.metalness = 0; m.roughness = Math.max(m.roughness, .8); }
+      if (cls === 'drl') { m.emissive = new THREE.Color('#bfe3ff'); m.emissiveIntensity = .9; lights.drl.push(m); }
+      if (cls === 'taillights' && m.color.r > m.color.g * 2 && m.color.r > .06) { m.emissive = m.color.clone(); m.emissiveIntensity = .55; }
+      if (cls === 'windows' || cls === 'clear_glass') { mesh.castShadow = false; }
+      m.envMapIntensity = 1;
+      return m;
+    }
     if (n === 'ab_bodypaint') {
       const PART = { GEO_HOOD_SUB0: 1, GEO_frontFender_2: 2, GEO_DOOR_RR_SUB0: 3, polymsh5_SUB0: 3, g_Body_SUB2: 4, g_Wing_SUB2: 5 };
       const g = mesh.geometry, id = PART[mesh.name] || +((/^paint_(\d)/.exec(mesh.name) || [])[1] || 0);
@@ -938,7 +992,7 @@
     return new THREE.MeshStandardMaterial({ color: m.color || new THREE.Color('#222'), map: tex(m), normalMap: m.normalMap || null, roughness: Math.min(.9, Math.max(.35, m.roughness ?? .6)), metalness: Math.min(.6, m.metalness ?? 0) });
   }
   Promise.all([
-    new Promise((res, rej) => loader.load(CAR.legacy ? CAR.file : CAR.file + '?v=20261201', res, undefined, rej)),
+    new Promise((res, rej) => loader.load(CAR.legacy ? CAR.file : CAR.file + '?v=20261201c', res, undefined, rej)),
     loadEnv(MODES.day.hdr),
   ]).then(async ([gltf]) => {
     car = gltf.scene;
@@ -947,6 +1001,7 @@
       o.castShadow = true;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const out = mats.map((m) => restyle(m, o)); o.material = Array.isArray(o.material) ? out : out[0];
+      if (!CAR.legacy) out.forEach((m) => { m.side = THREE.DoubleSide; });   // game models: many panels face inwards, draw both sides
     });
     const box = new THREE.Box3().setFromObject(car, true); const c = box.getCenter(new THREE.Vector3());
     car.position.set(-c.x, -box.min.y, -c.z); scene.add(car);
@@ -1211,9 +1266,23 @@
     paintUI(); animateTo(); idleTimer();
   });
   $('#cers').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.cer = CERAMICS.find((c) => c.id === b.dataset.id); paintUI(); });
-  $('#carSel').innerHTML = CARS.map((c) => `<option value="${c.id}"${c.id === CAR.id ? ' selected' : ''}>${c.name}</option>`).join('');
-  $('#carSel').addEventListener('change', (e) => {   // load the other car with the same build (colour, film, cover, ceramic, tint)
-    const next = findBy(CARS, e.target.value, CARS[0]); state.size = next.size; syncURL();
+  /* preview car: card + drawer of cars (switching reloads the car with the same build) */
+  const carThumb = (c) => `assets/cars/thumbs/${c.id}.webp?v=20261201b`;
+  const brand = (c) => c.name.split(' ')[0];
+  $("#carImg").src = carThumb(CAR); $('#carName').textContent = CAR.name; $('#carType').textContent = CAR.type;
+  $('#carsGrid').innerHTML = CARS.map((c) => `<button class="carpick-opt" type="button" role="listitem" data-car="${c.id}" aria-current="${c.id === CAR.id}">
+      <span class="carpick-opt__img"><img src="${carThumb(c)}" alt="" loading="lazy" width="720" height="300"></span>
+      <span class="mono">${brand(c)}</span><b>${c.name.slice(brand(c).length + 1)}</b><small>${c.type}</small>
+      <span class="carpick-opt__on" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.2 5 8.5l4.5-5"/></svg></span></button>`).join('');
+  const carsOpen = (on) => { $('#cars').hidden = !on; $('#carBtn').setAttribute('aria-expanded', on); if (on) ($('#carsGrid [aria-current="true"]') || $('#carsClose')).focus(); else $('#carBtn').focus(); };
+  $('#carBtn').addEventListener('click', () => carsOpen(true));
+  $('#carsClose').addEventListener('click', () => carsOpen(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cars').hidden) carsOpen(false); });
+  $('#carsGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-car]'); if (!b) return;
+    if (b.dataset.car === CAR.id) return carsOpen(false);
+    const next = findBy(CARS, b.dataset.car, CARS[0]); state.size = next.size; syncURL();
+    $('#cars').hidden = true; document.getElementById('loader').classList.remove('is-done');
     const u = new URL(location.href); u.searchParams.set('car', next.id); u.searchParams.set('size', next.size); location.replace(u);
   });
   $('#sizeSel').addEventListener('change', (e) => { state.size = e.target.value; paintUI(); toast(`Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`); });
