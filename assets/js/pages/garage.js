@@ -12,6 +12,7 @@
   // declared up here: the guest tracker (?ref=) renders before the client-portal section below runs
   const STAGE_INFO = ['Your slot is confirmed', 'Walk-around, photos and keys handed over', 'Paint-depth readings and swirl-light check', 'Foam, iron-fallout, tar and clay', 'Staged machine polishing', 'Film or coating laid panel by panel', 'Left to cure in a controlled bay', 'Studio-light inspection, every panel', 'Washed, signed off and ready for you'];
   const qs = new URLSearchParams(location.search);
+  if (qs.get('d')) S.importSnap(qs.get('d'));   // tracker links carry the latest booking snapshot
   const refQ = (qs.get('ref') || '').trim().toUpperCase();
   let me = S.session();
 
@@ -611,7 +612,7 @@
         return;
       }
       const owner = A.user(b.user);
-      v.innerHTML = `<div class="ph"><div><span class="plabel"><span class="n">${esc(b.ref)}</span> / Live build tracker</span><h1>Hi ${esc(first(owner.name))}, here’s your <span class="serif-o">${esc(A.veh(b.vehicle).model || 'car')}.</span></h1><p>This page updates by itself the moment the team posts a new stage or photo. Sign in to see quotes, invoices and your warranty.</p></div><div class="ph__r"><a class="btn" href="${S.waLink(`Hi Argentum, a question about ${b.ref}.`)}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp the workshop</a></div></div>` + trackerCore(b, { guest: true });
+      v.innerHTML = `<div class="ph"><div><span class="plabel"><span class="n">${esc(b.ref)}</span> / Live build tracker</span><h1>Hi ${esc(first(owner.name))}, here’s your <span class="serif-o">${esc(A.veh(b.vehicle).model || 'car')}.</span></h1><p>Every WhatsApp update from the workshop includes a fresh link to this page with the latest stage. Sign in to see quotes, invoices and your warranty.</p></div><div class="ph__r"><a class="btn" href="${S.waLink(`Hi Argentum, a question about ${b.ref}.`)}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp the workshop</a></div></div>` + trackerCore(b, { guest: true });
       A.armGauges(v); tick();
     };
     draw();

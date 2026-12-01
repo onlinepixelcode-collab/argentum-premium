@@ -325,7 +325,8 @@
     if (n === 5) {
       if (st.contact.name.trim().length < 2) return fail('Add your full name.', $('#name'));
       if (st.contact.mobile.replace(/\D/g, '').length < 9) return fail('Add a valid mobile number.', $('#mobile'));
-      if (st.contact.email && !/^\S+@\S+\.\S+$/.test(st.contact.email)) return fail('Check your email address.', $('#email'));
+      if (!st.contact.email) return fail('Add your email so we can send your booking confirmation.', $('#email'));
+      if (!/^\S+@\S+\.\S+$/.test(st.contact.email)) return fail('Check your email address.', $('#email'));
       if (st.account && !S.session() && (($('#pw').value || '').length < 6)) return fail('Choose a password of at least 6 characters.', $('#pw'));
       if (st.account && !st.contact.email) return fail('Add an email to create your account.', $('#email'));
     }
@@ -406,6 +407,7 @@
     confirmed = true;
     try { localStorage.removeItem(DRAFT); } catch (er) {}
     success(b, via);
+    S.emailBooking(b).then((r) => { const n = $('#okMail'); if (n) n.innerHTML = r.ok ? `Confirmation emailed to <b>${esc(st.contact.email)}</b>. The workshop has your booking.` : 'Your booking is saved. If the confirmation email doesn’t arrive, send it to the workshop on WhatsApp below.'; });
   });
 
   function success(b, via) {
@@ -431,18 +433,19 @@
         <div class="bk-ok2__ref"><span>Booking reference</span><b>${b.ref}</b><button type="button" class="bk-ok2__copy" id="okCopy" aria-label="Copy booking reference">Copy</button></div>
         <dl class="bk-ok2__rows">${rows.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl>
         <div class="bk-ok2__btns">
-          <a class="btn btn--primary btn--lg" href="my-garage.html?ref=${b.ref}">Track it in My Garage</a>
+          <a class="btn btn--primary btn--lg" href="${S.trackLink(b)}">Track it in My Garage</a>
           <a class="btn btn--lg bk-ok2__home" href="index.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Back to home</a>
         </div>
+        <p class="bk-ok2__mail" id="okMail" aria-live="polite">Sending your confirmation email…</p>
+        <a class="btn btn--lg btn--wa bk-ok2__wa" href="${S.waLink(S.waToWorkshop(b))}" target="_blank" rel="noopener">Send my booking to Argentum on WhatsApp</a>
         <div class="bk-ok2__more">
-          ${via.includes('whatsapp') ? `<a href="${S.waLink(wa, st.contact.mobile)}" target="_blank" rel="noopener">Send to my WhatsApp</a>` : ''}
-          ${via.includes('email') ? `<a href="email.html?ref=${b.ref}" target="_blank" rel="noopener">View email confirmation</a>` : ''}
+          ${via.includes('whatsapp') ? `<a href="${S.waLink(wa, st.contact.mobile)}" target="_blank" rel="noopener">Send a copy to my WhatsApp</a>` : ''}
           <span class="bk-ok2__cal">Add to calendar: <a href="${cal.google}" target="_blank" rel="noopener">Google</a> · <a href="${cal.ics}" download="argentum-${b.ref}.ics">Apple</a> · <a href="${cal.outlook}" target="_blank" rel="noopener">Outlook</a></span>
         </div>
         <ol class="bk-ok2__next" aria-label="What happens next">
-          <li><b>Reminders</b><span>24 hours and 2 hours before drop-off</span></li>
+          <li><b>Confirmation</b><span>By email now, and the workshop confirms on WhatsApp</span></li>
           <li><b>Drop-off</b><span>Walk-around inspection with you</span></li>
-          <li><b>Live updates</b><span>Every stage in My Garage</span></li>
+          <li><b>Live updates</b><span>A WhatsApp with a tracker link at every stage</span></li>
         </ol>
       </div>`;
     const ok = $('#ok'); ok.hidden = false; document.body.classList.add('is-booked');

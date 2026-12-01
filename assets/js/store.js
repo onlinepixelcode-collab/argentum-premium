@@ -213,7 +213,62 @@
     /* ---------- templates ---------- */
     fmtDate(dateStr, opts) { if (!dateStr) return ''; return parse(dateStr).toLocaleDateString('en-ZA', opts || { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); },
     slotTime(slot) { return slot === 'afternoon' ? '13:00' : '08:00'; },
-    trackLink(b) { const base = location.origin + location.pathname.replace(/[^/]*$/, ''); return `${base}my-garage.html?ref=${b.ref}`; },
+    /* A booking snapshot travels inside links (email, WhatsApp), so the workshop's
+       dashboard and the client's tracker show it on any device. WordPress replaces this. */
+    snap(b) {
+      const u = S.find('users', b.user) || {}; const v = S.find('vehicles', b.vehicle) || {};
+      const ups = db.updates.filter((x) => x.booking === b.id).sort((a, c) => a.at - c.at).slice(-12).map((x) => [x.stage, x.at, x.by || '', String(x.note || '').slice(0, 220)]);
+      const o = { r: b.ref, s: b.stage || 0, st: b.status, d: b.date, sl: b.slot, dy: b.days, p: b.pkg, sv: b.service, a: b.addons || [], t: b.total || 0, f: !!b.from, n: String(b.notes || '').slice(0, 500), src: b.source || '', cr: b.created, cv: b.courtesy || null,
+        u: { n: u.name || '', m: u.mobile || '', e: u.email || '' }, v: { mk: v.make || '', md: v.model || '', y: v.year || '', c: v.colour || '', g: v.reg || '', z: v.size || 'sedan' }, up: ups };
+      return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    },
+    importSnap(str) {
+      let o; try { o = JSON.parse(decodeURIComponent(escape(atob(String(str).replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; }
+      if (!o || !/^ARG-[A-Z0-9]{5}$/.test(o.r || '')) return null;
+      let b = S.bookingByRef(o.r);
+      let user = (b && S.find('users', b.user)) || (o.u.m && S.userByContact(o.u.m)) || (o.u.e && S.userByContact(o.u.e));
+      if (!user) { user = { id: uid('us'), role: 'client', name: o.u.n || 'Client', email: o.u.e || '', mobile: o.u.m || '', pw: hash(Math.random()), prefs: { whatsapp: true, email: !!o.u.e, push: false }, created: iso(today()), tags: [], imported: true }; db.users.push(user); }
+      let veh = b && S.find('vehicles', b.vehicle);
+      if (!veh) { veh = { id: uid('ve'), owner: user.id, make: o.v.mk, model: o.v.md, year: o.v.y, colour: o.v.c, reg: o.v.g, size: o.v.z }; db.vehicles.push(veh); }
+      const fresh = !b;
+      if (!b) { b = { id: uid('bo'), ref: o.r, user: user.id, vehicle: veh.id, bay: null, tech: null, createdAt: Date.now() }; db.bookings.push(b); }
+      const newer = fresh || (o.s || 0) >= (b.stage || 0);
+      if (newer) Object.assign(b, { stage: o.s || 0, status: o.st || 'confirmed', date: o.d, slot: o.sl, days: o.dy || 1, pkg: o.p, service: o.sv, addons: o.a || [], total: o.t || 0, from: !!o.f, source: o.src || 'Website', created: o.cr || iso(today()), courtesy: o.cv || null });
+      if (fresh || (!b.notes && o.n)) b.notes = o.n || '';
+      (o.up || []).forEach(([stage, at, by, note]) => { if (!db.updates.some((x) => x.booking === b.id && x.stage === stage && Math.abs(x.at - at) < 1000)) db.updates.push({ id: uid('up'), booking: b.id, stage, at, by, note, photo: null }); });
+      if (fresh) S.log(`Booking ${b.ref} added from a link (${user.name})`);
+      save(false, { type: fresh ? 'booking:new' : 'stage', id: b.id, ref: b.ref, stage: b.stage });
+      return b;
+    },
+    siteBase() { return location.origin + location.pathname.replace(/[^/]*$/, '').replace(/wrap-ppf-studio\/$/, ''); },
+    trackLink(b) { return `${S.siteBase()}my-garage.html?ref=${b.ref}&d=${S.snap(b)}`; },
+    dashLink(b) { return `${S.siteBase()}command-centre.html#import=${S.snap(b)}`; },
+    /* Booking emails: the workshop gets every booking, the client gets a confirmation.
+       Sent through FormSubmit (no account needed; the workshop inbox confirms once on the first booking). */
+    emailBooking(b) {
+      const u = S.find('users', b.user) || {}; const v = S.find('vehicles', b.vehicle) || {}; const P = AG.pkg(b.pkg) || {};
+      const adds = (b.addons || []).map((a) => (AG.addon(a) || {}).name).filter(Boolean).join(', ');
+      const total = b.total ? (b.from ? 'From ' : '') + AG.fmt(b.total) + (b.from ? ' (final quote after inspection)' : '') : 'Quoted after inspection';
+      const when = `${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}`;
+      const body = { _subject: `New booking ${b.ref} · ${u.name || ''} · ${P.name || ''}`, _template: 'table', _captcha: 'false',
+        Reference: b.ref, Client: u.name || '', Mobile: u.mobile || '', Email: u.email || '', Vehicle: [v.year, v.make, v.model].filter(Boolean).join(' ') + (v.reg ? ` · ${v.reg}` : '') + (v.colour ? ` · ${v.colour}` : ''),
+        Size: (AG.SIZES.find((z) => z.id === v.size) || {}).label || '', Package: P.name || '', 'Add-ons': adds || 'None', 'Drop-off': when, Estimate: total,
+        'Courtesy car': b.courtesy ? ((AG.FLEET.find((f) => f.id === b.courtesy) || {}).name || 'Requested') : 'No', Notes: b.notes || '',
+        'Add to the dashboard': S.dashLink(b), 'Client tracker': S.trackLink(b) };
+      if (u.email) {
+        body.email = u.email; body._replyto = u.email;
+        body._autoresponse = `Hi ${(u.name || '').split(' ')[0] || 'there'}, thank you for booking with Argentum Bespoke Motorworks. Your reservation is confirmed.\n\nReference: ${b.ref}\nVehicle: ${[v.make, v.model].filter(Boolean).join(' ')}\nService: ${P.name || ''}${adds ? ' + ' + adds : ''}\nDrop-off: ${when}\nEstimate: ${total}\n\nWorkshop: ${AG.BIZ.address}\nTrack your car: ${S.trackLink(b)}\n\nNeed to change anything? WhatsApp ${AG.BIZ.whatsapp} or call ${AG.BIZ.phone}.\n\nArgentum Bespoke Motorworks`;
+      }
+      return fetch(`https://formsubmit.co/ajax/${AG.BIZ.email}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+        .then((r) => r.json()).then((j) => { const ok = j && (j.success === true || j.success === 'true'); S.log(ok ? `Booking email sent for ${b.ref}` : `Booking email for ${b.ref} needs attention: ${(j && j.message) || 'unknown'}`); return { ok, message: j && j.message }; })
+        .catch(() => { S.log(`Booking email for ${b.ref} could not be sent (offline?)`); return { ok: false }; });
+    },
+    /* the client's message to the workshop's business WhatsApp */
+    waToWorkshop(b) {
+      const u = S.find('users', b.user) || {}; const v = S.find('vehicles', b.vehicle) || {}; const P = AG.pkg(b.pkg) || {};
+      const adds = (b.addons || []).map((a) => (AG.addon(a) || {}).name).filter(Boolean);
+      return `Hi Argentum, I have just booked online.\nRef: ${b.ref}\nName: ${u.name || ''}\nVehicle: ${[v.year, v.make, v.model].filter(Boolean).join(' ')}${v.reg ? ' (' + v.reg + ')' : ''}\nService: ${P.name || ''}${adds.length ? ' + ' + adds.join(', ') : ''}\nDrop-off: ${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}\n\nWorkshop dashboard link: ${S.dashLink(b)}`;
+    },
     waText(b, kind) {
       const u = S.find('users', b.user) || {}; const v = S.find('vehicles', b.vehicle) || {}; const P = AG.pkg(b.pkg) || {};
       const adds = (b.addons || []).map((a) => (AG.addon(a) || {}).name).filter(Boolean);

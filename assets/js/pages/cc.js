@@ -14,6 +14,13 @@
   let me = S.session();
   if (!me || me.role === 'client') { location.replace('login.html?next=' + encodeURIComponent('command-centre.html' + location.hash)); return; }
   A.pin(me);
+  let imported = null;
+  if (/^#import=/.test(location.hash)) { imported = S.importSnap(location.hash.slice(8)); history.replaceState(null, '', 'command-centre.html#bookings'); }
+  addEventListener('hashchange', () => {   // a booking link opened while the dashboard is already open
+    if (!/^#import=/.test(location.hash)) return;
+    const bk = S.importSnap(location.hash.slice(8)); history.replaceState(null, '', 'command-centre.html#bookings');
+    if (bk) setTimeout(() => { A.toast(`${bk.ref} is on the dashboard`, 'Added from the booking link.'); openBooking(bk.id); }, 300); else A.toast('That booking link is incomplete', 'Ask the client to send it again.');
+  });
   const isAdmin = () => (S.session() || me).role === 'admin';
 
   /* ---------- date + money helpers ---------- */
@@ -70,6 +77,8 @@
   const view = app.view;
   const clk = () => { const n = new Date(); const el = $('#clk'); if (el) el.innerHTML = `<b>${n.toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</b> <span>${n.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short' })}</span>`; };
   clk(); setInterval(clk, 1000);
+  if (imported) setTimeout(() => { A.toast(`${imported.ref} is on the dashboard`, 'Added from the booking link.'); openBooking(imported.id); }, 400);
+  else if (location.hash === '#import=' || /^#import/.test(location.hash)) A.toast('That booking link is incomplete', 'Ask the client to send it again.');
 
   function badges() {
     A.badge('inbox', S.where('threads', (t) => t.unread).length);
@@ -140,7 +149,8 @@
     const hr = new Date().getHours();
     return head('01', 'Dashboard', `${hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening'}, <span class="serif-o">${esc(first(me.name))}.</span>`, `${A.fmtD(t, { weekday: 'long', day: 'numeric', month: 'long' })} · ${studio.length} cars in the workshop · ${drops.length} drop-off${drops.length === 1 ? '' : 's'} and ${colls.length} collection${colls.length === 1 ? '' : 's'} today`,
       `<button class="btn btn--primary" type="button" data-act="bookin">${ic('plus', 16)} Book a car in</button><a class="btn" href="#board">${ic('board', 16)} Job board</a><a class="btn" href="#calendar">${ic('cal', 16)} Calendar</a>`)
-      + `<div class="pg pg--4">
+      + onSite(all, t)
+      + `<div class="pg pg--4 mt-2">
         ${kpi('Revenue today', 'bolt', k(revBetween(t, t)), `${drops.length} drop-off${drops.length === 1 ? '' : 's'} booked`)}
         ${kpi('This week', 'cal', k(revBetween(mon, addD(mon, 6))), `${A.fmtD(mon, { weekday: 'short', day: 'numeric', month: 'short' })} – ${A.fmtD(addD(mon, 6), { weekday: 'short', day: 'numeric', month: 'short' })}`)}
         ${kpi('This month', 'chart', k(revBetween(mStart, mEnd)), `${U.parse(t).toLocaleDateString('en-ZA', { month: 'long' })} bookings`, 'kpi--hi', spark(dayRev))}
@@ -171,6 +181,22 @@
         <div class="pc"><div class="pc__hd"><h3>Live activity</h3><a href="#activity">All</a></div><div class="feed">${feed.map((f, i) => `<div class="feed__i ${Date.now() - f.at < 6e5 ? 'is-new' : ''}"><i></i><span>${esc(f.what)}<small>${esc(f.who)}</small></span><time>${A.ago(f.at)}</time></div>`).join('')}</div></div>
       </div>`;
   };
+  /* cars physically at the workshop: in progress, ready, and today's drop-offs and walk-ins */
+  function onSite(all, t) {
+    const cars = all.filter((b) => A.active(b) || b.status === 'ready' || (b.date === t && ['confirmed', 'pending'].includes(b.status)))
+      .sort((a, c) => (c.source === 'Walk-in') - (a.source === 'Walk-in') || (c.stage || 0) - (a.stage || 0));
+    const row = (b) => { const v = A.veh(b.vehicle), u = A.user(b.user); const s = A.active(b) ? b.stage || 0 : 0;
+      return `<div class="rowi" style="align-items:center"><div class="thumb"><img src="${esc(A.vphoto(v))}" alt=""></div>
+        <div class="rowi__m"><b>${esc(A.vname(b.vehicle))}${v.reg ? ` <span class="pmuted">· ${esc(v.reg)}</span>` : ''}${b.source === 'Walk-in' ? ' <span class="tagc tagc--o">Walk-in</span>' : ''}</b>
+          <span>${esc(u.name || 'Client')} · ${esc(u.mobile || '')} · ${esc(A.pkgName(b.pkg))}</span>
+          <span>${b.status === 'ready' ? 'Ready for collection' : s ? `Stage ${s + 1}/${STAGES.length} · ${esc(STAGES[s])}` : `Arriving ${S.slotTime(b.slot)} · not checked in`}${b.bay ? ' · ' + esc(b.bay) : ''}${b.tech ? ' · ' + esc(first(A.user(b.tech).name)) : ''}</span></div>
+        <div class="rowi__r" style="gap:6px">${!b.checkin && ['confirmed', 'pending'].includes(b.status) ? `<a class="btn btn--xs" href="#checkin/${b.id}">${ic('clip', 14)} Check in</a>` : ''}
+          <button class="picon picon--sm" data-act="jobcard" data-id="${b.id}" title="Job card" aria-label="Job card for ${esc(b.ref)}">${ic('print', 14)}</button>
+          ${u.mobile ? `<button class="picon picon--sm" data-act="tracker" data-id="${b.id}" title="Send the tracker to the client" aria-label="Send tracker to ${esc(u.name || 'client')}">${A.waIcon(14)}</button>` : ''}
+          <button class="picon picon--sm" data-act="open" data-id="${b.id}" title="Open" aria-label="Open ${esc(b.ref)}">${ic('arrow', 14)}</button></div></div>`; };
+    return `<div class="pc mt-2"><div class="pc__hd"><h3>Cars on site <small>${cars.length} today · walk-ins first</small></h3><button class="btn btn--xs btn--primary" type="button" data-act="bookin">${ic('plus', 14)} Add a walk-in</button></div>
+      ${cars.length ? `<div class="rows">${cars.map(row).join('')}</div>` : `<div class="empty-s"><b>No cars on site</b>When a client walks in, press <em>Add a walk-in</em>: their details, vehicle and the work go on the board, and they get a WhatsApp with a live tracker.</div>`}</div>`;
+  }
   function rowB(b) {
     return `<button class="rowi" data-act="open" data-id="${b.id}"><div class="thumb"><img src="${esc(A.vphoto(A.veh(b.vehicle)))}" alt=""></div><div class="rowi__m"><b>${esc(A.vname(b.vehicle))}</b><span>${esc(cname(b.user))} · ${esc(A.pkgName(b.pkg))}</span></div><div class="rowi__r">${A.pill(b.status)}</div></button>`;
   }
@@ -448,6 +474,7 @@
             ${!inv && b.status !== 'cancelled' ? `<button class="btn btn--sm btn--block" data-x="invoice">${ic('file', 14)} Raise invoice</button>` : ''}
             <a class="btn btn--sm btn--block" href="my-garage.html?ref=${esc(b.ref)}" target="_blank" rel="noopener">${ic('track', 14)} Open client tracker</a>
             <button class="btn btn--sm btn--block" data-x="jobcard">${ic('print', 14)} Job card (print / PDF)</button>
+            ${u.mobile ? `<button class="btn btn--sm btn--block btn--wa" data-x="tracker">${A.waIcon(14)} Send tracker to client</button>` : ''}
             <button class="btn btn--sm btn--block" data-x="copy">${ic('copy', 14)} Copy tracking link</button>
             ${!['cancelled', 'collected'].includes(b.status) ? `<button class="btn btn--sm btn--block btn--danger" data-x="cancel">Cancel booking</button>` : ''}
           </div></div></div></div>`,
@@ -463,6 +490,7 @@
           }
           if (a === 'approve') { S.setBooking(b.id, { status: 'confirmed' }, `${me.name} approved ${b.ref}`); S.queue('whatsapp', S.find('bookings', b.id), 'confirmation'); S.setBooking(b.id, {}); close(); if (u.mobile) waOpen(S.waText(S.find('bookings', b.id)), u.mobile); A.toast('Approved', u.mobile ? `WhatsApp opened with ${first(u.name)}’s confirmation.` : 'Booking confirmed.'); }
           if (a === 'jobcard') { jobCard(b.id); }
+          if (a === 'tracker') { sendTracker(b.id); }
           if (a === 'job') { close(); moveDialog(b.id, 1); }
           if (a === 'ready') { close(); moveDialog(b.id, LAST); }
           if (a === 'collect') { close(); collect(b.id); }
@@ -481,7 +509,7 @@
     const pk = AG.allPackages(); const t = T();
     const opt = (v, l, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(l)}</option>`;
     A.modal({
-      title: 'Book a car <span class="serif-o">in</span>', label: 'Walk-in or phone booking', wide: true,
+      title: 'Book a car <span class="serif-o">in</span>', label: 'Walk-in, phone or WhatsApp booking', wide: true,
       html: `<form class="pf" id="biForm" novalidate>
         <p class="plabel"><span class="n">01</span> Client</p>
         <div class="pf pf--3"><label class="field"><span>Full name *</span><input class="input" name="name" autocomplete="off" placeholder="First and last name"></label>
@@ -569,6 +597,12 @@
       <table><tbody>${STAGES.map((n, i) => `<tr><td style="width:24px">${i <= (b.stage || 0) && A.active(b) ? '✔' : '☐'}</td><td>${String(i + 1).padStart(2, '0')} ${esc(n)}</td><td style="width:30%">Initials ________</td></tr>`).join('')}</tbody></table>
       <div style="display:flex;gap:30px;margin-top:26px;font-size:12px"><div style="flex:1">Technician sign-off<br><br>______________________________</div><div style="flex:1">Quality check<br><br>______________________________</div><div style="flex:1">Client collection<br><br>______________________________</div></div>
     </div>`;
+  }
+  function sendTracker(id) {
+    const b = S.find('bookings', id); if (!b) return; const u = A.user(b.user); if (!u.mobile) return A.toast('No mobile on file', 'Add the client’s mobile number first.');
+    const s = A.active(b) ? STAGES[b.stage || 0] : b.status === 'ready' ? 'Ready for collection' : 'Booked';
+    waOpen(`Hi ${first(u.name)}, follow your ${A.vname(b.vehicle)} live at Argentum Bespoke Motorworks.\nRef: ${b.ref}\nNow: ${s}\n\nYour tracker (the vehicle, the work and every update): ${S.trackLink(b)}`, u.mobile);
+    S.log(`${me.name} sent the tracker for ${b.ref} to ${u.name}`);
   }
   function jobCard(id) { const b = S.find('bookings', id); if (!b) return; A.printHTML(jobCardHTML(b)); S.log(`${me.name} printed the job card for ${b.ref}`); }
   function jobCards() {
@@ -975,6 +1009,7 @@
       case 'bookin': return bookIn();
       case 'jobcard': return jobCard(id);
       case 'jobcards': return jobCards();
+      case 'tracker': return sendTracker(id);
       case 'snap': return snapDialog(id);
       case 'collect': return collect(id);
       case 'calview': st.cal.view = id; return render('calendar');
