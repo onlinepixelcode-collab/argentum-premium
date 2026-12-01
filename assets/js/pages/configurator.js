@@ -95,7 +95,6 @@ const COVERAGE = [
   { id: 'none', name: 'No PPF', sub: 'Colour change only', panels: [] },
   { id: 'quarter', name: 'Quarter front', pkg: 'ppf-quarter', panels: ['bonnet-edge', 'bumper', 'mirrors', 'headlights'] },
   { id: 'front', name: 'Full front', pkg: 'ppf-full-front', panels: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights'] },
-  { id: 'track', name: 'Track pack', pkg: 'ppf-full-front', extra: 1, panels: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights', 'pillars', 'sills', 'arches'] },
   { id: 'full', name: 'Full body', pkg: 'ppf-full-body', panels: ['full', 'headlights'] },
 ];
 COVERAGE.forEach((c) => { if (!c.sub) c.sub = c.id === 'full' ? 'Every painted panel, door cups and sills' : c.panels.map((p) => panel(p).name).join(', '); });

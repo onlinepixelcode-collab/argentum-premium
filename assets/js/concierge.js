@@ -123,7 +123,7 @@
   async function welcome() {
     const u = S.session();
     await bot(`Welcome to Argentum${u && u.role === 'client' ? ', ' + esc(u.name.split(' ')[0]) : ''}. What are we protecting today?`, 200);
-    chips(['Reserve a slot', 'Which protection is right for me?', 'PPF vs Ceramic', 'Get a quote', 'Track my car', 'Studio hours & directions']);
+    chips(['Reserve a slot', 'Which protection is right for me?', 'PPF vs Ceramic', 'Get a quote', 'Track my car', 'Workshop hours & directions']);
   }
 
   /* ---------- router ---------- */
@@ -150,7 +150,7 @@
     if (/ceramic|coat/.test(low)) { await bot(`Our ceramic range: Deluxe ${H(5175)}, Premier ${H(10350)}, Diamond Base ${H(13225)} and Platinum Base ${H(16100)}. Want me to match one to your car?`); return chips(['Which protection is right for me?', 'Get a quote']); }
     if (/wrap|vinyl|colour|color/.test(low)) { await bot(`Premium vinyl wraps start from ${H(41975)} for a full colour change, in gloss, satin or matte. Try finishes on a real car in the <a class="link-u" href="wrap-studio.html">Wrap Studio</a>.`); return chips(['Get a quote', 'Reserve a slot']); }
     if (/hi|hello|hey|howzit|sawubona|morning|afternoon/.test(low)) { await bot('Hello! How can I help with your vehicle today?'); return chips(['Reserve a slot', 'Get a quote', 'Track my car']); }
-    if (/thank/.test(low)) { await bot('A pleasure. Anything else I can do for you?'); return chips(['Reserve a slot', 'Studio hours & directions']); }
+    if (/thank/.test(low)) { await bot('A pleasure. Anything else I can do for you?'); return chips(['Reserve a slot', 'Workshop hours & directions']); }
     // FAQ fallback
     const words = low.split(/\W+/).filter((w) => w.length > 3);
     const best = AG.FAQS.map((f) => ({ f, s: words.filter((w) => (f.q + ' ' + f.a).toLowerCase().includes(w)).length })).sort((a, b) => b.s - a.s)[0];
@@ -336,7 +336,7 @@
       ${(d.via || []).includes('email') ? `<a class="btn btn--sm ${(d.via || []).includes('whatsapp') ? '' : 'btn--primary'}" href="email.html?ref=${b.ref}" target="_blank" rel="noopener">View premium email</a>` : ''}
       <a class="btn btn--sm" href="my-garage.html?ref=${b.ref}">Track live</a></div>
       <div class="row mt-2 tiny"><span class="muted">Add to calendar:</span><a class="link-u" href="${links.google}" target="_blank" rel="noopener">Google</a><a class="link-u" href="${links.ics}" download="argentum-${b.ref}.ics">Apple</a><a class="link-u" href="${links.outlook}" target="_blank" rel="noopener">Outlook</a></div>`);
-    chips(['Studio hours & directions', 'Aftercare advice']);
+    chips(['Workshop hours & directions', 'Aftercare advice']);
   }
 
   /* ---------- track ---------- */

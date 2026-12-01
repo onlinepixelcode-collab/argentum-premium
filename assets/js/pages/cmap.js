@@ -33,7 +33,6 @@
       packages: [
         { id: 'quarter', n: 'Quarter front', pkg: 'ppf-quarter', img: C + 'pkg-quarter.jpg', zones: ['edge', 'bumper', 'mirrors', 'headlights'] },
         { id: 'front', n: 'Full front', pkg: 'ppf-full-front', img: C + 'pkg-front.jpg', zones: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights'] },
-        { id: 'track', n: 'Track pack', pkg: 'ppf-full-front', extra: true, img: C + 'pkg-track.jpg', zones: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights', 'pillars', 'sills', 'arches'] },
         { id: 'full', n: 'Full body', pkg: 'ppf-full-body', img: C + 'ppf-full.jpg', zones: ['full', 'headlights'] },
       ],
       start: 'front', sizes: true, service: 'ppf',

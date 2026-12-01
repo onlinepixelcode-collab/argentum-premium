@@ -141,6 +141,12 @@
   .carcard__cta { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 12px/1 var(--f-ui); white-space: nowrap; }
   .carcard__cta svg { width: 11px; height: 11px; }
   .drawer--cars { width: min(560px, calc(100% - 24px)); }
+  .carload { position: fixed; z-index: 7; left: var(--carload-x, 50%); top: 50%; transform: translate(-50%, -50%); display: grid; gap: 6px; min-width: 220px; padding: 14px 18px 16px; border-radius: 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; pointer-events: none; }
+  .carload[hidden] { display: none; }
+  .carload span { font: 400 10px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .carload b { font: 500 16px/1.2 var(--f-head); letter-spacing: -.02em; color: var(--ink); }
+  .carload em { display: block; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .carload i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .drawer--cars .note { margin: 0; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
   .cars-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 18px; align-content: start; }
   .carpick-opt { display: grid; gap: 2px; padding: 10px 10px 12px; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; position: relative; transition: border-color .3s var(--ease), transform .2s var(--ease), box-shadow .3s var(--ease); }
@@ -459,6 +465,7 @@
     <p class="note">Builds are saved on this device so you can carry on later.</p>
   </aside>
 
+  <div class="carload" id="carLoad" role="status" aria-live="polite" hidden><span>Loading</span><b>Car</b><em><i></i></em></div>
   <aside class="drawer drawer--cars" id="cars" aria-label="Choose a preview car" hidden>
     <div class="drawer__head"><div><span class="mono">Preview car</span><b>Choose your car</b></div><button class="x" type="button" id="carsClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="cars-grid" id="carsGrid" role="list"></div>
@@ -652,7 +659,7 @@
   /* Preview cars. L = measured landmarks in metres (nose +z): front axle z, rear axle z, wheel radius, body half width,
      bonnet front z, bonnet height, windscreen base z, windscreen top-back z, windscreen top y, windscreen half width */
   const CARS = [
-    { id: 'p1', name: 'McLaren P1', type: 'Hypercar', file: 'assets/p1.glb', size: 'sedan', legacy: true },
+    { id: 'p1', name: 'McLaren P1', type: 'Hypercar', file: 'assets/p1.glb', size: 'sedan', legacy: true, flare: [.7, .6, 1.8] },
     { id: 'mc', name: 'McLaren 750S', type: 'Supercar', file: 'assets/cars/mc.glb', size: 'sedan', L: [1.211, -1.464, 0.351, 0.967, 2.03, 0.713, 1.384, 0.384, 1.21, 0.822], flare: [0.614, 0.509, 1.979] },
     { id: 'm4', name: 'BMW M4 Competition', type: 'Coupé', file: 'assets/cars/m4.glb', size: 'sedan', L: [1.54, -1.324, 0.348, 0.946, 2.265, 1.042, 0.872, 0.175, 1.342, 0.689], flare: [0.591, 0.697, 2.146] },
     { id: 'csl', name: 'BMW M4 CSL', type: 'Track coupé', file: 'assets/cars/csl.glb', size: 'sedan', L: [1.529, -1.326, 0.336, 0.954, 2.269, 0.95, 0.874, 0.14, 1.244, 0.675], flare: [0.601, 0.604, 2.151] },
@@ -662,7 +669,7 @@
     { id: 'a6', name: 'Audi A6 Sedan', type: 'Executive saloon', file: 'assets/cars/a6.glb', size: 'sedan', L: [1.552, -1.375, 0.367, 0.947, 2.327, 0.924, 1.211, 0.211, 1.392, 0.795], flare: [0.757, 0.849, 2.278] },
     { id: 's3', name: 'Audi S3 Sportback', type: 'Hatchback', file: 'assets/cars/s3.glb', size: 'hatch', rimTint: '#6c6f74', L: [1.261, -1.372, 0.326, 0.897, 1.623, 1.025, 0.795, 0.284, 1.303, 0.65], flare: [0.573, 0.678, 1.976] },
   ];
-  const CAR = findBy(CARS, q.get('car'), CARS[0]);
+  let CAR = findBy(CARS, q.get('car'), CARS[0]);
   const state = {
     wrap: findBy(WRAPS, q.get('wrap'), WRAPS.find((w) => w.id === 'satin-black')),
     finish: null,
@@ -991,33 +998,60 @@
     if (n === 'matte_black' || n === 'plastics' || n.startsWith('grid')) return new THREE.MeshStandardMaterial({ color: '#0c0c0d', map: tex(m), roughness: .7 });
     return new THREE.MeshStandardMaterial({ color: m.color || new THREE.Color('#222'), map: tex(m), normalMap: m.normalMap || null, roughness: Math.min(.9, Math.max(.35, m.roughness ?? .6)), metalness: Math.min(.6, m.metalness ?? 0) });
   }
-  Promise.all([
-    new Promise((res, rej) => loader.load(CAR.legacy ? CAR.file : CAR.file + '?v=20261201c', res, undefined, rej)),
-    loadEnv(MODES.day.hdr),
-  ]).then(async ([gltf]) => {
-    car = gltf.scene;
-    car.traverse((o) => {
+  const carURL = (c) => c.legacy ? c.file : c.file + '?v=20261201c';
+  const fetchCar = (c, onProg) => new Promise((res, rej) => loader.load(carURL(c), res, onProg, rej));
+  /* put a loaded car in the scene: restyle its materials, centre it, set the PPF landmarks, lights and framing */
+  function mountCar(gltf, def) {
+    Object.values(lights).forEach((a) => { a.length = 0; });
+    const side = def.legacy ? THREE.FrontSide : THREE.DoubleSide;   // game models: many panels face inwards, draw both sides
+    const next = gltf.scene;
+    next.traverse((o) => {
       if (!o.isMesh) return;
       o.castShadow = true;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       const out = mats.map((m) => restyle(m, o)); o.material = Array.isArray(o.material) ? out : out[0];
-      if (!CAR.legacy) out.forEach((m) => { m.side = THREE.DoubleSide; });   // game models: many panels face inwards, draw both sides
+      out.forEach((m) => { if (m.side !== side) { m.side = side; m.needsUpdate = true; } });
     });
-    const box = new THREE.Box3().setFromObject(car, true); const c = box.getCenter(new THREE.Vector3());
-    car.position.set(-c.x, -box.min.y, -c.z); scene.add(car);
-    if (!CAR.legacy) {   // landmarks were measured in Blender's frame: follow any recentring here
-      const d = car.position;
-      U.uL0.value.x += d.z; U.uL0.value.y += d.z; U.uL1.value.x += d.z; U.uL1.value.y += d.y; U.uL1.value.z += d.z; U.uL1.value.w += d.z; U.uL2.value.x += d.y;
-      if (CAR.flare) CAR.flare = [CAR.flare[0] + 0, CAR.flare[1] + d.y, CAR.flare[2] + d.z];
-    }
+    const box = new THREE.Box3().setFromObject(next, true); const c = box.getCenter(new THREE.Vector3());
+    next.position.set(-c.x, -box.min.y, -c.z);
+    const d = next.position, L = def.L || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   // landmarks were measured in Blender's frame: follow any recentring here
+    U.uCar.value = def.legacy ? 0 : 1;
+    U.uL0.value.set(L[0] + d.z, L[1] + d.z, L[2], L[3]); U.uL1.value.set(L[4] + d.z, L[5] + d.y, L[6] + d.z, L[7] + d.z); U.uL2.value.set(L[8] + d.y, L[9]);
+    if (car) { scene.remove(car); car.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.name && m.name.includes('~')) { Object.values(m).forEach((v) => { if (v && v.isTexture) v.dispose(); }); m.dispose(); } }); }); }
+    car = next; scene.add(car);
     box.setFromObject(car, true); box.getSize(carSize);
     blob.scale.set(carSize.x * 1.25, carSize.z * 1.12, 1);
-    if (CAR.flare) flares.forEach((f, i) => f.position.set((i ? 1 : -1) * CAR.flare[0], CAR.flare[1], CAR.flare[2]));
+    const fl = def.flare || [.7, .6, 1.8];
+    flares.forEach((f, i) => f.position.set((i ? 1 : -1) * fl[0], fl[1] + (def.legacy ? 0 : d.y), fl[2] + (def.legacy ? 0 : d.z)));
+    window.__car = { size: carSize.toArray().map((v) => +v.toFixed(3)) }; window.__dbg = { U, paint, scene, car, lights };
+  }
+  /* switch car in place: the old car stays on screen with a small loading tag until the new one is ready */
+  let carSwap = 0;
+  async function switchCar(id) {
+    const def = findBy(CARS, id, CARS[0]); if (def.id === CAR.id) return;
+    const ticket = ++carSwap, tag = $('#carLoad');
+    tag.querySelector('b').textContent = def.name; tag.querySelector('i').style.width = '0%'; tag.hidden = false;
+    try {
+      const gltf = await fetchCar(def, (e) => { if (e.total) tag.querySelector('i').style.width = Math.round(e.loaded / e.total * 100) + '%'; });
+      if (ticket !== carSwap) return;
+      CAR = def; mountCar(gltf, def);
+      state.size = def.size; arURL = null;
+      await setMode(state.mode);
+      applyNow(); paintUI(); frame(true); resize(); drawCarPicker();
+      toast(`${def.name} loaded. Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`);
+    } catch (err) { console.error(err); toast('That car could not load. Please try again.'); }
+    finally { if (ticket === carSwap) tag.hidden = true; }
+  }
+  Promise.all([
+    fetchCar(CAR),
+    loadEnv(MODES.day.hdr),
+  ]).then(async ([gltf]) => {
+    mountCar(gltf, CAR);
     await setMode('day');
     applyNow(); paintUI(); frame(true); resize();
     document.getElementById('loader').classList.add('is-done');
     window.__ready = true;
-    if (q.get('pdf') === '1' && !q.has('shot')) setTimeout(() => { goStep('summary'); makePDF(); }, 900); window.__car = { size: carSize.toArray().map((v) => +v.toFixed(3)) }; window.__dbg = { U, paint, scene, car, lights };
+    if (q.get('pdf') === '1' && !q.has('shot')) setTimeout(() => { goStep('summary'); makePDF(); }, 900);
     idleTimer();
   }).catch((err) => {
     console.error(err);
@@ -1052,7 +1086,7 @@
     const prev = lastFit; lastFit = dist;
     controls.minDistance = dist * .55; controls.maxDistance = dist * 1.7;
     const offY = h / 2 - (freeTop + freeBot) / 2, offX = side ? (w - freeW) / 2 : 0;
-    carCenterX = w / 2 - offX;
+    carCenterX = w / 2 - offX; root.style.setProperty("--carload-x", carCenterX + "px");
     camera.setViewOffset(w, h, offX, offY, w, h);
     controls.target.set(0, carSize.y * .42, 0);
     if (initial) camera.position.setFromSpherical(new THREE.Spherical(dist, view.pol, view.az)).add(controls.target);
@@ -1269,21 +1303,22 @@
   /* preview car: card + drawer of cars (switching reloads the car with the same build) */
   const carThumb = (c) => `assets/cars/thumbs/${c.id}.webp?v=20261201b`;
   const brand = (c) => c.name.split(' ')[0];
-  $("#carImg").src = carThumb(CAR); $('#carName').textContent = CAR.name; $('#carType').textContent = CAR.type;
-  $('#carsGrid').innerHTML = CARS.map((c) => `<button class="carpick-opt" type="button" role="listitem" data-car="${c.id}" aria-current="${c.id === CAR.id}">
+  function drawCarPicker() {
+    $('#carImg').src = carThumb(CAR); $('#carName').textContent = CAR.name; $('#carType').textContent = CAR.type;
+    $('#carsGrid').innerHTML = CARS.map((c) => `<button class="carpick-opt" type="button" role="listitem" data-car="${c.id}" aria-current="${c.id === CAR.id}">
       <span class="carpick-opt__img"><img src="${carThumb(c)}" alt="" loading="lazy" width="720" height="300"></span>
       <span class="mono">${brand(c)}</span><b>${c.name.slice(brand(c).length + 1)}</b><small>${c.type}</small>
       <span class="carpick-opt__on" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.2 5 8.5l4.5-5"/></svg></span></button>`).join('');
+  }
+  drawCarPicker();
   const carsOpen = (on) => { $('#cars').hidden = !on; $('#carBtn').setAttribute('aria-expanded', on); if (on) ($('#carsGrid [aria-current="true"]') || $('#carsClose')).focus(); else $('#carBtn').focus(); };
   $('#carBtn').addEventListener('click', () => carsOpen(true));
   $('#carsClose').addEventListener('click', () => carsOpen(false));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cars').hidden) carsOpen(false); });
   $('#carsGrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-car]'); if (!b) return;
-    if (b.dataset.car === CAR.id) return carsOpen(false);
-    const next = findBy(CARS, b.dataset.car, CARS[0]); state.size = next.size; syncURL();
-    $('#cars').hidden = true; document.getElementById('loader').classList.remove('is-done');
-    const u = new URL(location.href); u.searchParams.set('car', next.id); u.searchParams.set('size', next.size); location.replace(u);
+    carsOpen(false);
+    switchCar(b.dataset.car);
   });
   $('#sizeSel').addEventListener('change', (e) => { state.size = e.target.value; paintUI(); toast(`Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`); });
   $('#tints').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.tint = TINTS.find((t) => t.id === b.dataset.id); paintUI(); animateTo(); idleTimer(); });
@@ -1547,7 +1582,7 @@
   let arURL = null, arKey = '';
   const loadScript = (src, mod) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const sc = document.createElement('script'); sc.src = src; if (mod) sc.type = 'module'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
   async function buildGLB() {
-    const key = buildParams(); if (arURL && arKey === key) return arURL;
+    const key = CAR.id + buildParams(); if (arURL && arKey === key) return arURL;
     const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
     const prevHi = U.uHi.value; U.uHi.value = 0;
     const glb = await new GLTFExporter().parseAsync(car, { binary: true, onlyVisible: true, maxTextureSize: 1024 });
