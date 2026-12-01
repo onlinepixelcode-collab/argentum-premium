@@ -43,13 +43,13 @@
   };
 
   const NAV = [
-    ['services.html', 'Services'], ['configurator.html', 'Studio'], ['case-files.html', 'Portfolio'],
+    ['services.html', 'Services'], ['configurator.html', 'Workshop'], ['case-files.html', 'Portfolio'],
     ['studio.html', 'About'], ['pricing.html', 'Pricing'], ['contact.html', 'Contact'],
   ];
   const MENU = [
     ['index.html', 'Home', 'assets/photo/matte-side.jpg'],
     ['services.html', 'Services', 'assets/photo/ppf-film.jpg'],
-    ['configurator.html', 'The Studio', 'assets/studio/argentum-orange.jpg'],
+    ['configurator.html', 'The Workshop', 'assets/studio/argentum-orange.jpg'],
     ['case-files.html', 'Portfolio', 'assets/img/x5-black.jpg'],
     ['studio.html', 'About Argentum', 'assets/photo/about-hero.jpg'],
     ['pricing.html', 'Pricing', 'assets/photo/beading-black.jpg'],
@@ -171,6 +171,7 @@
       <div class="ftr__brand">
         <img src="assets/brand/logo-on-dark.png" alt="Argentum Bespoke Motorworks" width="680" height="240" loading="lazy">
         <p>Paint protection film, ceramic coatings and colour-change wraps, fitted by hand in Durban.</p>
+        <a class="ftr__cert" href="studio.html#certified" aria-label="CARPRO Certified Detailing Center"><img src="assets/brand/carpro-certified.png" alt="CARPRO Certified Detailing Center" width="847" height="362" loading="lazy" onerror="this.parentNode.remove()"></a>
         <div class="ftr__social">
           <a href="${BIZ.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a>
           <a href="${BIZ.tiktok}" target="_blank" rel="noopener" aria-label="TikTok">${I.tt}</a>
@@ -185,7 +186,7 @@
         <li><a href="cosmetic-aesthetics.html">Glass &amp; interior</a></li>
       </ul></div>
       <div><h4>Argentum</h4><ul>
-        <li><a href="configurator.html">The Studio</a></li>
+        <li><a href="configurator.html">The Workshop</a></li>
         <li><a href="case-files.html">Portfolio</a></li>
         <li><a href="studio.html">About Argentum</a></li>
         <li><a href="pricing.html">Pricing</a></li>

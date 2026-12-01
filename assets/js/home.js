@@ -100,7 +100,7 @@
     stuImgs.forEach((im) => im.classList.toggle('is-on', im.dataset.k === b.dataset.img));
     if (stuName) stuName.textContent = b.dataset.name;
     const img = stuImgs.find((im) => im.dataset.k === b.dataset.img);
-    if (img) img.alt = `Ferrari 458 Italia in ${b.dataset.name}, rendered in the 3D Studio`;
+    if (img) img.alt = `Ferrari 458 Italia in ${b.dataset.name}, rendered in the 3D Workshop`;
     if (focus) b.focus();
   };
   sw.forEach((b, i) => {

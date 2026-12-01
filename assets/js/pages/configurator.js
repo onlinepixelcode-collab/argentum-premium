@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Argentum premium: The Studio, 3D build configurator (ES module)
+   Argentum premium: The Workshop, 3D build configurator (ES module)
    One car (Ferrari 458 Italia, CC BY 4.0) in a detailing workshop that follows the
    site theme (dark charcoal room, or a porcelain room in the light theme).
    Steps: Colour → Finish → Protection → Glass → Extras → Notes → Summary.
@@ -442,7 +442,7 @@ function specRows(s = state) {
   const lineFor = (k) => pr.lines.filter((l) => l.k === k);
   const tagOf = (k, fallback = '—') => { const l = lineFor(k); return l.length ? l.map(priceTag).join(' + ') : fallback; };
   return [
-    ['Model', `${CAR.name} <small>Studio model</small>`, ''],
+    ['Model', `${CAR.name} <small>Workshop model</small>`, ''],
     ['Your car', esc(s.car.trim() || 'Not specified') + ` <small>${find('size', s.size).label} pricing</small>`, ''],
     ['Colour', `<span class="dot" style="--c:${c.hex}"></span>${esc(c.name)} <small>${{ solid: 'Solid', metallic: 'Metallic', special: 'Signature film' }[c.g]}${f.group === 'ppf' ? ', your paint' : ''}</small>`, tagOf('colour', 'Included')],
     ['Finish', `${f.name} <small>${f.group === 'wrap' ? 'Premium cast vinyl, full colour change' : 'Self-healing paint protection film'}</small>`, f.group === 'wrap' ? tagOf('finish') : 'With coverage'],

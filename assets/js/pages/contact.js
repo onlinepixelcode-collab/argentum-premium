@@ -18,7 +18,7 @@
 
   /* ---------- reach-us rows ---------- */
   const rows = [
-    [`tel:${B.phoneIntl}`, 'Studio', B.phone],
+    [`tel:${B.phoneIntl}`, 'Workshop', B.phone],
     [tel(B.bookings[0]), 'Bookings', B.bookings[0]],
     [tel(B.bookings[1]), 'Bookings', B.bookings[1]],
     [wa('Hi Argentum, I have a question about my vehicle.'), 'WhatsApp', 'Chat with the workshop', true],

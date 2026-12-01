@@ -1,7 +1,7 @@
 /* ==========================================================================
    ARGENTUM PREMIUM: coverage map (paint protection film, finishes & extras)
    Markup hook: <div class="cmap-root" data-map="ppf|finishes"></div>
-   Images: assets/coverage/*.jpg rendered from the 3D Studio (white Ferrari,
+   Images: assets/coverage/*.jpg rendered from the 3D Workshop (white Ferrari,
    zones lit in Argentum orange); some extras use real close-up photos.
    ========================================================================== */
 (function () {
@@ -17,7 +17,7 @@
   /* pt = hotspot on the front-view render (% x, % y); pt2 = hotspot on the zone's own image when it uses another view */
   const MAPS = {
     ppf: {
-      base: C + 'ppf-base.jpg', label: 'Rendered in the Studio',
+      base: C + 'ppf-base.jpg', label: 'Rendered in the Workshop',
       zones: [
         { id: 'edge', n: 'Bonnet leading edge', t: 'The front 40 cm of the bonnet and wing tops, where most stone chips land.', img: C + 'ppf-edge.jpg', pt: [26, 52], side: 'l' },
         { id: 'bonnet', n: 'Full bonnet', t: 'Edge to windscreen in one piece, so there is no line across the bonnet.', img: C + 'ppf-bonnet.jpg', pt: [33, 45], side: 'l' },
@@ -38,7 +38,7 @@
       start: 'front', sizes: true, service: 'ppf',
     },
     finishes: {
-      base: C + 'vin-base.jpg', label: 'Rendered in the Studio',
+      base: C + 'vin-base.jpg', label: 'Rendered in the Workshop',
       zones: [
         { id: 'colour', n: 'Full colour change', t: 'Premium cast vinyl over every painted panel. Your paint stays protected underneath.', img: C + 'vin-colour.jpg', pt: [62, 50], side: 'l', price: 'wrap-premium', link: 'vinyl-wraps.html' },
         { id: 'satin', n: 'Satin finish', t: 'A soft sheen that traces every line of the body.', img: C + 'vin-satin.jpg', pt: [36, 46], side: 'l', price: 'wrap-premium', link: 'vinyl-wraps.html' },
@@ -133,7 +133,7 @@
       const src = z ? byId[z].img : P0 ? P0.img : M.base;
       stageImgs.forEach((im) => im.classList.toggle('is-on', im.dataset.src === src));
       const photo = z && byId[z].photo;
-      label.textContent = photo ? 'Studio photo' : M.label; label.classList.toggle('on-photo', !!photo);
+      label.textContent = photo ? 'Workshop photo' : M.label; label.classList.toggle('on-photo', !!photo);
       its.forEach((el) => { const on = active.includes(el.dataset.z); el.classList.toggle('is-on', on); el.setAttribute('aria-pressed', String(on && !!zone && zone === el.dataset.z)); });
       dots.forEach((d) => {
         const zz = byId[d.dataset.z]; const on = active.includes(d.dataset.z);

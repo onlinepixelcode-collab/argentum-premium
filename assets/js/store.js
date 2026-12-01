@@ -184,7 +184,7 @@
     setStage(bookingId, stage, note, photo, by) {
       const b = S.find('bookings', bookingId); if (!b) return;
       b.stage = stage; b.status = stage >= 8 ? 'ready' : stage >= 1 ? 'in-studio' : b.status;
-      const who = (S.session() || {}).name || by || 'Studio';
+      const who = (S.session() || {}).name || by || 'Workshop';
       db.updates.push({ id: uid('up'), booking: b.id, stage, at: Date.now(), by: who, note: note || '', photo: photo || null });
       S.queue('stage', b, AG.STAGES[stage]);
       S.log(`${who} moved ${b.ref} to ${AG.STAGES[stage]}`);
@@ -382,14 +382,14 @@ Reply here to change anything.`;
     },
     postUpdate(bookingId, note, photo, video) {
       const b = S.find('bookings', bookingId); if (!b) return;
-      const who = (S.session() || {}).name || 'Studio';
+      const who = (S.session() || {}).name || 'Workshop';
       db.updates.push({ id: uid('up'), booking: b.id, stage: b.stage || 0, at: Date.now(), by: who, note: note || '', photo: photo || null, video: video || null });
       S.log(`${who} posted a photo update on ${b.ref}`);
       save(false, { type: 'updates', id: b.id });
     },
     checkIn(bookingId, data) {
       const b = S.find('bookings', bookingId); if (!b) return;
-      const who = (S.session() || {}).name || 'Studio';
+      const who = (S.session() || {}).name || 'Workshop';
       b.checkin = { ...data, at: Date.now(), by: who };
       if ((b.stage || 0) < 1 || b.status === 'confirmed' || b.status === 'pending') {
         S.setStage(b.id, 1, `Checked in. Mileage ${data.km ? Number(data.km).toLocaleString('en-ZA') + ' km' : 'recorded'} · fuel ${data.fuel || '—'}.${data.damage && data.damage.length ? ` ${data.damage.length} existing mark${data.damage.length > 1 ? 's' : ''} noted on the inspection sheet.` : ''}`, (data.photos || [])[0] || null);
@@ -408,7 +408,7 @@ Reply here to change anything.`;
       if (!db.invoices.some((i) => i.booking === b.id)) db.invoices.unshift({ id: uid('i'), no: S.nextNo('invoices', 'INV', 2000), user: b.user, booking: b.id, amount: b.total || 0, status: 'unpaid', date: iso(today()) });
       db.fleetLog.forEach((l) => { if (l.booking === b.id && l.status === 'out') { l.status = 'returned'; l.returned = iso(today()); } });
       db.outbox.unshift({ id: uid('ob'), channel: 'whatsapp', kind: 'handback', booking: b.id, ref: b.ref, to: u.mobile, name: u.name, at: Date.now(), status: 'sent', text: `Hi ${(u.name || '').split(' ')[0]}, thank you for collecting your ${S.vehicleName(b.vehicle)}. Your 1-year warranty certificate and aftercare guide are in My Garage: ${S.trackLink(b)}` });
-      S.log(`${(S.session() || {}).name || 'Studio'} handed back ${b.ref} · warranty issued`);
+      S.log(`${(S.session() || {}).name || 'Workshop'} handed back ${b.ref} · warranty issued`);
       save(false, { type: 'booking:update', id: b.id });
     },
     requestReview(bookingId) {

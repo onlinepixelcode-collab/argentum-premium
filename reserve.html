@@ -11,11 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&family=Montserrat:wght@300;400;500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400&display=swap">
-  <link rel="stylesheet" href="assets/css/premium.css?v=1796155445">
-  <link rel="stylesheet" href="assets/css/inner.css?v=1796155445">
-  <link rel="stylesheet" href="assets/css/pages/pt-kit.css?v=1796155445">
-  <link rel="stylesheet" href="assets/css/pages/reserve.css?v=1796155445">
-  <link rel="stylesheet" href="assets/css/font-geo.css?v=1796155445">
+  <link rel="stylesheet" href="assets/css/premium.css?v=1796156175">
+  <link rel="stylesheet" href="assets/css/inner.css?v=1796156175">
+  <link rel="stylesheet" href="assets/css/pages/pt-kit.css?v=1796156175">
+  <link rel="stylesheet" href="assets/css/pages/reserve.css?v=1796156175">
+  <link rel="stylesheet" href="assets/css/font-geo.css?v=1796156175">
 </head>
 <body class="no-photo bk-body" data-page="reserve" data-footer-img="assets/photo/garage-porsche.jpg">
   <main id="main">
@@ -61,12 +61,12 @@
           </div>
           <div id="savedCars"></div>
           <div class="bk-grid2">
-            <label class="field"><span>Make</span><input class="input" id="make" type="text" list="makes" placeholder="Type the make, e.g. BMW" required autocomplete="off" autocapitalize="words" spellcheck="false"></label>
+            <div class="field"><label for="make">Make <small class="field__hint">Choose or type</small></label><div class="combo" id="makeCombo"><input class="input" id="make" type="text" placeholder="e.g. BMW, or type any make" required autocomplete="off" autocapitalize="words" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="makeList"><button class="combo__btn" type="button" tabindex="-1" aria-label="Show all makes"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg></button><ul class="combo__list" id="makeList" role="listbox" hidden></ul></div></div>
             <label class="field"><span>Model</span><input class="input" id="model" placeholder="e.g. X5 M Sport" required autocomplete="off"></label>
             <label class="field"><span>Year</span><select class="select" id="year"></select></label>
             <label class="field"><span>Registration <em>optional</em></span><input class="input" id="reg" placeholder="ND 123-456" autocomplete="off"></label>
           </div>
-          <datalist id="makes"></datalist>
+          
           <div class="bk-block">
             <div class="bk-lbl"><span>Size class</span><small id="sizeHint">We guess it from the model. Change it if we're wrong.</small></div>
             <div class="bk-sizes" id="sizes" role="radiogroup" aria-label="Size class"></div>
@@ -195,10 +195,10 @@
     </div>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="assets/js/data.js?v=1796155445" defer></script>
-  <script src="assets/js/store.js?v=1796155445" defer></script>
-  <script src="assets/js/compat.js?v=1796155445" defer></script>
-  <script src="assets/js/core.js?v=1796155445" defer></script>
-  <script src="assets/js/pages/reserve.js?v=1796155445" defer></script>
+  <script src="assets/js/data.js?v=1796156175" defer></script>
+  <script src="assets/js/store.js?v=1796156175" defer></script>
+  <script src="assets/js/compat.js?v=1796156175" defer></script>
+  <script src="assets/js/core.js?v=1796156175" defer></script>
+  <script src="assets/js/pages/reserve.js?v=1796156175" defer></script>
 </body>
 </html>

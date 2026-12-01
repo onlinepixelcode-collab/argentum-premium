@@ -322,7 +322,7 @@
     if (c.view === 'day') body = dayView(c.anchor);
     if (c.view === 'week') body = weekView(c.anchor);
     if (c.view === 'month') body = monthView(c.anchor);
-    return head('03', 'Bookings Calendar', 'Studio <span class="serif-o">capacity.</span>', 'Drag a job along the bay timeline to reschedule or move bays. Block out days and set capacity — the booking page and the Concierge read this availability live.')
+    return head('03', 'Bookings Calendar', 'Workshop <span class="serif-o">capacity.</span>', 'Drag a job along the bay timeline to reschedule or move bays. Block out days and set capacity — the booking page and the Concierge read this availability live.')
       + `<div class="tbar"><div class="seg seg--sm" role="group" aria-label="Calendar view">${views.map(([v, l]) => `<button type="button" data-act="calview" data-id="${v}" aria-pressed="${c.view === v}">${l}</button>`).join('')}</div>
         <div class="row" style="gap:6px"><button class="picon" data-act="calnav" data-id="-1" aria-label="Previous">${ic('back', 18)}</button><button class="btn btn--xs" data-act="calnav" data-id="0">Today</button><button class="picon" data-act="calnav" data-id="1" aria-label="Next">${ic('arrow', 18)}</button></div>
         <b class="head" style="font-family:var(--font-display);font-size:18px;letter-spacing:-.02em" aria-live="polite">${esc(label)}</b>
@@ -392,7 +392,7 @@
   function applyMove(id, date, bay, keyboard) {
     const b = S.find('bookings', id); if (!b) return;
     const newBay = bay === 'Unassigned' ? null : bay;
-    if (date !== b.date && S.isClosed(date)) { A.toast('Studio closed that day', `${A.fmtShort(date)} is ${kindLabel(date).toLowerCase() || 'closed'} — pick another day.`); return; }
+    if (date !== b.date && S.isClosed(date)) { A.toast('Workshop closed that day', `${A.fmtShort(date)} is ${kindLabel(date).toLowerCase() || 'closed'} — pick another day.`); return; }
     if (date === b.date && newBay === (b.bay || null)) return;
     if (newBay && newBay !== b.bay) S.setBooking(b.id, { bay: newBay }, `${me.name} moved ${b.ref} to ${newBay}`);
     if (!newBay && b.bay && bay === 'Unassigned') S.setBooking(b.id, { bay: null }, `${me.name} unassigned ${b.ref} from ${b.bay}`);
@@ -959,7 +959,7 @@
   M.settings = () => {
     const s = S.settings(); const t = s.templates || {}; const team = S.staff();
     const sec = (id, title, sub, inner) => `<form class="pc pf" data-set="${id}" novalidate><div class="pc__hd" style="margin-bottom:4px"><h3>${title} ${sub ? `<small>${sub}</small>` : ''}</h3><button class="btn btn--xs btn--primary" type="submit">Save</button></div>${inner}</form>`;
-    return head('17', 'Settings', 'Studio <span class="serif-o">settings.</span>', 'Hours, capacity, deposit and cancellation rules, notification templates and team access.')
+    return head('17', 'Settings', 'Workshop <span class="serif-o">settings.</span>', 'Hours, capacity, deposit and cancellation rules, notification templates and team access.')
       + `<div class="pg pg--2">
         ${sec('hours', 'Business hours', 'used by the booking page', `<div class="pf pf--2">${Object.entries(s.hours || {}).map(([d, h]) => `<label class="field"><span>${d}</span><input class="input" name="${d}" value="${esc(h)}" placeholder="08:00-17:00 or closed"></label>`).join('')}</div><p class="pmuted" style="font-size:12px;margin:0">${esc(AG.BIZ.hoursNote)}.</p>`)}
         ${sec('cap', 'Capacity &amp; bays', '', `<div class="pf pf--2"><label class="field"><span>Cars per day</span><input class="input" name="capacity" inputmode="numeric" value="${s.capacity}"></label><label class="field"><span>Bays (comma separated)</span><input class="input" name="bays" value="${esc((s.bays || []).join(', '))}"></label></div>

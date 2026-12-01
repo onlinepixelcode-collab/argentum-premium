@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ARGENTUM PREMIUM: Wrap Studio (finish visualiser on Argentum workshop photos; the body masks are drawn for these exact photos)
+   ARGENTUM PREMIUM: Wrap Workshop (finish visualiser on Argentum workshop photos; the body masks are drawn for these exact photos)
    Markup:  <div data-wrapstudio></div>            full workshop
             <div data-wrapstudio="compact"></div>  smaller embed (finish + colour)
    Optional attributes: data-view="side|front|rear", data-colour="Nardo Grey",
@@ -157,7 +157,7 @@
         </div>
         <div class="ws__dock">
           <div class="ws__tray" id="${this.uid('tray')}" role="group" aria-label="Options"></div>
-          <div class="ws__bar" role="toolbar" aria-label="Wrap Studio controls">
+          <div class="ws__bar" role="toolbar" aria-label="Wrap Workshop controls">
             ${cells.map((k) => `<button type="button" class="ws__cell" data-cell="${k}" aria-expanded="false" aria-controls="${this.uid('tray')}">
               <span class="ws__ico">${SVG[k]}</span><span class="ws__ct"><small>${k === 'colour' ? 'Colour' : k[0].toUpperCase() + k.slice(1)}</small><b data-val="${k}"></b></span></button>`).join('')}
             <a class="ws__quote btn btn--solid btn--sm" href="reserve.html"><span>Get quote</span>${SVG.arrow}</a>

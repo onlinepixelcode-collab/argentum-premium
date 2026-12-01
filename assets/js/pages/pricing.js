@@ -103,7 +103,7 @@
       ['Wheel faces', [NO, YES, NO, YES]],
       ['Glass and trim', [NO, NO, YES, YES]],
       ['Interior', [NO, NO, NO, YES]],
-      ['Studio time', cer.map((p) => T(daysTxt(p.days)))],
+      ['Workshop time', cer.map((p) => T(daysTxt(p.days)))],
     ];
     $('#ctCeramic').innerHTML = `<table class="ctable"><caption class="sr-only">Ceramic coating tiers compared, ${esc(sizeLabel(size))}</caption>
       <thead><tr><th scope="col"><span class="sr-only">Feature</span></th>${cer.map((p) => `<th scope="col" class="${p.id === recC ? 'is-rec' : ''}">${esc(short(p))}</th>`).join('')}</tr></thead>
@@ -118,7 +118,7 @@
       ['Headlights', [YES, YES, YES]],
       ['Every other panel', [NO, NO, YES]],
       ['Door cups and sills', [NO, NO, YES]],
-      ['Studio time', ppf.map((p) => T(daysTxt(p.days)))],
+      ['Workshop time', ppf.map((p) => T(daysTxt(p.days)))],
     ];
     $('#ctPpf').innerHTML = `<table class="ctable"><caption class="sr-only">Paint protection film coverage compared, ${esc(sizeLabel(size))}</caption>
       <thead><tr><th scope="col"><span class="sr-only">Panel</span></th>${ppf.map((p) => `<th scope="col" class="${p.id === recP ? 'is-rec' : ''}">${esc(short(p).replace(' Application', ''))}</th>`).join('')}</tr></thead>

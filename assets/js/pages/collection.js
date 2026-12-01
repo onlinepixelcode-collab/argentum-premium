@@ -17,7 +17,7 @@
 
   /* ledger: facts from the data, nothing invented */
   const total = builds.reduce((a, p) => a + p.days, 0);
-  const L = [[builds.length, 'Finished builds in the collection'], [new Set(builds.map((p) => p.brand)).size, 'Marques on the floor'], [total, 'Studio days of work shown here'], [builds.filter((p) => p.services.includes('ppf')).length, 'Wrapped in paint protection film']];
+  const L = [[builds.length, 'Finished builds in the collection'], [new Set(builds.map((p) => p.brand)).size, 'Marques on the floor'], [total, 'Workshop days of work shown here'], [builds.filter((p) => p.services.includes('ppf')).length, 'Wrapped in paint protection film']];
   $('#ledger').innerHTML = L.map(([n, t], i) => `<li data-reveal style="--d:${i * 80}ms"><span class="num">${n}</span><p>${t}</p></li>`).join('');
 
   const track = $('#showTrack');

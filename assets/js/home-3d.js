@@ -1,6 +1,6 @@
 /* ==========================================================================
    ARGENTUM PREMIUM: home section 05, the signature moment.
-   The section pins while you scroll; the Ferrari 458 from the Studio turns
+   The section pins while you scroll; the Ferrari 458 from the Workshop turns
    through 300 degrees and its paint changes colour segment by segment.
    Phones, reduced motion, data saver or no WebGL: the six Studio renders
    cross-fade with scroll instead (handled here too, before any 3D loads).

@@ -547,3 +547,15 @@ main { display: block; }
 .ftr__cta img { display: none; }
 .ftr__cta::before, :root[data-theme="light"] .ftr__cta::before { display: none; }
 .ftr__cta, :root[data-theme="light"] .ftr__cta { min-height: 0; padding-top: clamp(80px, 11vw, 160px); padding-bottom: clamp(64px, 8vw, 120px); }
+
+/* CARPRO certification badge (footer, About, ceramic and detailing pages) */
+.ftr__cert { display: inline-block; margin-top: 18px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); transition: border-color .3s, transform .3s; }
+.ftr__cert:hover { border-color: rgba(255, 255, 255, .35); transform: translateY(-2px); }
+.ftr__cert img { display: block; width: 220px; height: auto; }
+.cert { display: grid; grid-template-columns: minmax(0, 380px) 1fr; gap: clamp(20px, 4vw, 48px); align-items: center; margin-top: clamp(32px, 5vw, 56px); padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line, rgba(127, 127, 127, .25)); border-radius: 20px; }
+.cert img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.cert h3 { margin: 6px 0 8px; }
+.cert p { max-width: 52ch; margin: 0; }
+.sec--cert { padding-block: 0 clamp(24px, 4vw, 48px); }
+.sec--cert .cert { margin-top: 0; }
+@media (max-width: 720px) { .cert { grid-template-columns: 1fr; } }

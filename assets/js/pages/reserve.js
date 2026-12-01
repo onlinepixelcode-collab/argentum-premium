@@ -59,11 +59,11 @@
       }
     } catch (e) {}
   }
-  // Wrap & PPF Studio hand-off (?from=wrapstudio): the build, vehicle and contact details arrive in the link (text only, escaped on output)
+  // Wrap & PPF Workshop hand-off (?from=wrapstudio): the build, vehicle and contact details arrive in the link (text only, escaped on output)
   if (q.get('from') === 'wrapstudio') {
     const g = (k, n = 160) => (q.get(k) || '').replace(/[<>]/g, '').trim().slice(0, n);
     const safeUrl = (u) => (/^https:\/\//.test(u) || /^http:\/\/localhost(:\d+)?\//.test(u) ? u.slice(0, 2000) : '');
-    st.build = { model: 'Wrap & PPF Studio', colour: g('colour'), finish: g('finish'), coverage: g('coverage'), wheels: '', tint: g('tint'),
+    st.build = { model: 'Wrap & PPF Workshop', colour: g('colour'), finish: g('finish'), coverage: g('coverage'), wheels: '', tint: g('tint'),
       extras: g('extras', 300) ? g('extras', 300).split('|').map((x) => x.trim()).filter(Boolean).slice(0, 8) : [], cfg: safeUrl(q.get('cfg') || ''), pdf: safeUrl(q.get('pdf') || '') };
     if (g('make')) st.vehicle.make = g('make', 40);
     if (g('model')) st.vehicle.model = g('model', 60);
@@ -118,17 +118,39 @@
   }
 
   /* ---------- STEP 1 · vehicle ---------- */
-  $('#makes').innerHTML = MAKES.map((m) => `<option value="${m}">`).join('');
+  /* make: choose from the list or type any make that is not listed */
+  (() => {
+    const box = $('#makeCombo'), inp = $('#make'), list = $('#makeList'); let act = -1, items = [];
+    const draw = (all) => {
+      const t = all ? '' : inp.value.trim().toLowerCase();
+      items = MAKES.filter((m) => !t || m.toLowerCase().includes(t)).sort((a, b) => (t && b.toLowerCase().startsWith(t)) - (t && a.toLowerCase().startsWith(t)));
+      const typed = inp.value.trim(), exact = MAKES.some((m) => m.toLowerCase() === typed.toLowerCase());
+      list.innerHTML = items.map((m, i) => `<li role="option" id="mk${i}" data-v="${esc(m)}" aria-selected="${i === act}">${esc(m)}</li>`).join('') + (typed && !exact ? `<li class="combo__own" role="option" data-v="${esc(typed)}">Use “${esc(typed)}”</li>` : '') + (!items.length && !typed ? '' : '');
+      const open = !!list.children.length; list.hidden = !open; inp.setAttribute('aria-expanded', open);
+    };
+    const pick = (v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); list.hidden = true; inp.setAttribute('aria-expanded', 'false'); act = -1; };
+    inp.addEventListener('focus', () => draw(!inp.value));
+    inp.addEventListener('input', (e) => { if (e.isTrusted) { act = -1; draw(false); } });
+    inp.addEventListener('keydown', (e) => {
+      const n = list.children.length; if (list.hidden && e.key === 'ArrowDown') { draw(true); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + n) % n; [...list.children].forEach((li, i) => li.setAttribute('aria-selected', i === act)); list.children[act]?.scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter' && !list.hidden && act >= 0) { e.preventDefault(); pick(list.children[act].dataset.v); }
+      else if (e.key === 'Escape') { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); }
+    });
+    list.addEventListener('mousedown', (e) => { const li = e.target.closest('li[data-v]'); if (li) { e.preventDefault(); pick(li.dataset.v); } });
+    box.querySelector('.combo__btn').addEventListener('mousedown', (e) => { e.preventDefault(); if (list.hidden) { inp.focus(); draw(true); } else list.hidden = true; });
+    inp.addEventListener('blur', () => setTimeout(() => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); }, 120));
+  })();
   const yNow = new Date().getFullYear() + 1;
   $('#year').innerHTML = Array.from({ length: 40 }, (_, i) => yNow - i).map((y) => `<option ${y === +st.vehicle.year ? 'selected' : ''}>${y}</option>`).join('');
-  // build card from the Wrap & PPF Studio
-  if (st.build && st.build.model === 'Wrap & PPF Studio') {
+  // build card from the Wrap & PPF Workshop
+  if (st.build && st.build.model === 'Wrap & PPF Workshop') {
     const first = $('.bk-step[data-step="1"]');
     if (first && !$('#studioBuild')) first.insertAdjacentHTML('beforebegin', `<aside class="bk-studio" id="studioBuild" aria-label="Your Wrap and PPF build">
       <span class="bk-studio__eb">Your Wrap &amp; PPF build</span>
       <b>${esc([st.build.colour, st.build.finish].filter(Boolean).join(' · '))}</b>
       <p>${esc([st.build.coverage, st.build.tint].filter(Boolean).join(' · '))}${st.build.extras.length ? `<br>${esc(st.build.extras.join(' · '))}` : ''}</p>
-      <div class="bk-studio__acts">${st.build.pdf ? `<a href="${esc(st.build.pdf)}" target="_blank" rel="noopener">Download your spec PDF</a>` : ''}${st.build.cfg ? `<a href="${esc(st.build.cfg)}">Edit in the Studio</a>` : ''}</div>
+      <div class="bk-studio__acts">${st.build.pdf ? `<a href="${esc(st.build.pdf)}" target="_blank" rel="noopener">Download your spec PDF</a>` : ''}${st.build.cfg ? `<a href="${esc(st.build.cfg)}">Edit in the Workshop</a>` : ''}</div>
       <small>Your details from the workshop are filled in below. Check them and choose a date.</small>
     </aside>`);
   }
@@ -178,7 +200,7 @@
   });
   function drawPkgs(animate) {
     const s = st.service && AG.service(st.service);
-    $('#pkSub').textContent = st.wrap ? `From the Wrap Studio: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage && st.wrap.coverage.replace('-', ' ')].filter(Boolean).join(' · ')}.` : `Pick a discipline, then a package. Prices shown for a ${sizeLabel().toLowerCase()}.`;
+    $('#pkSub').textContent = st.wrap ? `From the Wrap Workshop: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage && st.wrap.coverage.replace('-', ' ')].filter(Boolean).join(' · ')}.` : `Pick a discipline, then a package. Prices shown for a ${sizeLabel().toLowerCase()}.`;
     if (!s) { $('#pks').innerHTML = `<div class="bk-empty"><b>Start with a discipline.</b><span>Film for chips, ceramic for gloss, correction for swirls, a wrap for a new colour.</span></div>`; return; }
     $('#pks').innerHTML = `<p class="bk-pks__blurb">${esc(s.blurb)}</p>` + s.packages.map((p) => {
       const rec = (p.recommended || []).includes(size()); const v = AG.priceOf(p, size());
@@ -401,7 +423,7 @@
     if (!S.canFit(st.date, days())) { toast('That slot just went', 'Someone booked it a moment ago. Pick another day.'); go(4); return; }
     const via = st.via === 'both' ? ['whatsapp', 'email'] : [st.via];
     if (via.includes('email') && !st.contact.email) { toast('Email needed', 'Add an email for an email confirmation, or choose WhatsApp.'); go(5); return; }
-    const notes = [st.contact.notes, st.build && `Configured build: ${[st.build.model, buildLine(), st.build.extras.join(', ')].filter(Boolean).join(' · ')}${st.build.pdf ? ` · Spec PDF: ${st.build.pdf}` : ''}`, st.wrap && !st.build && `Wrap Studio: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage].filter(Boolean).join(' · ')}`, st.collect && `Collection requested: ${st.collectAddr || 'address to confirm'}`, photos.length && `${photos.length} condition photo(s) attached`].filter(Boolean).join(' | ');
+    const notes = [st.contact.notes, st.build && `Configured build: ${[st.build.model, buildLine(), st.build.extras.join(', ')].filter(Boolean).join(' · ')}${st.build.pdf ? ` · Spec PDF: ${st.build.pdf}` : ''}`, st.wrap && !st.build && `Wrap Workshop: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage].filter(Boolean).join(' · ')}`, st.collect && `Collection requested: ${st.collectAddr || 'address to confirm'}`, photos.length && `${photos.length} condition photo(s) attached`].filter(Boolean).join(' | ');
     if (st.account && !S.session()) { const r = S.register({ name: st.contact.name, email: st.contact.email, mobile: st.contact.mobile, password: $('#pw').value }); if (r.error) { toast('Account exists', 'Sign in to attach this booking to it, or untick "create an account".'); return; } }
     const b = S.createBooking({ vehicle: { ...st.vehicle, photo: null }, vehicleId: st.vehicleId, service: st.service, pkg: st.pkg, addons: st.addons, date: st.date, slot: st.slot, courtesy: st.courtesy ? st.courtesyCar || null : null, collection: st.collect, contact: { ...st.contact, notes }, account: st.account, confirmVia: via, source: 'Website' });
     confirmed = true;

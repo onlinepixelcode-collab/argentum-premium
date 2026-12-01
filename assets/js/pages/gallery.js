@@ -5,7 +5,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const { esc, pad } = AGP;
-  const TAGS = ['All', 'PPF', 'Ceramic', 'Wraps', 'Detailing', 'Interior', 'Studio'];
+  const TAGS = ['All', 'PPF', 'Ceramic', 'Wraps', 'Detailing', 'Interior', 'Workshop'];
   const photos = AGP.PHOTOS.slice();
   let tag = 'All';
   try { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); const f = TAGS.find((t) => t.toLowerCase() === h); if (f) tag = f; } catch (e) {}
