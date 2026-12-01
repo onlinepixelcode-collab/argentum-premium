@@ -127,6 +127,11 @@
   .est__size { display: flex; align-items: center; gap: 6px; }
   .est__size select { appearance: none; -webkit-appearance: none; font: 400 10.5px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FF4E00' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center / 9px 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 24px 5px 10px; cursor: pointer; }
   .est__size select option { color: #111110; }
+  .carpick { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
+  .carpick span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, var(--ink)); }
+  .carpick select { flex: 1; max-width: 260px; appearance: none; -webkit-appearance: none; font: 500 14px/1.2 inherit; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FF4E00' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 12px center / 10px 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 32px 9px 14px; cursor: pointer; }
+  .carpick select option { color: #111110; }
+  .carpick select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .est__size select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .film .rec-badge { display: block; margin-top: 5px; font: 400 9.5px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
   .pdf { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 500; transition: transform .3s var(--ease), box-shadow .3s; box-shadow: 0 10px 24px -12px rgba(255,78,0,.7); }
@@ -338,6 +343,7 @@
   <div class="hint" id="hint" aria-hidden="true">Drag to rotate · scroll to zoom</div>
 
   <section class="panel" aria-label="Configure your build">
+    <label class="carpick"><span class="mono">Preview car</span><select id="carSel" aria-label="Preview car"></select></label>
     <nav class="steps" aria-label="Steps">
       <ol id="stepList"></ol>
       <span class="steps__bar" aria-hidden="true"><i id="stepBar"></i></span>
@@ -609,6 +615,20 @@
   const resumed = !location.search && !!LS.get('ab.last');
   const q = new URLSearchParams(location.search || LS.get('ab.last') || '');
   const findBy = (arr, id, fb) => arr.find((x) => x.id === id) || fb;
+  /* Preview cars. L = measured landmarks in metres (nose +z): front axle z, rear axle z, wheel radius, body half width,
+     bonnet front z, bonnet height, windscreen base z, windscreen top-back z, windscreen top y, windscreen half width */
+  const CARS = [
+    { id: 'p1', name: 'McLaren P1', file: 'assets/p1.glb', size: 'sedan', legacy: true },
+    { id: 'mc', name: 'McLaren 750S', file: 'assets/cars/mc.glb', size: 'sedan', L: [1.211, -1.464, .351, .967, 2.03, .713, 1.384, .384, 1.21, .822], flare: [.614, .509, 1.979] },
+    { id: 'm4', name: 'BMW M4 Competition', file: 'assets/cars/m4.glb', size: 'sedan', L: [1.54, -1.324, .348, .946, 2.265, 1.042, .872, .175, 1.342, .689], flare: [.591, .697, 2.146] },
+    { id: 'csl', name: 'BMW M4 CSL', file: 'assets/cars/csl.glb', size: 'sedan', L: [1.529, -1.326, .336, .954, 2.269, .95, .874, .14, 1.244, .675], flare: [.601, .604, 2.151] },
+    { id: 'm2', name: 'BMW M2', file: 'assets/cars/m2.glb', size: 'sedan', L: [1.43, -1.311, .328, .942, 1.95, .979, .815, .089, 1.28, .667], flare: [.626, .7, 2.108] },
+    { id: 'g21', name: 'BMW 330i', file: 'assets/cars/g21.glb', size: 'sedan', L: [1.551, -1.304, .337, .918, 2.289, .952, 1.011, .011, 1.354, .753], flare: [.589, .668, 2.17] },
+    { id: 'x7', name: 'BMW X7 M60i', file: 'assets/cars/x7.glb', size: 'lsuv', L: [1.681, -1.423, .406, 1.002, 2.55, 1.233, 1.164, .431, 1.659, .852], flare: [.598, .98, 2.426] },
+    { id: 'a6', name: 'Audi A6 Sedan', file: 'assets/cars/a6.glb', size: 'sedan', L: [1.552, -1.375, .367, .947, 2.327, .924, 1.211, .211, 1.392, .795], flare: [.757, .849, 2.278] },
+    { id: 's3', name: 'Audi S3 Sportback', file: 'assets/cars/s3.glb', size: 'hatch', L: [1.261, -1.372, .326, .897, 1.623, 1.025, .795, .284, 1.303, .65], flare: [.573, .678, 1.976] },
+  ];
+  const CAR = findBy(CARS, q.get('car'), CARS[0]);
   const state = {
     wrap: findBy(WRAPS, q.get('wrap'), WRAPS.find((w) => w.id === 'satin-black')),
     finish: null,
@@ -617,7 +637,7 @@
     panels: null,
     ceramic: q.get('fc') === '1',
     tint: TINTS.find((x) => x.id === q.get('tint')) || TINTS[0],
-    size: SIZES.some((x) => x.id === q.get('size')) ? q.get('size') : 'sedan',
+    size: SIZES.some((x) => x.id === q.get('size')) ? q.get('size') : CAR.size,
     cer: CERAMICS.find((x) => x.id === q.get('cer')) || CERAMICS[0],
     mode: 'day',
     group: 'all',
@@ -698,15 +718,35 @@
     uShift: { value: 0 }, uShiftCol: { value: new THREE.Color(state.wrap.alt || '#14a36a') },
     uZ: { value: [0, 0, 0, 0, 0, 0, 0, 0, 0] }, uPpf: { value: 0 }, uPpfCCR: { value: .02 }, uPpfRough: { value: 0 }, uPpfGloss: { value: 0 },
     uHi: { value: 0 }, uPulse: { value: 0 }, uTime: { value: 0 }, uHiCol: { value: new THREE.Color('#FF4E00') },
+    uCar: { value: CAR.legacy ? 0 : 1 }, uL0: { value: new THREE.Vector4(...(CAR.L || [0, 0, 0, 0]).slice(0, 4)) },
+    uL1: { value: new THREE.Vector4(...(CAR.L || [0, 0, 0, 0, 0, 0, 0, 0]).slice(4, 8)) }, uL2: { value: new THREE.Vector2(...(CAR.L || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).slice(8, 10)) },
   };
   const GLSL_HEAD = `
     uniform float uShift; uniform vec3 uShiftCol; uniform float uZ[9];
     uniform float uPpf; uniform float uPpfCCR; uniform float uPpfRough; uniform float uPpfGloss; uniform float uHi; uniform float uPulse; uniform float uTime; uniform vec3 uHiCol;
     varying vec3 vAbPos; varying float vAbPart;
+    uniform float uCar; uniform vec4 uL0; uniform vec4 uL1; uniform vec2 uL2;
     float abS(float e, float x) { return smoothstep(e - 0.025, e + 0.025, x); }
+    float abP(float part, float id) { return step(id - 0.5, part) * step(part, id + 0.5); }
+    // any other car: panel ids baked into the model (1 bonnet, 2 wings, 3 doors, 4 body, 6 bumper, 7 sills, 8 mirrors) + measured landmarks
+    float abMaskG(vec3 p, float part) {
+      float ax = abs(p.x), fz = uL0.x, rz = uL0.y, R = uL0.z, hw = uL0.w;
+      float hood = abP(part, 1.0), wing = abP(part, 2.0);
+      float edge = (hood + wing * abS(uL1.y - 0.3, p.y)) * abS(uL1.x - 0.51, p.z);   // first ~51 cm of bonnet and wing tops
+      float bumper = abP(part, 6.0);
+      float mir = abP(part, 8.0);
+      float pil = (1.0 - mir) * abS(uL1.w, p.z) * (1.0 - abS(uL1.z + 0.06, p.z)) * abS(uL1.y - 0.02, p.y) * (1.0 - abS(uL2.x + 0.06, p.y)) * abS(uL2.y * 0.8, ax);
+      float sill = max(abP(part, 7.0), (1.0 - abS(R * 1.25, p.y)) * abS(rz + R * 1.05, p.z) * (1.0 - abS(fz - R * 1.05, p.z)) * abS(hw - 0.22, ax));
+      float d = length(vec2(p.z - rz, p.y - R));
+      float arch = abS(R * 1.0, d) * (1.0 - abS(R * 1.6, d)) * abS(hw - 0.3, ax) * abS(0.08, p.y);
+      float m = max(max(edge * uZ[0], hood * uZ[1]), max(bumper * uZ[2], wing * uZ[3]));
+      m = max(m, max(max(mir * uZ[4], pil * uZ[5]), max(sill * uZ[6], arch * uZ[7])));
+      return clamp(max(m, uZ[8]), 0.0, 1.0);
+    }
     // panel zones on this model (metres; nose +z, front axle z 1.21, rear axle z -1.47)
     // part ids: 1 bonnet, 2 front wings + bumper shell, 3 doors, 4 rear body, 5 rear wing
     float abMask(vec3 p, float part) {
+      if (uCar > 0.5) return abMaskG(p, part);
       float ax = abs(p.x);
       float hood = step(0.5, part) * step(part, 1.5), fend = step(1.5, part) * step(part, 2.5);
       float edge = (hood + fend) * abS(1.74, p.z) * abS(0.46, p.y);   // first ~51 cm (20 in) of bonnet and wing tops
@@ -869,7 +909,7 @@
     const n = (m.name || '').toLowerCase();
     if (n === 'ab_bodypaint') {
       const PART = { GEO_HOOD_SUB0: 1, GEO_frontFender_2: 2, GEO_DOOR_RR_SUB0: 3, polymsh5_SUB0: 3, g_Body_SUB2: 4, g_Wing_SUB2: 5 };
-      const g = mesh.geometry, id = PART[mesh.name] || 0;
+      const g = mesh.geometry, id = PART[mesh.name] || +((/^paint_(\d)/.exec(mesh.name) || [])[1] || 0);
       g.setAttribute('abPart', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(id), 1));
       return paint;
     }
@@ -877,13 +917,14 @@
     if (n === 'clear_glass') { const g = new THREE.MeshPhysicalMaterial({ color: '#dfe6ec', roughness: 0, transparent: true, opacity: .12, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false, emissive: '#FF4E00', emissiveIntensity: 0 }); lights.lens.push(g); mesh.castShadow = false; return g; }
     if (n.startsWith('windows')) {
       mesh.castShadow = false; mesh.renderOrder = 2;
-      if (/^polymsh_detached73/.test(mesh.name)) return screenGlass;   // windscreen + roof glass: never tinted
+      if (/^polymsh_detached73|^screen_glass/.test(mesh.name)) return screenGlass;   // windscreen + roof glass: never tinted
       return tintGlass;
     }
+    if (n === 'side_glass' || n === 'windows') { mesh.castShadow = false; mesh.renderOrder = 2; return /^screen_glass/.test(mesh.name) ? screenGlass : tintGlass; }
     if (n === 'chrome' || n === 'mirror') return new THREE.MeshPhysicalMaterial({ color: '#d9dde2', metalness: 1, roughness: .06 });
-    if (n === 'rim') return new THREE.MeshPhysicalMaterial({ color: '#2a2c30', metalness: .9, roughness: .32, clearcoat: .6, clearcoatRoughness: .2 });
+    if (n === 'rim') return new THREE.MeshPhysicalMaterial({ color: CAR.legacy ? '#2a2c30' : m.color, metalness: .9, roughness: .32, clearcoat: .6, clearcoatRoughness: .2 });
     if (n === 'tyre') return new THREE.MeshStandardMaterial({ color: '#1a1a1a', map: tex(m), normalMap: m.normalMap || null, roughness: .92 });
-    if (n.includes('carbon')) return new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: tex(m), roughness: .35, metalness: .1, clearcoat: 1, clearcoatRoughness: .06 });
+    if (n.includes('carbon')) return new THREE.MeshPhysicalMaterial({ color: tex(m) ? '#ffffff' : '#141416', map: tex(m), roughness: .35, metalness: .1, clearcoat: 1, clearcoatRoughness: .06 });
     if (n === 'headlights') {
       if (/^LIGHT_0/.test(mesh.name)) { const d = new THREE.MeshStandardMaterial({ color: '#d8ecff', roughness: .2, emissive: '#bfe3ff', emissiveIntensity: .9 }); lights.drl.push(d); return d; }   // LED blade
       const h = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: tex(m), roughness: .1, metalness: .4, clearcoat: 1, emissive: '#cfe6ff', emissiveIntensity: .05, emissiveMap: tex(m) }); lights.head.push(h); return h;
@@ -897,7 +938,7 @@
     return new THREE.MeshStandardMaterial({ color: m.color || new THREE.Color('#222'), map: tex(m), normalMap: m.normalMap || null, roughness: Math.min(.9, Math.max(.35, m.roughness ?? .6)), metalness: Math.min(.6, m.metalness ?? 0) });
   }
   Promise.all([
-    new Promise((res, rej) => loader.load('assets/p1.glb', res, undefined, rej)),
+    new Promise((res, rej) => loader.load(CAR.legacy ? CAR.file : CAR.file + '?v=20261201', res, undefined, rej)),
     loadEnv(MODES.day.hdr),
   ]).then(async ([gltf]) => {
     car = gltf.scene;
@@ -909,8 +950,14 @@
     });
     const box = new THREE.Box3().setFromObject(car, true); const c = box.getCenter(new THREE.Vector3());
     car.position.set(-c.x, -box.min.y, -c.z); scene.add(car);
+    if (!CAR.legacy) {   // landmarks were measured in Blender's frame: follow any recentring here
+      const d = car.position;
+      U.uL0.value.x += d.z; U.uL0.value.y += d.z; U.uL1.value.x += d.z; U.uL1.value.y += d.y; U.uL1.value.z += d.z; U.uL1.value.w += d.z; U.uL2.value.x += d.y;
+      if (CAR.flare) CAR.flare = [CAR.flare[0] + 0, CAR.flare[1] + d.y, CAR.flare[2] + d.z];
+    }
     box.setFromObject(car, true); box.getSize(carSize);
     blob.scale.set(carSize.x * 1.25, carSize.z * 1.12, 1);
+    if (CAR.flare) flares.forEach((f, i) => f.position.set((i ? 1 : -1) * CAR.flare[0], CAR.flare[1], CAR.flare[2]));
     await setMode('day');
     applyNow(); paintUI(); frame(true); resize();
     document.getElementById('loader').classList.add('is-done');
@@ -1143,6 +1190,7 @@
     if (state.ceramic) u.searchParams.set('fc', '1'); else u.searchParams.delete('fc');
     if (state.tint.id !== 'none') u.searchParams.set('tint', state.tint.id); else u.searchParams.delete('tint');
     u.searchParams.set('size', state.size);
+    u.searchParams.set('car', CAR.id);
     if (state.cer.id !== 'none') u.searchParams.set('cer', state.cer.id); else u.searchParams.delete('cer');
     history.replaceState(null, '', u);
     u.searchParams.delete('pdf'); u.searchParams.delete('ar');
@@ -1163,6 +1211,11 @@
     paintUI(); animateTo(); idleTimer();
   });
   $('#cers').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.cer = CERAMICS.find((c) => c.id === b.dataset.id); paintUI(); });
+  $('#carSel').innerHTML = CARS.map((c) => `<option value="${c.id}"${c.id === CAR.id ? ' selected' : ''}>${c.name}</option>`).join('');
+  $('#carSel').addEventListener('change', (e) => {   // load the other car with the same build (colour, film, cover, ceramic, tint)
+    const next = findBy(CARS, e.target.value, CARS[0]); state.size = next.size; syncURL();
+    const u = new URL(location.href); u.searchParams.set('car', next.id); u.searchParams.set('size', next.size); location.replace(u);
+  });
   $('#sizeSel').addEventListener('change', (e) => { state.size = e.target.value; paintUI(); toast(`Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`); });
   $('#tints').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.tint = TINTS.find((t) => t.id === b.dataset.id); paintUI(); animateTo(); idleTimer(); });
   $('#fcBtn').addEventListener('click', () => { state.ceramic = !state.ceramic; paintUI(); });
@@ -1586,7 +1639,7 @@
       let y = top + heroH + 13;
       eyebrow('01 / Your selection', M, y); y += 5;
       const rows = [
-        ['Vehicle', 'McLaren P1 (preview car)', ''],
+        ['Vehicle', `${CAR.name} (preview car)`, ''],
         ['Wrap colour', state.wrap.name, state.wrap.hex.toUpperCase()],
         ['Finish', fin.name, fin.desc],
         ['Paint protection film', state.film.name, state.film.long],
