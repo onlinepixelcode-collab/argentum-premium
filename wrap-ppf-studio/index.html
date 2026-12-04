@@ -207,6 +207,35 @@
     .hint { display: none; }
     .foot { padding-block: 10px 12px; }
     .pdf { height: 44px; padding: 0 16px; font-size: 14.5px; }
+    /* give the options the room: a fixed sheet, slim car row, one-line price bar, scrolling step content */
+    .panel { height: min(64svh, calc(100svh - 210px)); max-height: none; }
+    .carcard { grid-template-columns: 50px 1fr auto; gap: 10px; width: auto; margin: 10px 12px 0; padding: 5px 6px 5px 5px; border-radius: 14px; }
+    .carcard__img { height: 34px; border-radius: 9px; }
+    .carcard__txt { gap: 0; }
+    .carcard__txt .mono { font-size: 8.5px; }
+    .carcard__txt b { font-size: 14.5px; }
+    .carcard__txt small { display: none; }
+    .carcard__cta { padding: 7px 11px; font-size: 11.5px; }
+    .steps { padding-top: 6px; }
+    .pane { min-height: 120px; padding-top: 12px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    .panel > .note { display: none; }
+    /* slim price bar: price and size on one line, compact Next */
+    .foot { flex-wrap: nowrap; gap: 10px; padding: 7px 12px 8px; }
+    .est { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
+    .est b { font-size: 17px; line-height: 1; }
+    .est__size .mono { display: none; }
+    .est__size select { padding: 4px 20px 4px 8px; font-size: 9.5px; background-position: right 6px center; }
+    .nav { flex-wrap: nowrap; gap: 6px; }
+    .foot .next, .foot .pdf { height: 40px; padding: 0 14px; font-size: 14px; }
+    .foot .btn2 { height: 40px; padding: 0 12px; }
+    .foot .nav { flex-wrap: nowrap; }
+    .foot #backBtn { width: 40px; padding: 0; font-size: 0; display: inline-grid; place-items: center; }
+    .foot #backBtn[hidden] { display: none; }
+    .foot #backBtn::before { content: '←'; font-size: 17px; line-height: 1; }
+    .foot.is-last .est__size { display: none; }   /* summary: size is in the list above, keep room for PDF and Book */
+    /* options as a grid that scrolls down, not one long sideways row */
+    .swatches { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 10px; padding-top: 4px; }
+    .sw { width: 40px; height: 40px; }
   }
   /* ---------- short landscape: side panel ---------- */
   @media (max-height: 540px) and (orientation: landscape) {
@@ -1338,8 +1367,9 @@
     document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.dataset.step !== state.step; });
     document.querySelectorAll('.step-n').forEach((el) => { const pane = el.closest('.pane'); const ai = act.findIndex(([a]) => a === pane.dataset.step); el.textContent = `Step 0${ai + 1} of 0${act.length}`; });
     const last = idx === act.length - 1, next = act[idx + 1];
+    document.querySelector('.foot').classList.toggle('is-last', last);
     $('#backBtn').hidden = idx === 0; $('#nextBtn').hidden = last; $('#pdfBtn').hidden = !last; $('#bookBtn').hidden = !last;
-    if (next) $('#nextBtn').firstChild.textContent = `Next: ${next[1]}`;
+    if (next) $('#nextBtn').firstChild.textContent = matchMedia('(max-width: 640px)').matches ? 'Next' : `Next: ${next[1]}`;   // phones: short label keeps the bar on one line
     const cur = $('#stepList [aria-current]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
   function goStep(id) {
