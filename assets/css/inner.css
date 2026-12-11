@@ -43,6 +43,11 @@ body.no-photo .hdr:not(.is-solid) .lg-dark { display: none; }
 body.no-photo .hdr:not(.is-solid) .lg-light { display: block; }
 :root:not([data-theme="light"]) body.no-photo .hdr:not(.is-solid) .lg-dark { display: block; }
 :root:not([data-theme="light"]) body.no-photo .hdr:not(.is-solid) .lg-light { display: none; }
+/* frosted header follows what is underneath: light glass over light heroes, dark glass and light text over dark ones */
+body.no-photo .hdr:not(.is-solid):not(.on-dark) { background: var(--glass); border-bottom-color: var(--glass-line); }
+html body .hdr.on-dark:not(.is-solid) { color: #F4F1EC; }
+html body .hdr.on-dark:not(.is-solid) .lg-dark { display: block; }
+html body .hdr.on-dark:not(.is-solid) .lg-light { display: none; }
 
 /* breadcrumb */
 .crumb { display: flex; flex-wrap: wrap; gap: 10px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
