@@ -53,6 +53,7 @@
     COLS.forEach((c) => { shadow[c] = {}; (db[c] || []).forEach((o) => { if (!o.private) shadow[c][o.id] = JSON.stringify(o); }); });
     shadowMeta = metaStr(); actSeen = (db.activity || []).length;
   }
+  let preview = null;
   function adopt(boot) {
     const d = (boot && boot.db) || {};
     db = seed();
@@ -61,6 +62,7 @@
     if (Array.isArray(db.content)) db.content = {};
     db.activity = db.activity || [];
     me = (boot && boot.me) || null; if (boot && 'nonce' in boot) nonce = boot.nonce || '';
+    preview = (boot && boot.preview) || null;
     snapshot();
   }
   /* visitor key: lets the server link a guest's later saves (vehicle, booking) to the client record they created */
@@ -96,6 +98,7 @@
     });
   }
   function flush() {
+    if (preview) { snapshot(); return inflight; }   // manager's read-only "view as client": never save
     const body = diff(); if (!body) return inflight;
     snapshot();   // optimistic: what we sent is now the baseline
     inflight = inflight.then(() => api('/sync', Object.assign({ gk: GK }, body))).then((r) => {
@@ -113,13 +116,14 @@
   }
   function emit(type, payload) { (listeners[type] || []).concat(listeners['*'] || []).forEach((cb) => { try { cb(payload); } catch (e) { console.error(e); } }); }
   if (chan) chan.onmessage = () => { S.refresh(); };
-  window.addEventListener('pagehide', () => { const body = diff(); if (body && navigator.sendBeacon && !nonce) navigator.sendBeacon(API + '/sync', new Blob([JSON.stringify(Object.assign({ gk: GK }, body))], { type: 'application/json' })); else if (body) flush(); });
+  window.addEventListener('pagehide', () => { const body = diff(); if (body && navigator.sendBeacon && !nonce && !preview) navigator.sendBeacon(API + '/sync', new Blob([JSON.stringify(Object.assign({ gk: GK }, body))], { type: 'application/json' })); else if (body) flush(); });
   load();
   // live view: other devices' changes arrive every 30s while the page is visible
   setInterval(() => { if (document.visibilityState === 'visible' && (isTeam() || me)) S.refresh(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) S.refresh(); });
 
   const S = {
+    preview() { return preview; },
     on(type, cb) { (listeners[type] = listeners[type] || []).push(cb); return () => { listeners[type] = listeners[type].filter((f) => f !== cb); }; },
     all(col) { return db[col] || []; },
     find(col, id) { return (db[col] || []).find((x) => x.id === id); },

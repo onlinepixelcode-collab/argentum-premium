@@ -80,6 +80,14 @@
   if (refQ) { const b = S.bookingByRef(refQ); if (b && b.user === me.id) { st.trk = b.id; history.replaceState(null, '', '/my-garage/#tracker'); } }
   if (qs.get('welcome')) { setTimeout(() => A.toast(`Welcome, ${first(me.name)}`, 'Add your car and reserve your first slot — we’ll keep everything here.'), 600); history.replaceState(null, '', '/my-garage/' + location.hash); }
 
+  if (S.preview && S.preview()) {
+    const pv = S.preview(); const bar = document.createElement('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;background:#FF4E00;color:#fff;padding:10px 16px;border-radius:999px;font:600 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center';
+    bar.innerHTML = `<span>Viewing as ${esc(pv.name)}. Read-only: nothing you do here is saved.</span><a href="${esc(pv.exit)}" style="color:#fff;text-decoration:underline">Exit</a>`;
+    document.body.appendChild(bar);
+  }
+
   function badges() {
     const d = data();
     A.badge('messages', d.threads.filter((t) => isUnread(t)).length);
