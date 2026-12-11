@@ -1,0 +1,7 @@
+(async()=>{const NAME=window.HY;
+const chunks = await fetch('https://onlinepixelcode-collab.github.io/argentum-premium/wp/hybrid/'+NAME+'.json?'+Date.now()).then(r=>r.json());
+const ph = elementor.getPreviewContainer().children.filter(c => ((c.model.get('editor_settings')||{}).title||'').startsWith('Code:'));
+if (ph.length !== chunks.length) throw new Error('count mismatch '+ph.length+' vs '+chunks.length);
+ph.forEach((c,i) => { c.children.slice().forEach(k => $e.run('document/elements/delete',{container:k})); $e.run('document/elements/create', {container: c, model: {elType:'widget', widgetType:'html', settings:{html: chunks[i].html}, editor_settings:{title: chunks[i].label}}}); });
+await $e.run('document/save/draft');
+return [NAME, ph.length, elementor.documents.getCurrent().config.status.value];})()
