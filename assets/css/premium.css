@@ -603,3 +603,15 @@ main { display: block; }
 
 /* native scrolling: lock the page behind open dialogs */
 html.has-modal, html.has-modal body { overflow: hidden; }
+
+/* orange hover across the header, the menu and the footer */
+.hdr .hdr__nav a, .hdr .icon-btn, .hdr .btn, .hdr .burger, .ftr a, .fsm__list a.fl, .fsm__foot a { transition: color .25s, background-color .25s, border-color .25s, opacity .25s; }
+.hdr .hdr__nav a:hover, .hdr .hdr__nav a:focus-visible { color: var(--accent); opacity: 1; }
+.hdr .icon-btn:hover, .hdr .icon-btn:focus-visible, .hdr .burger:hover { color: var(--accent); border-color: var(--accent); }
+.hdr .btn:hover, .hdr .btn:focus-visible { background: var(--accent); border-color: var(--accent); }
+.hdr .btn:hover span, .hdr .btn:focus-visible span { color: #fff; }
+.fsm__list a.fl:hover, .fsm__list a.fl:focus-visible, .fsm__foot a:hover { color: var(--accent); }
+.ftr a:hover, .ftr a:focus-visible { color: var(--accent); }
+.ftr__social a:hover, .ftr__social a:focus-visible { color: var(--accent); border-color: var(--accent); }
+.ftr .btn:hover, .ftr .btn:focus-visible { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ftr .btn:hover span, .ftr .btn:hover svg { color: #fff; }
