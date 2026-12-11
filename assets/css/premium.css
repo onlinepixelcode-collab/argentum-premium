@@ -158,8 +158,8 @@ main { display: block; }
   transition: background-color .5s var(--ease), border-color .5s var(--ease), color .5s var(--ease), transform .6s var(--ease);
 }
 /* frosted glass from the very top, so the header stays readable over any photo */
-.hdr:not(.is-solid) { background: rgba(13,13,12,.38); -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25); border-bottom-color: rgba(244,241,236,.08); }
-.hdr.is-solid { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); border-bottom-color: var(--glass-line); color: var(--ink); }
+.hdr:not(.is-solid) { background: rgba(13,13,12,.42); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: rgba(244,241,236,.08); }
+.hdr.is-solid { background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: var(--glass-line); color: var(--ink); }
 .hdr.is-solid.on-dark { background: rgba(13,13,12,.55); color: #F4F1EC; border-bottom-color: rgba(244,241,236,.08); }
 .hdr.is-hidden { transform: translateY(-110%); }
 .hdr__logo { justify-self: start; display: flex; align-items: center; }
