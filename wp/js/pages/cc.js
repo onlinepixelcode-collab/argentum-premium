@@ -70,7 +70,7 @@
   const app = A.shell({
     title: 'My Garage', kicker: 'Workshop team', docTitle: 'My Garage · Workshop team · Argentum', nav, tabs: ['dashboard', 'board', 'calendar', 'inbox'], defaultRoute: 'dashboard', user: me, roleLabel: me.role === 'admin' ? 'Owner · Admin' : 'Technician',
     topExtra: `<span class="pt-live" id="liveP" title="Real-time: changes from every open tab appear instantly"><span class="dot-live"></span><span class="t">Live</span></span><span class="pt-clock" id="clk" aria-label="Workshop time"></span>`,
-    sideFoot: `<p class="pt-side__note">Client updates open in WhatsApp, ready to send. Every message is kept in the <a href="#outbox">Message log</a>.</p>`,
+    sideFoot: `<p class="pt-side__note">Clients are emailed automatically at every stage, quote, invoice and message. WhatsApp updates open ready to send. Everything is kept in the <a href="#outbox">Message log</a>.</p>`,
     userMenu: `<a href="#outbox">${ic('send', 18)} Message log</a>`,
     render,
   });
