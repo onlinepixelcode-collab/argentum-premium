@@ -127,12 +127,16 @@
 
   /* header state: solid after scrolling, dark text treatment over dark sections, hide on scroll down */
   let lastY = 0;
+  let navH = 0;
   const darkProbe = () => {
-    const el = d.elementFromPoint(innerWidth / 2, (parseInt(getComputedStyle(root).getPropertyValue('--nav-h')) || 80) + 4);
+    if (!navH) navH = parseInt(getComputedStyle(root).getPropertyValue('--nav-h')) || 80;
+    const el = d.elementFromPoint(innerWidth / 2, navH + 4);
     const sec = el && el.closest('[data-tone]');
     return sec ? sec.dataset.tone === 'dark' : false;
   };
-  const onScroll = () => {
+  let ticking = false;
+  const onScroll = () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); };
+  const update = () => {
     const y = scrollY;
     hdr.classList.toggle('is-solid', y > 40);
     hdr.classList.toggle('on-dark', darkProbe());
@@ -142,7 +146,7 @@
     lastY = y;
   };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
+  addEventListener('resize', () => { navH = 0; onScroll(); });
 
   /* ---------- footer ---------- */
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -317,6 +321,7 @@
 
   /* ---------- smooth scroll ---------- */
   const startLenis = () => {
+    return;   // native scrolling everywhere: smoothed wheel input made trackpads feel slow and laggy
     if (reduce || !window.Lenis || matchMedia('(hover: none)').matches || root.classList.contains('shot')) return;
     const lenis = new window.Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true, wheelMultiplier: .95 });
     window.__lenis = lenis;
@@ -348,6 +353,6 @@
     requestAnimationFrame(tick);
   };
 
-  const boot = () => { onScroll(); scan(); startLenis(); d.dispatchEvent(new CustomEvent('ag:ready')); };
+  const boot = () => { update(); scan(); startLenis(); d.dispatchEvent(new CustomEvent('ag:ready')); };
   runIntro(() => { root.classList.add('is-loaded'); boot(); });
 })();
