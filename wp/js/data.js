@@ -89,6 +89,13 @@
       ],
     },
   ];
+  /* services and packages added in WordPress → My Garage → Services */
+  (window.AG_EXTRA_SERVICES || []).forEach((x) => {
+    if (!x || !Array.isArray(x.packages)) return;
+    const base = x.extends && SERVICES.find((s) => s.id === x.extends);
+    if (base) x.packages.forEach((p) => { if (p && p.id && !base.packages.some((q) => q.id === p.id)) base.packages.push(p); });
+    else if (x.id && x.packages.length && !SERVICES.some((s) => s.id === x.id)) SERVICES.push(x);
+  });
 
   const ADDONS = [
     { id: 'add-glass', name: 'Glass coating', price: 1725 },
