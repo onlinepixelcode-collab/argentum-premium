@@ -1,0 +1,1910 @@
+<!doctype html>
+<html lang="en-ZA" data-mode="day">
+<head>
+  <base href="https://onlinepixelcode-collab.github.io/argentum-premium/wrap-ppf-studio/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EC">
+<title>Configurator | Argentum Bespoke Motorworks</title>
+<meta name="description" content="Preview vinyl wrap colours, finishes and paint protection film in 3D, then download your build as a PDF. A digital preview by Argentum Bespoke Motorworks, Durban.">
+<link rel="icon" href="assets/brand/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Montserrat:wght@300;400;500;600&display=swap">
+<script>
+  /* On the Argentum site this app sits inside configurator.html (site header and footer around it). Direct visits go to that page. */
+  (function () {
+    var embed = false; try { embed = self !== top && top.location.origin === location.origin; } catch (e) {} if (!embed && self !== top && /[?&]embed=1/.test(location.search)) embed = true;
+    if (embed) document.documentElement.classList.add('is-embed');
+    else if (self === top && /\/wrap-ppf-studio\/(index\.html)?$/.test(location.pathname)) location.replace('https://argentumbespoke.co.za/workshop/' + location.search + location.hash);
+  })();
+</script>
+<style>
+  /* ---------- Argentum site tokens (light by default, dark at night) ---------- */
+  :root {
+    --bg: #F4F1EC; --panel: rgba(244,241,236,.86); --card: #FFFFFF; --ink: #111110; --body: rgba(17,17,16,.74); --muted: rgba(17,17,16,.55);
+    --line: rgba(17,17,16,.12); --line-2: rgba(17,17,16,.24); --chip-on-bg: #111110; --chip-on-ink: #F4F1EC; --shadow: 0 30px 80px -34px rgba(17,17,16,.35);
+    --accent: #FF4E00; --ease: cubic-bezier(.22,1,.36,1);
+    --f-ui: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --f-head: "Montserrat", "Inter Tight", system-ui, sans-serif;
+    --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --gut: clamp(16px, 4vw, 40px); --safe-b: env(safe-area-inset-bottom, 0px);
+    color-scheme: light;
+  }
+  :root[data-mode="night"] {
+    --bg: #0D0D0C; --panel: rgba(18,18,17,.82); --card: #1B1B19; --ink: #F4F1EC; --body: rgba(244,241,236,.74); --muted: rgba(244,241,236,.52);
+    --line: rgba(244,241,236,.12); --line-2: rgba(244,241,236,.24); --chip-on-bg: #F4F1EC; --chip-on-ink: #111110; --shadow: 0 30px 80px -30px rgba(0,0,0,.8);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--f-ui); overflow: hidden; overscroll-behavior: none; transition: background-color .6s var(--ease), color .6s var(--ease); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .mono { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+
+  body { background: #e4e0d8; }
+  :root[data-mode="night"] body { background: radial-gradient(120% 90% at 50% 42%, #24231f 0%, #151513 55%, #0f0f0e 100%); }
+  #stage { position: fixed; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; transition: opacity .35s var(--ease); }
+  #stage.is-fading { opacity: .25; }
+
+  /* ---------- header ---------- */
+  .top { position: fixed; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: calc(env(safe-area-inset-top, 0px) + clamp(14px, 2.4vw, 26px)) var(--gut) 0; pointer-events: none; }
+  .brand { pointer-events: auto; display: grid; gap: 8px; text-decoration: none; color: inherit; }
+  .brand img { height: clamp(38px, 4.4vw, 50px); width: auto; display: block; }
+  .brand .lg-dark { display: none; }
+  :root[data-mode="night"] .brand .lg-light { display: none; }
+  :root[data-mode="night"] .brand .lg-dark { display: block; }
+  .brand .mono { font-size: 10.5px; }
+  .modes { pointer-events: auto; display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .mode { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--muted); transition: background-color .3s, color .3s; }
+  .mode svg { width: 18px; height: 18px; flex: none; }
+  .mode[aria-pressed="true"] { background: var(--chip-on-bg); color: var(--chip-on-ink); }
+  .mode:hover:not([aria-pressed="true"]) { color: var(--ink); }
+
+  /* ---------- panel ---------- */
+  .panel { position: fixed; z-index: 6; left: 50%; bottom: calc(var(--safe-b) + clamp(12px, 2.2vw, 26px)); transform: translateX(-50%);
+    width: min(860px, calc(100% - 2 * var(--gut))); max-height: min(560px, calc(100svh - 150px)); display: flex; flex-direction: column;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 22px; -webkit-backdrop-filter: blur(22px) saturate(1.15); backdrop-filter: blur(22px) saturate(1.15);
+    box-shadow: var(--shadow); transition: background-color .6s var(--ease), border-color .6s var(--ease); }
+  .tabs { flex: none; display: flex; gap: 4px; padding: 8px; border-bottom: 1px solid var(--line); }
+  .tab { flex: 1; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 500; color: var(--muted); transition: background-color .3s, color .3s; }
+  .tab .n { font-family: var(--f-mono); font-size: 11px; color: var(--accent); }
+  .tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+  :root[data-mode="night"] .tab[aria-selected="true"] { background: rgba(244,241,236,.1); }
+  .tab:hover { color: var(--ink); }
+  .pane { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: clamp(14px, 2vw, 22px) clamp(16px, 2.4vw, 28px) 6px; scrollbar-width: thin; }
+  .pane[hidden] { display: none; }
+  .sel { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; }
+  .sel__name { font: 500 clamp(20px, 2.3vw, 26px)/1.15 var(--f-head); letter-spacing: -.03em; }
+  .sel__meta { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .sel__meta b { color: var(--accent); font-weight: 400; }
+  .lbl { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .lbl .n { font-family: var(--f-mono); font-size: 11px; color: var(--accent); }
+  .lbl i { width: 22px; height: 1px; background: var(--line-2); }
+
+  .groups { display: flex; gap: 6px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * clamp(16px, 2.4vw, 28px)); padding-inline: clamp(16px, 2.4vw, 28px); }
+  .groups::-webkit-scrollbar { display: none; }
+  .grp { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); transition: all .3s; }
+  .grp[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); }
+  .swatches { display: flex; gap: clamp(10px, 1.3vw, 13px); margin: 12px calc(-1 * clamp(16px, 2.4vw, 28px)) 0; padding: 6px clamp(16px, 2.4vw, 28px) 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .swatches::-webkit-scrollbar { display: none; }
+  .sw { flex: none; width: 46px; height: 46px; border-radius: 50%; position: relative; scroll-snap-align: center; transition: transform .35s var(--ease); }
+  .sw i { position: absolute; inset: 0; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(17,17,16,.12), inset 0 -10px 16px rgba(0,0,0,.22), inset 0 8px 12px rgba(255,255,255,.18); }
+  .sw::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid transparent; transition: border-color .3s; }
+  .sw[aria-pressed="true"]::after { border-color: var(--accent); }
+  .sw:hover { transform: translateY(-2px); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip { min-height: 42px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 14.5px; color: var(--body); display: inline-flex; align-items: center; gap: 8px; transition: background-color .3s, border-color .3s, color .3s; }
+  .chip small { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .06em; color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--chip-on-bg); border-color: var(--chip-on-bg); color: var(--chip-on-ink); }
+  .chip[aria-pressed="true"] small { color: inherit; opacity: .7; }
+  .chip:hover:not([aria-pressed="true"]):not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .chip:disabled { opacity: .35; cursor: not-allowed; }
+
+  .films { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .film { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line-2); display: grid; align-content: start; gap: 5px; transition: border-color .3s, background-color .3s; }
+  .film b { font-size: 15px; font-weight: 600; }
+  .film small { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .film[aria-pressed="true"] { border-color: var(--accent); background: rgba(255,78,0,.08); }
+  .film:hover:not([aria-pressed="true"]) { border-color: var(--ink); }
+  .covers { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--body); }
+  .chips--sm .chip { min-height: 36px; padding: 0 13px; font-size: 13.5px; }
+  .chips--sm .chip[aria-pressed="true"] { background: rgba(255,78,0,.12); border-color: var(--accent); color: var(--ink); }
+  .toggles { display: grid; gap: 4px; justify-items: start; }
+  .toggle small { font-size: 10px; }
+  .toggle { display: inline-flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--body); }
+  .toggle .sw2 { width: 38px; height: 22px; border-radius: 999px; background: var(--line-2); position: relative; transition: background-color .3s; }
+  .toggle .sw2::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .3s var(--ease); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .toggle[aria-checked="true"] .sw2 { background: var(--accent); }
+  .toggle[aria-checked="true"] .sw2::after { transform: translateX(16px); }
+  .toggle:disabled { opacity: .4; }
+
+  .foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; padding: 12px clamp(16px, 2.4vw, 28px) 14px; border-top: 1px solid var(--line); }
+  .est { display: grid; gap: 3px; }
+  .est b { font: 500 18px/1.1 var(--f-head); letter-spacing: -.02em; }
+  .est .mono { font-size: 10.5px; }
+  .est__size { display: flex; align-items: center; gap: 6px; }
+  .est__size select { appearance: none; -webkit-appearance: none; font: 400 10.5px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23FF4E00' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 8px center / 9px 6px; border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 24px 5px 10px; cursor: pointer; }
+  .est__size select option { color: #111110; }
+  /* preview car: a card that opens the car drawer */
+  .carcard { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 8px 12px 8px 8px; text-align: left; color: var(--ink); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 9%, var(--card)), var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line-2)); border-radius: 16px; cursor: pointer; transition: border-color .3s var(--ease), box-shadow .3s var(--ease), transform .2s var(--ease); }
+  .carcard:hover { border-color: var(--accent); box-shadow: 0 6px 22px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .carcard:active { transform: scale(.99); }
+  .carcard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .carcard__img { display: grid; place-items: center; height: 54px; border-radius: 11px; background: radial-gradient(120% 90% at 50% 70%, color-mix(in srgb, var(--ink) 7%, transparent), transparent 70%); overflow: hidden; }
+  .carcard__img img { width: 100%; height: 100%; object-fit: contain; }
+  .carcard__txt { display: grid; gap: 2px; min-width: 0; }
+  .carcard__txt .mono { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .carcard__txt b { font: 500 16px/1.15 var(--f-head); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .carcard__txt small { font-size: 12px; color: var(--muted); }
+  .carcard__cta { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 999px; background: var(--accent); color: #fff; font: 500 12px/1 var(--f-ui); white-space: nowrap; }
+  .carcard__cta svg { width: 11px; height: 11px; }
+  .drawer--cars { width: min(560px, calc(100% - 24px)); }
+  .carload { position: fixed; z-index: 7; left: var(--carload-x, 50%); top: 50%; transform: translate(-50%, -50%); display: grid; gap: 6px; min-width: 220px; padding: 14px 18px 16px; border-radius: 16px; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; pointer-events: none; }
+  .carload[hidden] { display: none; }
+  .carload span { font: 400 10px/1 var(--f-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .carload b { font: 500 16px/1.2 var(--f-head); letter-spacing: -.02em; color: var(--ink); }
+  .carload em { display: block; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .carload i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .drawer--cars .note { margin: 0; padding: 12px 18px 16px; border-top: 1px solid var(--line); }
+  .cars-grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px 18px; align-content: start; }
+  .carpick-opt { display: grid; gap: 2px; padding: 10px 10px 12px; text-align: left; color: var(--ink); background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; position: relative; transition: border-color .3s var(--ease), transform .2s var(--ease), box-shadow .3s var(--ease); }
+  .carpick-opt:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line-2)); transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .5); }
+  .carpick-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .carpick-opt[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .carpick-opt__img { height: 92px; margin: 0 0 8px; border-radius: 10px; background: radial-gradient(110% 90% at 50% 75%, color-mix(in srgb, var(--ink) 8%, transparent), transparent 72%); display: grid; place-items: center; }
+  .carpick-opt__img img { width: 100%; height: 100%; object-fit: contain; }
+  .carpick-opt .mono { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .carpick-opt b { font: 500 15px/1.2 var(--f-head); letter-spacing: -.02em; }
+  .carpick-opt small { font-size: 12px; color: var(--muted); }
+  .carpick-opt__on { position: absolute; top: 10px; right: 10px; display: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; place-items: center; }
+  .carpick-opt__on svg { width: 12px; height: 12px; }
+  .carpick-opt[aria-current="true"] .carpick-opt__on { display: grid; }
+  @media (max-width: 420px) { .carcard { grid-template-columns: 74px 1fr auto; gap: 10px; } .carcard__cta { padding: 7px 10px; } .cars-grid { gap: 8px; padding: 12px; } .carpick-opt__img { height: 74px; } }
+  .est__size select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .film .rec-badge { display: block; margin-top: 5px; font: 400 9.5px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+  .pdf { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 500; transition: transform .3s var(--ease), box-shadow .3s; box-shadow: 0 10px 24px -12px rgba(255,78,0,.7); }
+  .pdf svg { width: 18px; height: 18px; }
+  .pdf:hover { transform: translateY(-1px); }
+  .pdf[aria-busy="true"] { opacity: .7; pointer-events: none; }
+  .note { margin: 0; padding: 0 clamp(16px, 2.4vw, 28px) 12px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+
+  .hint { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 86px); font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; transition: opacity .6s var(--ease); pointer-events: none; }
+  .hint.is-gone { opacity: 0; }
+
+  .loader { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--bg); transition: opacity .8s var(--ease), visibility 0s .8s; }
+  .loader.is-done { opacity: 0; visibility: hidden; }
+  .loader__in { display: grid; justify-items: center; gap: 22px; }
+  .loader__in img { height: 54px; }
+  .loader__bar { width: min(220px, 60vw); height: 2px; background: var(--line); overflow: hidden; border-radius: 2px; }
+  .loader__bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s var(--ease); }
+  .err { max-width: 320px; text-align: center; color: var(--body); font-size: 15px; line-height: 1.5; }
+  .toast { position: fixed; z-index: 10; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 20px); transform: translate(-50%, -20px); opacity: 0; padding: 12px 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; transition: all .4s var(--ease); pointer-events: none; }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- wide desktop: right-hand sidebar, car fills the left ---------- */
+  @media (min-width: 1100px) and (min-height: 460px) {
+    .panel { left: auto; right: var(--gut); transform: none; top: calc(env(safe-area-inset-top, 0px) + 96px); bottom: clamp(16px, 2.2vw, 26px); width: min(430px, 34vw); max-height: none; }
+    .films { grid-template-columns: 1fr; }
+    .film { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; }
+    .hint { left: calc((100% - min(430px, 34vw) - var(--gut)) / 2); }
+    .groups, .swatches { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+    .swatches { gap: 10px; padding-top: 4px; }
+    .sw { width: 42px; height: 42px; }
+  }
+  /* ---------- phones: full-width sheet ---------- */
+  @media (max-width: 640px) {
+    .panel { left: 0; right: 0; bottom: 0; transform: none; width: 100%; max-height: 58svh; border-radius: 22px 22px 0 0; border-width: 1px 0 0; padding-bottom: var(--safe-b); }
+    .tabs { padding: 8px 10px; }
+    .tab { height: 42px; }
+    .films { grid-template-columns: 1fr; }
+    .film { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; padding: 11px 14px; }
+    .mode span { display: none; }
+    .mode { padding: 0 11px; }
+    .brand img { height: 36px; }
+    .brand .mono { display: none; }
+    .hint { display: none; }
+    .foot { padding-block: 10px 12px; }
+    .pdf { height: 44px; padding: 0 16px; font-size: 14.5px; }
+    /* give the options the room: a fixed sheet, slim car row, one-line price bar, scrolling step content */
+    .panel { height: min(64svh, calc(100svh - 210px)); max-height: none; }
+    .carcard { grid-template-columns: 50px 1fr auto; gap: 10px; width: auto; margin: 10px 12px 0; padding: 5px 6px 5px 5px; border-radius: 14px; }
+    .carcard__img { height: 34px; border-radius: 9px; }
+    .carcard__txt { gap: 0; }
+    .carcard__txt .mono { font-size: 8.5px; }
+    .carcard__txt b { font-size: 14.5px; }
+    .carcard__txt small { display: none; }
+    .carcard__cta { padding: 7px 11px; font-size: 11.5px; }
+    .steps { padding-top: 6px; }
+    .pane { min-height: 120px; padding-top: 12px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+    .panel > .note { display: none; }
+    /* slim price bar: price and size on one line, compact Next */
+    .foot { flex-wrap: nowrap; gap: 10px; padding: 7px 12px 8px; }
+    .est { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 8px; }
+    .est b { font-size: 17px; line-height: 1; }
+    .est__size .mono { display: none; }
+    .est__size select { padding: 4px 20px 4px 8px; font-size: 9.5px; background-position: right 6px center; }
+    .nav { flex-wrap: nowrap; gap: 6px; }
+    .foot .next, .foot .pdf { height: 40px; padding: 0 14px; font-size: 14px; }
+    .foot .btn2 { height: 40px; padding: 0 12px; }
+    .foot .nav { flex-wrap: nowrap; }
+    .foot #backBtn { width: 40px; padding: 0; font-size: 0; display: inline-grid; place-items: center; }
+    .foot #backBtn[hidden] { display: none; }
+    .foot #backBtn::before { content: '←'; font-size: 17px; line-height: 1; }
+    .foot.is-last .est__size { display: none; }   /* summary: size is in the list above, keep room for PDF and Book */
+    /* options as a grid that scrolls down, not one long sideways row */
+    .swatches { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; gap: 10px; padding-top: 4px; }
+    .sw { width: 40px; height: 40px; }
+  }
+  /* ---------- short landscape: side panel ---------- */
+  @media (max-height: 540px) and (orientation: landscape) {
+    .panel { left: auto; right: max(12px, env(safe-area-inset-right, 0px)); top: 64px; bottom: 10px; transform: none; width: min(400px, 48vw); max-height: none; border-radius: 18px; border-width: 1px; padding-bottom: 0; }
+    .films { grid-template-columns: 1fr; }
+    .hint, .brand .mono { display: none; }
+    .mode span { display: none; }
+    .brand img { height: 32px; }
+    .top { padding-top: 10px; }
+  }
+  /* ---------- toolbar ---------- */
+  .tools { pointer-events: auto; display: flex; gap: 6px; }
+  .tool { position: relative; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; color: var(--ink); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color .3s, color .3s; }
+  .tool svg { width: 18px; height: 18px; }
+  .tool[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .tool .badge { position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font: 600 11px/18px var(--f-ui); font-style: normal; text-align: center; }
+  /* ---------- inside the site page: the site header carries the logo ---------- */
+  .is-embed .brand { display: none; }
+  .is-embed .top { justify-content: flex-end; }
+  /* ---------- zoom buttons ---------- */
+  .zoom { position: fixed; z-index: 5; left: var(--gut); top: calc(env(safe-area-inset-top, 0px) + 84px); display: flex; flex-direction: column; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); overflow: hidden; }
+  .zoom button { width: 42px; height: 42px; display: grid; place-items: center; color: var(--ink); transition: background-color .3s; }
+  .zoom button + button { border-top: 1px solid var(--line); }
+  .zoom button:hover { background: var(--line); }
+  .zoom button:disabled { opacity: .35; cursor: default; background: none; }
+  .zoom svg { width: 18px; height: 18px; }
+  .is-embed .zoom { top: calc(env(safe-area-inset-top, 0px) + 18px); }
+  @media (min-width: 1100px) and (min-height: 460px) { .zoom, .is-embed .zoom { top: auto; bottom: clamp(16px, 2.2vw, 26px); } }
+  @media (max-width: 640px) { .zoom { top: calc(env(safe-area-inset-top, 0px) + 64px); } .zoom button { width: 40px; height: 40px; } }
+  .is-full .zoom { top: auto; bottom: 24px; }
+  /* ---------- AR sheet ---------- */
+  .ar-body { padding: 14px 18px 18px; display: grid; gap: 12px; overflow-y: auto; }
+  .ar-body p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--body); }
+  .ar-body model-viewer { width: 100%; height: 260px; border-radius: 14px; background: var(--card); --poster-color: transparent; }
+  .ar-qr { justify-self: center; padding: 12px; background: #fff; border-radius: 14px; line-height: 0; }
+  .ar-qr img, .ar-qr canvas { width: 180px; height: 180px; }
+  .ar-go { display: flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15.5px; font-weight: 500; }
+  .ar-go svg { width: 20px; height: 20px; }
+  .ar-spin { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: arspin 1s linear infinite; justify-self: center; }
+  @keyframes arspin { to { transform: rotate(360deg); } }
+  @media (max-width: 420px) { #cmpBtn { display: none; } }
+  /* ---------- 360° video recording overlay ---------- */
+  .rec { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--bg); }
+  .rec[hidden] { display: none; }
+  .rec__card { display: grid; gap: 10px; justify-items: center; text-align: center; width: min(340px, 86vw); }
+  .rec__card b { font: 500 24px/1.1 var(--f-head); letter-spacing: -.03em; }
+  .rec__bar { display: block; width: 100%; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; margin-top: 6px; }
+  .rec__bar em { display: block; height: 100%; width: 0; background: var(--accent); }
+  .rec__pct { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+  /* ---------- steps ---------- */
+  .steps { flex: none; padding: 10px clamp(12px, 2vw, 18px) 0; border-bottom: 1px solid var(--line); }
+  .steps ol { list-style: none; margin: 0; padding: 0 0 10px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  .steps ol::-webkit-scrollbar { display: none; }
+  .steps li button { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 11px; border-radius: 999px; font-size: 13.5px; color: var(--muted); white-space: nowrap; transition: background-color .3s, color .3s; }
+  .steps li button .n { font-family: var(--f-mono); font-size: 10.5px; }
+  .steps li button[aria-current="step"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 0 var(--line); }
+  .steps li button[aria-current="step"] .n, .steps li button.is-done .n { color: var(--accent); }
+  .steps li button.is-done { color: var(--ink); }
+  .steps li button:disabled { opacity: .35; cursor: not-allowed; }
+  .steps__bar { display: block; height: 2px; background: var(--line); margin: 0 calc(-1 * clamp(12px, 2vw, 18px)); }
+  .steps__bar i { display: block; height: 100%; width: 20%; background: var(--accent); transition: width .5s var(--ease); }
+  .step-n { display: block; margin-bottom: 6px; font-size: 10.5px; }
+  .finishes .film { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; }
+  .sum { margin: 14px 0 0; display: grid; }
+  .sum div { display: grid; grid-template-columns: 110px 1fr auto; gap: 4px 12px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+  .sum dt { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .sum dd { margin: 0; font-size: 14.5px; color: var(--ink); }
+  .sum dd small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .sum .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; box-shadow: inset 0 0 0 1px rgba(17,17,16,.15); }
+  .sum button { font-size: 12.5px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin-top: 10px; }
+  .form label { display: grid; gap: 5px; }
+  .form .mono { font-size: 10px; }
+  .form input { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink); font: 400 14.5px var(--f-ui); min-width: 0; }
+  .form input:focus, .form textarea:focus { outline: none; border-color: var(--accent); }
+  .form .full { grid-column: 1 / -1; }
+  .form textarea { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink); font: 400 14.5px/1.45 var(--f-ui); resize: vertical; min-height: 84px; }
+  @media (max-width: 420px) { .form { grid-template-columns: 1fr; } }
+  .sum-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .btn2 { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 14.5px; color: var(--ink); transition: border-color .3s, background-color .3s; }
+  .btn2 svg { width: 18px; height: 18px; }
+  .btn2:hover { border-color: var(--ink); }
+  .nav { display: flex; gap: 8px; }
+  .next { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 15px; font-weight: 500; transition: transform .3s var(--ease); }
+  .next svg { width: 17px; height: 17px; }
+  .next:hover { transform: translateX(2px); }
+  .next[hidden], .btn2[hidden], .pdf[hidden] { display: none; }
+  a.pdf, a.tool { text-decoration: none; }
+  .tool--book { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (max-width: 640px) { .hide-s { display: none; } .nav { flex-wrap: wrap; justify-content: flex-end; } }
+  /* ---------- garage drawer ---------- */
+  .drawer { position: fixed; z-index: 8; top: 12px; right: 12px; bottom: 12px; width: min(400px, calc(100% - 24px)); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+  .drawer[hidden] { display: none; }
+  .drawer__head { display: flex; justify-content: space-between; align-items: flex-start; padding: 18px 18px 14px; border-bottom: 1px solid var(--line); }
+  .drawer__head b { display: block; margin-top: 6px; font: 500 22px/1.1 var(--f-head); letter-spacing: -.03em; }
+  .x { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); display: grid; place-items: center; }
+  .x svg { width: 16px; height: 16px; }
+  .drawer__list { flex: 1; overflow-y: auto; padding: 8px 18px; }
+  .gcar { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .gcar img { width: 96px; height: 60px; object-fit: cover; border-radius: 8px; background: var(--card); }
+  .gcar b { display: block; font-size: 14.5px; font-weight: 600; }
+  .gcar small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .gcar .acts { display: flex; gap: 12px; margin-top: 8px; font-size: 13px; }
+  .gcar .acts button { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .gcar .acts button.rm { color: var(--muted); }
+  .drawer--share { top: auto; height: auto; max-height: calc(100svh - 24px); }
+  .share-list { padding: 8px 18px 18px; display: grid; gap: 8px; overflow-y: auto; }
+  .share-opt { display: grid; gap: 4px; text-align: left; padding: 13px 15px; border-radius: 14px; border: 1px solid var(--line-2); color: var(--ink); text-decoration: none; transition: border-color .3s, background-color .3s; }
+  .share-opt b { font-size: 15px; font-weight: 600; }
+  .share-opt small { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  .share-opt:hover { border-color: var(--accent); }
+  .share-opt[hidden] { display: none; }
+  .empty { padding: 30px 0; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  /* ---------- compare ---------- */
+  .cmp { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+  .cmp[hidden] { display: none; }
+  .cmp__line { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(17,17,16,.15); left: 50%; }
+  .cmp__handle { pointer-events: auto; position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: #fff; color: #111; display: grid; place-items: center; box-shadow: 0 8px 24px -8px rgba(0,0,0,.45); cursor: ew-resize; touch-action: none; }
+  .cmp__handle svg { width: 20px; height: 20px; }
+  @media (max-width: 640px) { .cmp__handle { top: 30%; } }
+  .cmp__tag { position: absolute; top: 96px; max-width: 40%; padding: 8px 12px; border-radius: 999px; background: rgba(17,17,16,.82); color: #fff; font-size: 12.5px; line-height: 1.3; }
+  .cmp__tag b { color: var(--accent); font-family: var(--f-mono); font-weight: 400; margin-right: 6px; }
+  .cmp__exit { pointer-events: auto; position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); height: 42px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 14px; }
+  /* ---------- full screen ---------- */
+  .fs-exit { position: fixed; z-index: 9; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 16px); height: 42px; padding: 0 16px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .fs-exit[hidden] { display: none; }
+  .is-full .panel, .is-full .top, .is-full .hint { display: none; }
+  .is-full .cmp__exit { bottom: 24px !important; }
+  .is-full .cmp__tag { top: 24px; }
+  @media (max-width: 640px) { .is-full .cmp__tag { top: 76px; } }
+  .is-full .cmp__handle { top: 50% !important; }
+  @media (max-width: 640px) {
+    .tool span { display: none; } .tool { padding: 0 11px; }
+    .sum div { grid-template-columns: 92px 1fr auto; }
+    .cmp__tag { top: 70px; font-size: 11.5px; }
+    .cmp__exit { bottom: calc(58svh + 12px); }
+    .next { padding: 0 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+</style>
+</head>
+<body>
+  <canvas id="stage" aria-label="3D preview of the car. Drag to rotate, pinch or scroll to zoom."></canvas>
+
+  <header class="top">
+    <a class="brand" href="https://onlinepixelcode-collab.github.io/argentum-premium/" aria-label="Argentum Bespoke Motorworks">
+      <img class="lg-light" src="assets/brand/logo-on-light.png" alt="Argentum Bespoke Motorworks" width="700" height="250">
+      <img class="lg-dark" src="assets/brand/logo-on-dark.png" alt="" width="700" height="250">
+    </a>
+    <div class="tools" role="toolbar" aria-label="View">
+      <button class="tool" type="button" id="cmpBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 3v18"/></svg><span>Compare</span></button>
+      <button class="tool" type="button" id="garBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M7 20v-7h10v7M7 15.5h10"/></svg><span>Garage</span><i class="badge" id="garCount" hidden>0</i></button>
+      <a class="tool tool--book" id="bookTop" target="_top" href="https://argentumbespoke.co.za/reserve/#step-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="1"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Book</span></a>
+      <button class="tool" type="button" id="mediaBtn" aria-haspopup="dialog" aria-controls="media"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg><span>Save</span></button>
+      <button class="tool" type="button" id="arBtn" aria-haspopup="dialog" aria-controls="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19.5 7.8v8.4L12 20.5l-7.5-4.3V7.8z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v8.5"/></svg><span>AR</span></button>
+      <button class="tool" type="button" id="fsBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button>
+    </div>
+  </header>
+  <button class="fs-exit" type="button" id="fsExit" hidden>Exit full screen</button>
+  <div class="zoom" role="group" aria-label="Zoom">
+    <button type="button" id="zoomIn" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button type="button" id="zoomOut" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  </div>
+  <div class="hint" id="hint" aria-hidden="true">Drag to rotate · scroll to zoom</div>
+
+  <section class="panel" aria-label="Configure your build">
+    <button class="carcard" type="button" id="carBtn" aria-haspopup="dialog" aria-controls="cars">
+      <span class="carcard__img"><img id="carImg" alt="" width="720" height="300"></span>
+      <span class="carcard__txt"><span class="mono">Preview car</span><b id="carName">McLaren P1</b><small id="carType">Hypercar</small></span>
+      <span class="carcard__cta">Change car<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+    </button>
+    <nav class="steps" aria-label="Steps">
+      <ol id="stepList"></ol>
+      <span class="steps__bar" aria-hidden="true"><i id="stepBar"></i></span>
+    </nav>
+
+    <div class="pane" data-step="colour">
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="wrapName" aria-live="polite">Satin Black</div></div><div class="sel__meta" id="wrapMeta">Satin</div></div>
+      <div class="groups" id="groups" role="group" aria-label="Filter colours by finish"></div>
+      <div class="swatches" id="swatches" role="group" aria-label="Wrap colour"></div>
+    </div>
+
+    <div class="pane" data-step="finish" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="finName">Satin</div></div><div class="sel__meta">On <b id="finWrap">Satin Black</b></div></div>
+      <div class="films finishes" id="finishes" role="group" aria-label="Finish"></div>
+    </div>
+
+    <div class="pane" data-step="film" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="ppfName" aria-live="polite">No PPF</div></div><div class="sel__meta" id="ppfMeta"></div></div>
+      <p class="covers">Paint protection film is a clear, self-healing layer over the wrap that takes stone chips and scratches.</p>
+      <div class="films" id="films" role="group" aria-label="Paint protection film"></div>
+      <p class="covers" id="filmFx"></p>
+    </div>
+
+    <div class="pane" data-step="cover" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="covName">Full front</div></div><div class="sel__meta" id="covMeta"></div></div>
+      <div class="lbl"><span class="n">/</span><span class="mono" id="covL">Package</span><i></i></div>
+      <div class="chips" id="covs" role="group" aria-labelledby="covL"></div>
+      <div class="lbl"><span class="n">/</span><span class="mono" id="panL">Panels · tap to add or remove</span><i></i></div>
+      <div class="chips chips--sm" id="panels" role="group" aria-labelledby="panL"></div>
+      <p class="covers" id="covText"></p>
+      <div class="toggles">
+        <button class="toggle" type="button" role="switch" id="hlBtn" aria-checked="true"><span class="sw2"></span>Highlight covered areas</button>
+        <button class="toggle" type="button" role="switch" id="fcBtn" aria-checked="false"><span class="sw2"></span>Film ceramic coating over PPF <small class="mono">on quote</small></button>
+      </div>
+    </div>
+
+    <div class="pane" data-step="ceramic" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="cerName">No ceramic coating</div></div><div class="sel__meta" id="cerMeta">Optional</div></div>
+      <div class="films" id="cers" role="group" aria-label="Ceramic coating"></div>
+      <p class="covers" id="cerNote">Ceramic is a hard, hydrophobic glass layer: deeper gloss, easier washing and chemical resistance. It does not stop stone chips; that is what PPF is for. Prices from the Argentum site; the studio confirms the right package after inspection.</p>
+    </div>
+
+    <div class="pane" data-step="tint" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name" id="tintName">Factory glass</div></div><div class="sel__meta">Side &amp; rear glass</div></div>
+      <div class="films" id="tints" role="group" aria-label="Window tint"></div>
+      <p class="covers">VLT is the share of light the film lets through. South African law requires at least 35% on the front side windows; darker shades are for the rear glass. The windscreen is left clear.</p>
+    </div>
+
+    <div class="pane" data-step="summary" hidden>
+      <div class="sel"><div><span class="mono step-n">Step</span><div class="sel__name">Your build</div></div></div>
+      <dl class="sum" id="sumList"></dl>
+      <div class="sum-actions">
+        <button class="btn2" type="button" id="saveBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20H3z"/><path d="M12 10v6M9 13h6"/></svg>Save to garage</button>
+        <button class="btn2" type="button" id="shareBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8 15.8 6.7M8.2 13.2l7.6 4.1"/></svg>Share</button>
+        <button class="btn2" type="button" id="mediaBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15"/></svg>Image or video</button>
+        <button class="btn2" type="button" id="cmpBtn2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M12 3v18"/></svg>Compare</button>
+      </div>
+      <div class="lbl"><span class="n">/</span><span class="mono">Prepared for · optional, printed on your quote</span><i></i></div>
+      <div class="form" id="prep">
+        <label><span class="mono">Name</span><input id="pName" autocomplete="name" placeholder="Your name"></label>
+        <label><span class="mono">Mobile</span><input id="pMobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="07x xxx xxxx"></label>
+        <label><span class="mono">Email</span><input id="pEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label><span class="mono">Vehicle make</span><input id="pMake" placeholder="e.g. BMW" autocapitalize="words"></label>
+        <label><span class="mono">Model</span><input id="pModel" placeholder="e.g. M3 Competition" autocapitalize="words"></label>
+        <label><span class="mono">Year</span><input id="pYear" inputmode="numeric" maxlength="4" placeholder="e.g. 2024"></label>
+        <label class="full"><span class="mono">Notes for the studio</span><textarea id="pNotes" rows="3" maxlength="600" placeholder="Anything we should know: dates, door shuts, a colour you have in mind, questions…"></textarea></label>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="est"><label class="est__size"><span class="mono">Estimate for a</span><select id="sizeSel" aria-label="Your car size"><option value="hatch">Hatch</option><option value="sedan">Sedan</option><option value="suv">SUV</option><option value="lsuv">Large SUV</option></select></label><b id="estTotal">R41,975</b></div>
+      <div class="nav">
+        <button class="btn2 btn2--ghost" type="button" id="backBtn">Back</button>
+        <button class="btn2" type="button" id="pdfBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 4v11M7 10.5 12 15.5 17 10.5M5 20h14"/></svg><span class="hide-s">Download </span>PDF</button>
+        <a class="pdf" id="bookBtn" target="_top" href="https://argentumbespoke.co.za/reserve/#step-1" hidden>Book<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+        <button class="next" type="button" id="nextBtn">Next<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <p class="note">Colours are a digital preview and may vary by screen. Prices are indicative and confirmed after inspection.</p>
+  </section>
+
+  <aside class="drawer" id="garage" aria-label="My garage" hidden>
+    <div class="drawer__head"><div><span class="mono">My garage</span><b>Saved builds</b></div><button class="x" type="button" id="garClose" aria-label="Close garage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="drawer__list" id="garList"></div>
+    <p class="note">Builds are saved on this device so you can carry on later.</p>
+  </aside>
+
+  <div class="carload" id="carLoad" role="status" aria-live="polite" hidden><span>Loading</span><b>Car</b><em><i></i></em></div>
+  <aside class="drawer drawer--cars" id="cars" aria-label="Choose a preview car" hidden>
+    <div class="drawer__head"><div><span class="mono">Preview car</span><b>Choose your car</b></div><button class="x" type="button" id="carsClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="cars-grid" id="carsGrid" role="list"></div>
+    <p class="note">Your colour, film, coverage and tint stay the same when you switch. The estimate changes to the size of the car you pick.</p>
+  </aside>
+
+  <aside class="drawer drawer--share" id="media" aria-label="Save an image or video" hidden>
+    <div class="drawer__head"><div><span class="mono">Save</span><b>Image or video</b></div><button class="x" type="button" id="mediaClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="share-list">
+      <button type="button" class="share-opt" id="mdImage"><b>Save image</b><small>Your current view, with the Argentum logo and your build details. 1920 × 1080 JPG.</small></button>
+      <button type="button" class="share-opt" id="mdVideo"><b>360° video</b><small>An 8-second turntable of your build, with the Argentum logo. Full HD, landscape.</small></button>
+      <button type="button" class="share-opt" id="mdVideoV"><b>360° video for Stories &amp; Status</b><small>The same turntable in vertical 9:16, sized for Instagram Stories, Reels and WhatsApp Status.</small></button>
+    </div>
+    <p class="note">Turn the car to the angle you like before saving the image.</p>
+  </aside>
+
+  <aside class="drawer drawer--share drawer--ar" id="ar" aria-label="View in your driveway" hidden>
+    <div class="drawer__head"><div><span class="mono">Augmented reality</span><b>View in your driveway</b></div><button class="x" type="button" id="arClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="ar-body" id="arBody"></div>
+  </aside>
+
+  <div class="rec" id="rec" hidden><div class="rec__card"><span class="mono">360° video</span><b>Recording your build</b><i class="rec__bar"><em id="recBar"></em></i><span class="rec__pct" id="recPct">0%</span><button type="button" class="btn2" id="recCancel">Cancel</button></div></div>
+
+  <aside class="drawer drawer--share" id="share" aria-label="Share your build" hidden>
+    <div class="drawer__head"><div><span class="mono">Share</span><b>Send your build</b></div><button class="x" type="button" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="share-list">
+      <button type="button" class="share-opt" id="shNative"><b>Send the PDF</b><small>Opens your phone’s share sheet: WhatsApp, email, AirDrop and more, with the PDF attached.</small></button>
+      <a class="share-opt" id="shWa" target="_blank" rel="noopener"><b>WhatsApp</b><small>Your build, estimate and PDF link, ready to send to the studio or anyone you choose.</small></a>
+      <a class="share-opt" id="shMail"><b>Email the studio</b><small>A ready-written email to info@argentumbespoke.co.za with the PDF link.</small></a>
+      <button type="button" class="share-opt" id="shCopy"><b>Copy link</b><small>A link that reopens this exact build.</small></button>
+    </div>
+  </aside>
+
+  <div class="cmp" id="cmp" hidden>
+    <div class="cmp__line" id="cmpLine"><button class="cmp__handle" type="button" id="cmpHandle" aria-label="Drag to compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 7 4 12l5 5M15 7l5 5-5 5"/></svg></button></div>
+    <span class="cmp__tag cmp__tag--a" id="cmpA"></span>
+    <span class="cmp__tag cmp__tag--b" id="cmpB"></span>
+    <button class="cmp__exit" type="button" id="cmpExit">Exit compare</button>
+  </div>
+
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader__in"><img src="assets/brand/logo-on-light.png" alt="Argentum Bespoke Motorworks"><div class="loader__bar"><i id="loadBar"></i></div><span class="mono">Preparing the studio</span></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+  </script>
+  <script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+  import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+
+  /* =====================================================================
+     DATA
+     ===================================================================== */
+  const BIZ = { name: 'Argentum Bespoke Motorworks', phone: '031 012 5316', whatsapp: '073 810 4496', email: 'info@argentumbespoke.co.za',
+    address: '83 Intersite Avenue, Unit 11, Flamingo Business Park, Durban, 4001', web: 'argentumbespoke.co.za' };
+
+  const WRAPS = [
+    // gloss
+    { id: 'gloss-black', name: 'Gloss Black', hex: '#0c0c0e', finish: 'gloss' },
+    { id: 'gloss-white', name: 'Gloss White', hex: '#eeeeea', finish: 'gloss' },
+    { id: 'chalk', name: 'Chalk', hex: '#d6d2c9', finish: 'gloss' },
+    { id: 'nardo-grey', name: 'Nardo Grey', hex: '#7d8083', finish: 'gloss' },
+    { id: 'argentum-orange', name: 'Argentum Orange', hex: '#ff4e00', finish: 'gloss' },
+    { id: 'papaya', name: 'Papaya Orange', hex: '#ff6a12', finish: 'gloss' },
+    { id: 'sunflower', name: 'Sunflower Yellow', hex: '#f2c200', finish: 'gloss' },
+    { id: 'lime', name: 'Acid Lime', hex: '#8ccf1d', finish: 'gloss' },
+    { id: 'racing-green', name: 'Racing Green', hex: '#0f3b26', finish: 'gloss' },
+    { id: 'miami-blue', name: 'Ocean Blue', hex: '#0096c7', finish: 'gloss' },
+    { id: 'baby-blue', name: 'Ice Blue', hex: '#9fc6e6', finish: 'gloss' },
+    { id: 'midnight-blue', name: 'Midnight Blue', hex: '#101f45', finish: 'gloss' },
+    { id: 'gloss-red', name: 'Gloss Red', hex: '#b3080d', finish: 'gloss' },
+    { id: 'corsa-red', name: 'Corsa Red', hex: '#d01420', finish: 'gloss' },
+    { id: 'gloss-purple', name: 'Royal Purple', hex: '#4c1f7a', finish: 'gloss' },
+    { id: 'sand', name: 'Kalahari Sand', hex: '#c4ae8e', finish: 'gloss' },
+    // satin
+    { id: 'satin-black', name: 'Satin Black', hex: '#121214', finish: 'satin' },
+    { id: 'satin-graphite', name: 'Satin Graphite', hex: '#3a3d42', finish: 'satin' },
+    { id: 'satin-silver', name: 'Satin Silver', hex: '#a9adb1', finish: 'satin' },
+    { id: 'satin-pearl', name: 'Satin Pearl White', hex: '#e8e5de', finish: 'satin' },
+    { id: 'satin-gold', name: 'Satin Gold', hex: '#b08a3e', finish: 'satin' },
+    { id: 'satin-bronze', name: 'Satin Bronze', hex: '#7a5a3a', finish: 'satin' },
+    { id: 'satin-steel', name: 'Satin Steel Blue', hex: '#40566e', finish: 'satin' },
+    { id: 'satin-rose', name: 'Satin Rose Gold', hex: '#b77f6f', finish: 'satin' },
+    // matte
+    { id: 'matte-black', name: 'Matte Black', hex: '#141416', finish: 'matte' },
+    { id: 'military', name: 'Matte Military Green', hex: '#4a5236', finish: 'matte' },
+    { id: 'matte-grey', name: 'Matte Battleship Grey', hex: '#5e6266', finish: 'matte' },
+    { id: 'matte-white', name: 'Matte White', hex: '#e2e0db', finish: 'matte' },
+    { id: 'matte-navy', name: 'Matte Deep Navy', hex: '#1c2742', finish: 'matte' },
+    { id: 'matte-tan', name: 'Matte Desert Tan', hex: '#9c8463', finish: 'matte' },
+    // chrome
+    { id: 'chrome', name: 'Chrome Silver', hex: '#dfe3e8', finish: 'chrome' },
+    { id: 'chrome-gold', name: 'Chrome Gold', hex: '#d9b04a', finish: 'chrome' },
+    { id: 'chrome-red', name: 'Chrome Red', hex: '#b3121b', finish: 'chrome' },
+    { id: 'chrome-blue', name: 'Chrome Blue', hex: '#2453b0', finish: 'chrome' },
+    // colour-shift
+    { id: 'shift', name: 'Colour-Shift Purple/Green', hex: '#4b1f6e', alt: '#14a36a', finish: 'shift', sw: 'conic-gradient(from 200deg, #3b1466, #6b2fa0, #1f7a5a, #3fbf7f, #3b1466)' },
+    { id: 'shift-blue', name: 'Colour-Shift Blue/Violet', hex: '#16307e', alt: '#8a2fc4', finish: 'shift', sw: 'conic-gradient(from 200deg, #12276b, #2a52c9, #7a2ab8, #b05be0, #12276b)' },
+    { id: 'shift-gold', name: 'Colour-Shift Gold/Emerald', hex: '#a37b25', alt: '#0f8a55', finish: 'shift', sw: 'conic-gradient(from 200deg, #8a6418, #d4a542, #18915c, #45c48a, #8a6418)' },
+    { id: 'shift-teal', name: 'Colour-Shift Teal/Copper', hex: '#0d6b72', alt: '#b5602c', finish: 'shift', sw: 'conic-gradient(from 200deg, #0a5258, #1aa0a8, #b5602c, #e08a4d, #0a5258)' },
+  ];
+  const FINISHES = [
+    { id: 'gloss', name: 'Gloss', desc: 'High-gloss cast vinyl with a deep, paint-like shine.' },
+    { id: 'satin', name: 'Satin', desc: 'A soft sheen between gloss and matte that hides fingerprints and shows every body line.' },
+    { id: 'matte', name: 'Matte', desc: 'A flat, non-reflective look with a velvet feel.' },
+    { id: 'chrome', name: 'Chrome', desc: 'Mirror-finish chrome film for show-car impact. Needs gentle hand care.' },
+    { id: 'shift', name: 'Colour-shift', desc: 'Colour-shifting film that changes hue as the light and viewing angle change.' },
+  ];
+  const FILMS = [
+    { id: 'none', name: 'No PPF', short: 'None', desc: 'The wrap on its own.', long: 'No paint protection film selected.' },
+    { id: 'gloss', name: 'Clear Gloss PPF', short: 'Clear Gloss', desc: 'Self-healing, adds a wet gloss.', long: 'Self-healing clear urethane film that absorbs stone chips and light scratches and adds a deep, wet gloss.' },
+    { id: 'matte', name: 'Matte Stealth PPF', short: 'Matte Stealth', desc: 'Turns any colour satin to matte.', long: 'Self-healing satin film that protects the surface and turns any colour satin to matte.' },
+  ];
+  // PPF offer from the Argentum site: three packages, ten individual panels (Custom, on quote), film ceramic add-on
+  const PANELS = [
+    { id: 'edge', n: 'Bonnet leading edge', t: 'The first 50 cm (about 20 in) of the bonnet and wing tops, where most stone chips land.' },
+    { id: 'bonnet', n: 'Full bonnet', t: 'Edge to windscreen in one piece, so there is no line across the bonnet.' },
+    { id: 'bumper', n: 'Front bumper', t: 'The whole nose, from under the headlights to the front of each wheel arch.' },
+    { id: 'wings', n: 'Front wings', t: 'Both front wings, from the headlights back to the doors, wheel arches included.' },
+    { id: 'headlights', n: 'Headlights', t: 'Clear film over both lenses keeps them free of pitting and yellowing.' },
+    { id: 'mirrors', n: 'Mirror caps', t: 'Mirror caps take the hits at highway speed.' },
+    { id: 'pillars', n: 'A-pillars & screen frame', t: 'The pillars and frame around the windscreen, which take sandblasting at speed.' },
+    { id: 'sills', n: 'Sills & lower doors', t: 'The low strip between the wheels, blasted by stones from your own tyres.' },
+    { id: 'arches', n: 'Rear arches', t: 'A band around each rear wheel opening, where gravel strikes hardest.' },
+    { id: 'full', n: 'Full body', t: 'Every painted panel wrapped edge to edge, plus headlights, tail-lights, door cups and sills.' },
+  ];
+  const ZONE_ORDER = ['edge', 'bonnet', 'bumper', 'wings', 'mirrors', 'pillars', 'sills', 'arches', 'full'];   // shader zone slots
+  const PACKS = [
+    { id: 'quarter', name: 'Quarter front', price: 10695, days: 1, ids: ['edge', 'bumper', 'mirrors', 'headlights'], list: ['Front bumper', 'First 50 cm of bonnet and wings', 'Mirror caps', 'Headlights'] },
+    { id: 'front', name: 'Full front', price: 21160, days: 2, ids: ['bonnet', 'bumper', 'wings', 'mirrors', 'headlights'], list: ['Full bonnet', 'Front bumper', 'Front wings', 'Mirrors', 'Headlights'] },
+    { id: 'full', name: 'Full body', price: 48875, days: 5, ids: ['full', 'headlights'], list: ['Every painted panel', 'Headlights & tail-lights', 'Door cups & sills'] },
+  ];
+  const sameSet = (a, b) => a.size === b.size && [...a].every((x) => b.has(x));
+  // Window tint (VLT = visible light let through). On quote on the Argentum site.
+  const TINTS = [
+    { id: 'none', name: 'Factory glass', short: 'Factory', vlt: null, op: .5, desc: 'No tint, as the car left the factory.' },
+    { id: '50', name: '50% tint', short: '50%', vlt: 50, op: .62, desc: 'Barely there. Cuts heat and UV.' },
+    { id: '35', name: '35% tint', short: '35%', vlt: 35, op: .74, desc: 'The legal limit for front side windows.' },
+    { id: '20', name: '20% tint', short: '20%', vlt: 20, op: .85, desc: 'Darker privacy for rear glass.' },
+    { id: '5', name: '5% tint', short: '5%', vlt: 5, op: .95, desc: 'Limo black, rear glass only.' },
+  ];
+  // Car size and ceramic packages, as published on the Argentum site (data.js). Only full-body PPF changes with size.
+  const SIZES = [
+    { id: 'hatch', label: 'Hatch', hint: 'Polo, Golf, 1 Series' },
+    { id: 'sedan', label: 'Sedan', hint: '3 Series, C-Class, A4' },
+    { id: 'suv', label: 'SUV', hint: 'X3, GLC, Q5, RX' },
+    { id: 'lsuv', label: 'Large SUV', hint: 'X7, GLS, Range Rover, bakkie' },
+  ];
+  const FULL_BODY = { hatch: 48875, sedan: 48875, suv: 56925, lsuv: 56925 };   // large SUV is a "from" price
+  const CERAMICS = [
+    { id: 'none', name: 'No ceramic coating', short: 'None', price: 0, desc: 'Skip ceramic for now. You can add it at the studio.' },
+    { id: 'deluxe', name: 'Deluxe Ceramic Coating', short: 'Deluxe', price: 5175, site: 'cer-deluxe', desc: 'Wash and decontamination, single-stage enhancement polish, ceramic coating on paint.' },
+    { id: 'premier', name: 'Premier Ceramic Coating', short: 'Premier', price: 10350, site: 'cer-premier', rec: ['hatch', 'sedan'], desc: 'Full decontamination, two-stage paint correction, ceramic on paint and wheel faces.' },
+    { id: 'diamond', name: 'Diamond Base Ceramic Protection', short: 'Diamond', price: 13225, site: 'cer-diamond', rec: ['suv'], desc: 'Multi-stage correction, layered ceramic on paint, glass and trim protection.' },
+    { id: 'platinum', name: 'Platinum Base Ceramic Protection', short: 'Platinum', price: 16100, site: 'cer-platinum', rec: ['lsuv'], desc: 'Flagship layered ceramic on paint, wheels, glass, trim and interior.' },
+  ];
+  const WRAP_PRICE = 41975;     // Premium vinyl wrap, from (Argentum site pricing)
+  // One clean light studio, matching the Argentum site (Poly Haven "Studio Small 09", CC0)
+  const MODES = {
+    day: { name: 'Studio', hdr: 'studio_small_09_1k.hdr', envI: 1.0, exp: .92, floor: ['#efebe4', '#e4e0d8'], fog: '#e4e0d8', key: ['#ffffff', 1.5, [3, 9, 4]], shadow: .32, blob: .5, drl: .9, head: .05, tail: .4, rev: 0, flare: 0, pools: 0 },
+  };
+
+
+  const FIN = {
+    gloss:  { roughness: .2,  metalness: 0,   clearcoat: 1,    clearcoatRoughness: .04, iridescence: 0,  envMapIntensity: 1.1,  shiftAmt: 0 },
+    satin:  { roughness: .48, metalness: .05, clearcoat: .35,  clearcoatRoughness: .4,  iridescence: 0,  envMapIntensity: .8,   shiftAmt: 0 },
+    matte:  { roughness: .82, metalness: 0,   clearcoat: .001, clearcoatRoughness: .8,  iridescence: 0,  envMapIntensity: .9,   shiftAmt: 0 },
+    chrome: { roughness: .05, metalness: 1,   clearcoat: .4,   clearcoatRoughness: .05, iridescence: 0,  envMapIntensity: 1.35, shiftAmt: 0 },
+    shift:  { roughness: .24, metalness: .55, clearcoat: 1,    clearcoatRoughness: .04, iridescence: .3, envMapIntensity: 1.1,  shiftAmt: 1 },
+  };
+  const KEYS = Object.keys(FIN.gloss);
+  const fmtR = (n) => 'R' + Math.round(n).toLocaleString('en-ZA').replace(/ |\s/g, ',');
+
+  /* =====================================================================
+     STATE (mirrored in the URL so a build can be shared)
+     ===================================================================== */
+  const $ = (s) => document.querySelector(s);
+  let mediaBusy = false, recCancel = false;   // set while saving an image or video (pauses the live render)
+  const LS = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const resumed = !location.search && !!LS.get('ab.last');
+  const q = new URLSearchParams(location.search || LS.get('ab.last') || '');
+  const findBy = (arr, id, fb) => arr.find((x) => x.id === id) || fb;
+  /* Preview cars. L = measured landmarks in metres (nose +z): front axle z, rear axle z, wheel radius, body half width,
+     bonnet front z, bonnet height, windscreen base z, windscreen top-back z, windscreen top y, windscreen half width */
+  const CARS = [
+    { id: 'p1', name: 'McLaren P1', type: 'Hypercar', file: 'assets/p1.glb', size: 'sedan', legacy: true, flare: [.7, .6, 1.8] },
+    { id: 'mc', name: 'McLaren 750S', type: 'Supercar', file: 'assets/cars/mc.glb', size: 'sedan', L: [1.211, -1.464, 0.351, 0.967, 2.03, 0.713, 1.384, 0.384, 1.21, 0.822], flare: [0.614, 0.509, 1.979] },
+    { id: 'm4', name: 'BMW M4 Competition', type: 'Coupé', file: 'assets/cars/m4.glb', size: 'sedan', L: [1.54, -1.324, 0.348, 0.946, 2.265, 1.042, 0.872, 0.175, 1.342, 0.689], flare: [0.591, 0.697, 2.146] },
+    { id: 'csl', name: 'BMW M4 CSL', type: 'Track coupé', file: 'assets/cars/csl.glb', size: 'sedan', L: [1.529, -1.326, 0.336, 0.954, 2.269, 0.95, 0.874, 0.14, 1.244, 0.675], flare: [0.601, 0.604, 2.151] },
+    { id: 'm2', name: 'BMW M2', type: 'Compact coupé', file: 'assets/cars/m2.glb', size: 'sedan', L: [1.43, -1.311, 0.328, 0.942, 1.95, 0.979, 0.815, 0.089, 1.28, 0.667], flare: [0.626, 0.7, 2.108] },
+    { id: 'g21', name: 'BMW 330i', type: 'Saloon', file: 'assets/cars/g21.glb', size: 'sedan', L: [1.551, -1.304, 0.337, 0.918, 2.289, 0.952, 1.011, 0.011, 1.354, 0.753], flare: [0.589, 0.668, 2.17] },
+    { id: 'x7', name: 'BMW X7 M60i', type: 'Large SUV', file: 'assets/cars/x7.glb', size: 'lsuv', L: [1.681, -1.423, 0.406, 1.002, 2.55, 1.233, 1.164, 0.431, 1.659, 0.852], flare: [0.598, 0.98, 2.426] },
+    { id: 'a6', name: 'Audi A6 Sedan', type: 'Executive saloon', file: 'assets/cars/a6.glb', size: 'sedan', L: [1.552, -1.375, 0.367, 0.947, 2.327, 0.924, 1.211, 0.211, 1.392, 0.795], flare: [0.757, 0.849, 2.278] },
+    { id: 's3', name: 'Audi S3 Sportback', type: 'Hatchback', file: 'assets/cars/s3.glb', size: 'hatch', rimTint: '#6c6f74', L: [1.261, -1.372, 0.326, 0.897, 1.623, 1.025, 0.795, 0.284, 1.303, 0.65], flare: [0.573, 0.678, 1.976] },
+  ];
+  let CAR = findBy(CARS, q.get('car'), CARS[0]);
+  const state = {
+    wrap: findBy(WRAPS, q.get('wrap'), WRAPS.find((w) => w.id === 'satin-black')),
+    finish: null,
+    film: findBy(FILMS, q.get('ppf'), FILMS[0]),
+    pkg: (PACKS.find((p) => p.id === q.get('cov')) || (q.get('cov') === 'custom' ? { id: 'custom' } : PACKS[1])).id,
+    panels: null,
+    ceramic: q.get('fc') === '1',
+    tint: TINTS.find((x) => x.id === q.get('tint')) || TINTS[0],
+    size: SIZES.some((x) => x.id === q.get('size')) ? q.get('size') : CAR.size,
+    cer: CERAMICS.find((x) => x.id === q.get('cer')) || CERAMICS[0],
+    mode: 'day',
+    group: 'all',
+    highlight: q.get('hl') !== '0',
+    step: ['colour', 'finish', 'film', 'cover', 'ceramic', 'tint', 'summary'].includes(q.get('step')) ? q.get('step') : (q.get('tab') === 'ppf' ? 'film' : 'colour'),
+  };
+  state.finish = FIN[q.get('finish')] ? q.get('finish') : state.wrap.finish;
+  state.panels = new Set(state.pkg === 'custom' ? (q.get('panels') || 'edge,bumper').split(',').filter((id) => PANELS.some((p) => p.id === id)) : PACKS.find((p) => p.id === state.pkg).ids);
+  // the selected coverage, whether a package or a custom set of panels
+  Object.defineProperty(state, 'cover', { get() {
+    const P = PACKS.find((p) => p.id === state.pkg);
+    const z = ZONE_ORDER.map((id) => (state.panels.has(id) ? 1 : 0));
+    if (P) return { id: P.id, name: P.name, price: P.id === 'full' ? FULL_BODY[state.size] : P.price, from: P.id === 'full' && state.size === 'lsuv', extra: P.extra, panels: P.list, z };
+    const names = PANELS.filter((p) => state.panels.has(p.id)).map((p) => p.n);
+    return { id: 'custom', name: 'Custom selection', price: null, panels: names.length ? names : ['No panels selected'], z };
+  } });
+
+  /* =====================================================================
+     RENDERER / SCENE
+     ===================================================================== */
+  const canvas = document.getElementById('stage');
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: q.has('shot') });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = .06; controls.enablePan = false;
+  controls.minPolarAngle = .25; controls.maxPolarAngle = 1.5; controls.rotateSpeed = .7; controls.zoomSpeed = .8; controls.autoRotateSpeed = .55;
+
+  const key = new THREE.DirectionalLight(0xffffff, 1.5);
+  key.castShadow = true;
+  key.shadow.mapSize.set(coarse ? 1024 : 2048, coarse ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 30 });
+  key.shadow.radius = 8; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  // gradient helpers (background, floor, contact shadow, headlight pools)
+  const canvasTex = (draw, w = 512, h = 512) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const radialTex = (stops) => canvasTex((g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  const vertTex = ([a, b]) => canvasTex((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 4, 256);
+
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 96), new THREE.MeshBasicMaterial({ toneMapped: false, fog: true }));
+  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const shadowCatcher = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: .35 }));
+  shadowCatcher.rotation.x = -Math.PI / 2; shadowCatcher.position.y = .002; shadowCatcher.receiveShadow = true; scene.add(shadowCatcher);
+  const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(0,0,0,.85)'], [.45, 'rgba(0,0,0,.5)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false, toneMapped: false }));
+  blob.rotation.x = -Math.PI / 2; blob.position.y = .004; scene.add(blob);
+  // headlight pools on the floor (night)
+  const poolMat = new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(255,246,228,.55)'], [.5, 'rgba(255,240,215,.18)'], [1, 'rgba(255,240,215,0)']]), transparent: true, depthWrite: false, toneMapped: false, opacity: 0, blending: THREE.AdditiveBlending });
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.6), poolMat);
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, .006, 4.2); scene.add(pool);
+  const tailPoolMat = new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(255,40,30,.22)'], [1, 'rgba(255,40,30,0)']]), transparent: true, depthWrite: false, toneMapped: false, opacity: 0, blending: THREE.AdditiveBlending });
+  const tailPool = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.1), tailPoolMat);
+  tailPool.rotation.x = -Math.PI / 2; tailPool.position.set(0, .006, -2.75); scene.add(tailPool);
+
+  const flareTex = canvasTex((g, w, h) => {
+    let gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    [[0, 'rgba(245,250,255,1)'], [.06, 'rgba(210,235,255,.95)'], [.18, 'rgba(120,190,255,.45)'], [.45, 'rgba(70,150,255,.12)'], [1, 'rgba(60,140,255,0)']].forEach(([o, c]) => gr.addColorStop(o, c));
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    gr = g.createLinearGradient(0, 0, w, 0); [[0, 'rgba(120,190,255,0)'], [.5, 'rgba(225,242,255,.9)'], [1, 'rgba(120,190,255,0)']].forEach(([o, c]) => gr.addColorStop(o, c));
+    g.fillStyle = gr; g.fillRect(0, h / 2 - 2, w, 4);
+  });
+  const flares = [-1, 1].map((sx) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTex, color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); sp.scale.set(1.1, 1.1, 1); sp.position.set(sx * .70, .60, 1.80); sp.visible = false; scene.add(sp); return sp; });
+  const underGlowMat = new THREE.MeshBasicMaterial({ map: radialTex([[0, 'rgba(200,225,255,.5)'], [.6, 'rgba(160,200,255,.12)'], [1, 'rgba(160,200,255,0)']]), transparent: true, depthWrite: false, toneMapped: false, opacity: 0, blending: THREE.AdditiveBlending });
+  const underGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 5.2), underGlowMat); underGlow.rotation.x = -Math.PI / 2; underGlow.position.y = .005; scene.add(underGlow);
+
+  /* =====================================================================
+     BODY PAINT: wrap finish + angle colour-shift + PPF zones + highlight
+     ===================================================================== */
+  const paint = new THREE.MeshPhysicalMaterial({ color: state.wrap.hex, iridescenceIOR: 1.6, iridescenceThicknessRange: [300, 700] });
+  const U = {
+    uShift: { value: 0 }, uShiftCol: { value: new THREE.Color(state.wrap.alt || '#14a36a') },
+    uZ: { value: [0, 0, 0, 0, 0, 0, 0, 0, 0] }, uPpf: { value: 0 }, uPpfCCR: { value: .02 }, uPpfRough: { value: 0 }, uPpfGloss: { value: 0 },
+    uHi: { value: 0 }, uPulse: { value: 0 }, uTime: { value: 0 }, uHiCol: { value: new THREE.Color('#FF4E00') },
+    uCar: { value: CAR.legacy ? 0 : 1 }, uL0: { value: new THREE.Vector4(...(CAR.L || [0, 0, 0, 0]).slice(0, 4)) },
+    uL1: { value: new THREE.Vector4(...(CAR.L || [0, 0, 0, 0, 0, 0, 0, 0]).slice(4, 8)) }, uL2: { value: new THREE.Vector2(...(CAR.L || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).slice(8, 10)) },
+  };
+  const GLSL_HEAD = `
+    uniform float uShift; uniform vec3 uShiftCol; uniform float uZ[9];
+    uniform float uPpf; uniform float uPpfCCR; uniform float uPpfRough; uniform float uPpfGloss; uniform float uHi; uniform float uPulse; uniform float uTime; uniform vec3 uHiCol;
+    varying vec3 vAbPos; varying float vAbPart;
+    uniform float uCar; uniform vec4 uL0; uniform vec4 uL1; uniform vec2 uL2;
+    float abS(float e, float x) { return smoothstep(e - 0.025, e + 0.025, x); }
+    float abP(float part, float id) { return step(id - 0.5, part) * step(part, id + 0.5); }
+    // any other car: panel ids baked into the model (1 bonnet, 2 wings, 3 doors, 4 body, 6 bumper, 7 sills, 8 mirrors) + measured landmarks
+    float abMaskG(vec3 p, float part) {
+      float ax = abs(p.x), fz = uL0.x, rz = uL0.y, R = uL0.z, hw = uL0.w;
+      float hood = abP(part, 1.0), wing = abP(part, 2.0);
+      float edge = (hood + wing * abS(uL1.y - 0.3, p.y)) * abS(uL1.x - 0.51, p.z);   // first ~51 cm of bonnet and wing tops
+      float bumper = abP(part, 6.0);
+      float mir = abP(part, 8.0);
+      float pil = (1.0 - mir) * abS(uL1.w, p.z) * (1.0 - abS(uL1.z + 0.06, p.z)) * abS(uL1.y - 0.02, p.y) * (1.0 - abS(uL2.x + 0.06, p.y)) * abS(uL2.y * 0.8, ax);
+      float sill = max(abP(part, 7.0), (1.0 - abS(R * 1.25, p.y)) * abS(rz + R * 1.05, p.z) * (1.0 - abS(fz - R * 1.05, p.z)) * abS(hw - 0.22, ax));
+      float d = length(vec2(p.z - rz, p.y - R));
+      float arch = abS(R * 1.0, d) * (1.0 - abS(R * 1.6, d)) * abS(hw - 0.3, ax) * abS(0.08, p.y);
+      float m = max(max(edge * uZ[0], hood * uZ[1]), max(bumper * uZ[2], wing * uZ[3]));
+      m = max(m, max(max(mir * uZ[4], pil * uZ[5]), max(sill * uZ[6], arch * uZ[7])));
+      return clamp(max(m, uZ[8]), 0.0, 1.0);
+    }
+    // panel zones on this model (metres; nose +z, front axle z 1.21, rear axle z -1.47)
+    // part ids: 1 bonnet, 2 front wings + bumper shell, 3 doors, 4 rear body, 5 rear wing
+    float abMask(vec3 p, float part) {
+      if (uCar > 0.5) return abMaskG(p, part);
+      float ax = abs(p.x);
+      float hood = step(0.5, part) * step(part, 1.5), fend = step(1.5, part) * step(part, 2.5);
+      float edge = (hood + fend) * abS(1.74, p.z) * abS(0.46, p.y);   // first ~51 cm (20 in) of bonnet and wing tops
+      float bonnet = hood;
+      float bumper = fend * max(abS(1.62, p.z) * (1.0 - abS(0.54, p.y)), abS(2.06, p.z));
+      float wings = fend;
+      float mir = abS(0.80, ax) * (1.0 - abS(1.12, ax)) * abS(0.66, p.y) * (1.0 - abS(0.95, p.y)) * abS(0.34, p.z) * (1.0 - abS(0.70, p.z));   // full mirror housing + stalk
+      float pil = abS(0.5, ax) * (1.0 - abS(0.9, ax)) * abS(0.72, p.y) * abS(0.3, p.z) * (1.0 - abS(1.45, p.z));
+      float sill = (1.0 - abS(0.42, p.y)) * abS(-1.08, p.z) * (1.0 - abS(0.9, p.z)) * abS(0.6, ax);
+      float d = length(vec2(p.z + 1.47, p.y - 0.35));
+      float arch = abS(0.3, d) * (1.0 - abS(0.64, d)) * abS(0.66, ax) * abS(0.12, p.y);
+      float m = max(max(edge * uZ[0], bonnet * uZ[1]), max(bumper * uZ[2], wings * uZ[3]));
+      m = max(m, max(max(mir * uZ[4], pil * uZ[5]), max(sill * uZ[6], arch * uZ[7])));
+      return clamp(max(m, uZ[8]), 0.0, 1.0);
+    }
+  `;
+  paint.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = 'attribute float abPart;\nvarying vec3 vAbPos;\nvarying float vAbPart;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vAbPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\n vAbPart = abPart;');
+    sh.fragmentShader = GLSL_HEAD + sh.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float abM = abMask(vAbPos, vAbPart);
+        float abH = abM * uHi;
+        diffuseColor.rgb *= mix(1.0, 0.6, uHi * (1.0 - abM));   // dim the panels without film
+        diffuseColor.rgb = mix(diffuseColor.rgb, uHiCol, abH * 0.78);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        // film shimmer: diagonal bands of light sweep slowly across the covered panels
+        float abSweep = pow(0.5 + 0.5 * sin((vAbPos.z * 1.6 + vAbPos.y * 2.2 - vAbPos.x * 0.6) * 2.4 - uTime * 2.2), 14.0);
+        totalEmissiveRadiance += uHiCol * abH * 0.24 + mix(uHiCol, vec3(1.0), 0.55) * abH * abSweep * 0.9;`)
+      .replace('#include <lights_physical_fragment>', `
+        float abFr = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.4);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uShiftCol, smoothstep(0.05, 0.85, abFr) * uShift * (1.0 - abH));
+        #include <lights_physical_fragment>
+        float abK = abM * uPpf;
+        // gloss film: the top surface becomes glossy whatever is underneath; matte film: satin to matte
+        float abRg = min(material.roughness, 0.16), abRm = max(material.roughness, uPpfRough);
+        material.roughness = mix(material.roughness, mix(abRm, abRg, uPpfGloss), abK);
+        #ifdef USE_CLEARCOAT
+          material.clearcoat = mix(material.clearcoat, 1.0, abK);
+          material.clearcoatRoughness = mix(material.clearcoatRoughness, uPpfCCR, abK);
+        #endif`);
+  };
+  paint.customProgramCacheKey = () => 'ab-paint-v2';
+  Object.defineProperty(paint, 'shiftAmt', { get: () => U.uShift.value, set: (v) => { U.uShift.value = v; } });
+
+  const trim = new THREE.MeshPhysicalMaterial({ color: '#060607', roughness: .5, metalness: 0, clearcoat: .35, clearcoatRoughness: .35, envMapIntensity: .45 });
+  const lights = { drl: [], head: [], tail: [], rev: [], lens: [] };
+  const screenGlass = new THREE.MeshPhysicalMaterial({ color: '#0a0c0e', roughness: 0, transparent: true, opacity: .5, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false });
+  const tintGlass = new THREE.MeshPhysicalMaterial({ color: '#07080a', roughness: 0, transparent: true, opacity: state.tint.op, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false });
+
+  // targets for the tween
+  function targets() {
+    const t = { ...FIN[state.finish] };
+    const film = state.film.id;
+    const p = { uPpf: film === 'none' ? 0 : 1, uPpfCCR: film === 'matte' ? .62 : .02, uPpfRough: film === 'matte' ? .58 : 0, uPpfGloss: film === 'gloss' ? 1 : 0,
+      uHi: ((state.step === 'film' || state.step === 'cover') && state.highlight && film !== 'none') ? 1 : 0 };
+    const z = film === 'none' ? ZONE_ORDER.map(() => 0) : state.cover.z;
+    // orange highlight, or a cool blue when the wrap itself is orange/red so the film still stands out
+    const hsl = {}; new THREE.Color(state.wrap.hex).getHSL(hsl);
+    const warm = (hsl.h < .12 || hsl.h > .94) && hsl.s > .45 && hsl.l > .15;
+    return { t, p, z, col: new THREE.Color(state.wrap.hex), alt: new THREE.Color(state.wrap.alt || '#14a36a'), hi: new THREE.Color(warm ? '#1fa3ff' : '#FF4E00') };
+  }
+  function applyNow() {
+    const T = targets();
+    KEYS.forEach((k) => { paint[k] = T.t[k]; });
+    Object.keys(T.p).forEach((k) => { U[k].value = T.p[k]; });
+    U.uZ.value = T.z.slice(); paint.color.copy(T.col); U.uShiftCol.value.copy(T.alt); U.uHiCol.value.copy(T.hi);
+  }
+  let tween = null;
+  function animateTo() {
+    const T = targets();
+    const from = { c: paint.color.clone(), a: U.uShiftCol.value.clone(), h: U.uHiCol.value.clone(), z: U.uZ.value.slice(), p: {}, tint: tintGlass.opacity };
+    KEYS.forEach((k) => { from[k] = paint[k]; }); Object.keys(T.p).forEach((k) => { from.p[k] = U[k].value; });
+    const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 420;
+    tween = (now) => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      paint.color.copy(from.c).lerp(T.col, e); U.uShiftCol.value.copy(from.a).lerp(T.alt, e); U.uHiCol.value.copy(from.h).lerp(T.hi, e);
+      KEYS.forEach((k) => { paint[k] = from[k] + (T.t[k] - from[k]) * e; });
+      Object.keys(T.p).forEach((k) => { U[k].value = from.p[k] + (T.p[k] - from.p[k]) * e; });
+      U.uZ.value = from.z.map((v, i) => v + (T.z[i] - v) * e);
+      tintGlass.opacity = from.tint + (state.tint.op - from.tint) * e;
+      if (p >= 1) tween = null;
+    };
+    kick();
+  }
+
+  /* =====================================================================
+     LIGHTING MODES (Day / Afternoon / Night)
+     ===================================================================== */
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envCache = {}, bgCache = {};
+  const hdrLoader = new RGBELoader(), texLoader = new THREE.TextureLoader();
+  // brightest pixel in the HDR = the sun; returns a world direction (three.js equirect convention)
+  function findSun(tex) {
+    const { data, width: w, height: h } = tex.image; const half = data instanceof Uint16Array;
+    const val = (i) => (half ? THREE.DataUtils.fromHalfFloat(data[i]) : data[i]);
+    let best = -1, bx = 0, by = 0;
+    for (let y = 0; y < h / 2; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; const l = val(i) * .2126 + val(i + 1) * .7152 + val(i + 2) * .0722; if (l > best) { best = l; bx = x; by = y; } }
+    const lon = (bx / w - .5) * Math.PI * 2, lat = (.5 - by / h) * Math.PI;
+    return { dir: new THREE.Vector3(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)).normalize(), peak: best };
+  }
+  function loadEnv(file) {
+    if (envCache[file]) return envCache[file];
+    envCache[file] = new Promise((res, rej) => hdrLoader.load('assets/' + file, (hdr) => { const sun = findSun(hdr); const t = pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); res({ env: t, sun }); }, undefined, rej));
+    return envCache[file];
+  }
+  let modeTween = null;
+  /* ---------- light / dark: follows the Argentum site's theme switch ---------- */
+  const FLOOR_TEX = {
+    light: radialTex([[0, 'rgba(240,236,229,1)'], [.18, 'rgba(236,232,224,.85)'], [.42, 'rgba(228,224,216,0)'], [1, 'rgba(228,224,216,0)']]),
+    dark: radialTex([[0, 'rgba(58,56,51,1)'], [.2, 'rgba(46,45,41,.8)'], [.45, 'rgba(30,30,28,0)'], [1, 'rgba(30,30,28,0)']]),
+  };
+  function sceneTheme(dark) {   // floor glow and shadow strength for the backdrop; renders for the PDF and garage always use light
+    floor.material.map = dark ? FLOOR_TEX.dark : FLOOR_TEX.light; floor.material.needsUpdate = true;
+    shadowCatcher.material.opacity = dark ? .55 : MODES.day.shadow; blob.material.opacity = dark ? .8 : MODES.day.blob;
+  }
+  const readTheme = () => { try { return (document.documentElement.classList.contains('is-embed') ? top.document.documentElement.dataset.theme : localStorage.getItem('agp.theme')) || 'dark'; } catch (e) { return 'dark'; } };
+  let siteDark = readTheme() === 'dark';
+  function applyTheme() {
+    siteDark = readTheme() === 'dark';
+    document.documentElement.dataset.mode = siteDark ? 'night' : 'day';
+    document.querySelector('meta[name="theme-color"]').content = siteDark ? '#0D0D0C' : '#F4F1EC';
+    if (floor.material) sceneTheme(siteDark);
+    try { kick(); } catch (e) {}
+  }
+  applyTheme();
+  try { if (document.documentElement.classList.contains('is-embed')) new MutationObserver(applyTheme).observe(top.document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); } catch (e) {}
+  addEventListener('storage', (e) => { if (e.key === 'agp.theme') applyTheme(); });
+  async function setMode(id) {
+    const M = MODES[id] || MODES.day; state.mode = 'day';
+    const { env } = await loadEnv(M.hdr);
+    scene.environment = env; scene.environmentIntensity = M.envI;
+    scene.background = null; scene.fog = null;            // transparent: the page backdrop and logo show behind the car
+    renderer.setClearColor(0x000000, 0);
+    floor.visible = true;
+    floor.material.transparent = true; floor.material.depthWrite = false;
+    sceneTheme(siteDark);
+    key.color.set(M.key[0]); key.intensity = M.key[1]; key.position.set(...M.key[2]); key.castShadow = true;
+    renderer.toneMappingExposure = M.exp;
+    lights.drl.forEach((m) => { m.emissiveIntensity = M.drl; });
+    lights.head.forEach((m) => { m.emissiveIntensity = M.head; });
+    lights.tail.forEach((m) => { m.emissiveIntensity = M.tail; });
+    lights.rev.forEach((m) => { m.emissiveIntensity = M.rev; });
+    flares.forEach((f) => { f.material.opacity = 0; f.visible = false; });
+    underGlowMat.opacity = 0; poolMat.opacity = 0; tailPoolMat.opacity = 0;
+    kick();
+  }
+
+  /* =====================================================================
+     LOAD CAR
+     ===================================================================== */
+  const loadBar = document.getElementById('loadBar');
+  const manager = new THREE.LoadingManager();
+  manager.onProgress = (_, a, b) => { loadBar.style.width = Math.round((a / b) * 100) + '%'; };
+  const draco = new DRACOLoader(manager).setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+  const loader = new GLTFLoader(manager).setDRACOLoader(draco);
+  let car = null; const carSize = new THREE.Vector3();
+  const tex = (m) => m.map || null;
+  function restyle(m, mesh) {
+    const n = (m.name || '').toLowerCase();
+    if (n.includes('~')) {   // other cars: the model's own material and textures, tidied for this studio
+      const cls = n.slice(n.lastIndexOf('~') + 1), metal = ['rim', 'chrome', 'satin', 'mirror', 'brake_disk', 'headlights'].includes(cls);
+      if (!m.metalnessMap) m.metalness = metal ? m.metalness : Math.min(m.metalness, .25);
+      if (!m.roughnessMap) m.roughness = THREE.MathUtils.clamp(m.roughness, metal ? .05 : .18, 1);
+      const glassy = cls === 'windows' || cls === 'clear_glass' || (m.transparent && m.opacity < .9);   // real glass and lamp lenses stay see-through
+      if (glassy && cls !== 'windows') { m.depthWrite = false; mesh.renderOrder = 2; mesh.castShadow = false; }
+      if (cls === 'mirror') { m.transparent = false; m.opacity = 1; m.map = null; m.color.set('#d9dde2'); m.metalness = 1; m.roughness = .05; }
+      else if (!glassy) { m.transparent = false; m.opacity = 1; m.depthWrite = true; m.alphaTest = m.map && /grill|mesh|net|hex|honeycomb/i.test(n) ? .5 : 0; }   // game textures carry alpha that is not opacity
+      const plainWhite = !m.map && m.color.r > .7 && Math.abs(m.color.r - m.color.g) < .02 && Math.abs(m.color.g - m.color.b) < .02;   // texture missing from the model
+      if ((plainWhite && ['int_dark', 'ab_trimglossblack', 'matte_black'].includes(cls)) || (cls === 'carbon' && !m.map)) m.color.set('#141416');
+      if (cls === 'tyre' && !m.map) m.color.set('#151515');
+      if (cls === 'rim' && !m.map && m.color.r > .5) m.color.multiplyScalar(.55);
+      if (cls === 'rim' && CAR.rimTint) m.color.set(CAR.rimTint);
+      if (cls === 'tyre') { m.metalness = 0; m.roughness = Math.max(m.roughness, .8); }
+      if (cls === 'drl') { m.emissive = new THREE.Color('#bfe3ff'); m.emissiveIntensity = .9; lights.drl.push(m); }
+      if (cls === 'taillights' && m.color.r > m.color.g * 2 && m.color.r > .06) { m.emissive = m.color.clone(); m.emissiveIntensity = .55; }
+      if (cls === 'windows' || cls === 'clear_glass') { mesh.castShadow = false; }
+      m.envMapIntensity = 1;
+      return m;
+    }
+    if (n === 'ab_bodypaint') {
+      const PART = { GEO_HOOD_SUB0: 1, GEO_frontFender_2: 2, GEO_DOOR_RR_SUB0: 3, polymsh5_SUB0: 3, g_Body_SUB2: 4, g_Wing_SUB2: 5 };
+      const g = mesh.geometry, id = PART[mesh.name] || +((/^paint_(\d)/.exec(mesh.name) || [])[1] || 0);
+      g.setAttribute('abPart', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(id), 1));
+      return paint;
+    }
+    if (n === 'ab_trimglossblack') return trim;
+    if (n === 'clear_glass') { const g = new THREE.MeshPhysicalMaterial({ color: '#dfe6ec', roughness: 0, transparent: true, opacity: .12, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false, emissive: '#FF4E00', emissiveIntensity: 0 }); lights.lens.push(g); mesh.castShadow = false; return g; }
+    if (n.startsWith('windows')) {
+      mesh.castShadow = false; mesh.renderOrder = 2;
+      if (/^polymsh_detached73|^screen_glass/.test(mesh.name)) return screenGlass;   // windscreen + roof glass: never tinted
+      return tintGlass;
+    }
+    if (n === 'side_glass' || n === 'windows') { mesh.castShadow = false; mesh.renderOrder = 2; return /^screen_glass/.test(mesh.name) ? screenGlass : tintGlass; }
+    if (n === 'chrome' || n === 'mirror') return new THREE.MeshPhysicalMaterial({ color: '#d9dde2', metalness: 1, roughness: .06 });
+    if (n === 'rim') return new THREE.MeshPhysicalMaterial({ color: CAR.legacy ? '#2a2c30' : m.color, metalness: .9, roughness: .32, clearcoat: .6, clearcoatRoughness: .2 });
+    if (n === 'tyre') return new THREE.MeshStandardMaterial({ color: '#1a1a1a', map: tex(m), normalMap: m.normalMap || null, roughness: .92 });
+    if (n.includes('carbon')) return new THREE.MeshPhysicalMaterial({ color: tex(m) ? '#ffffff' : '#141416', map: tex(m), roughness: .35, metalness: .1, clearcoat: 1, clearcoatRoughness: .06 });
+    if (n === 'headlights') {
+      if (/^LIGHT_0/.test(mesh.name)) { const d = new THREE.MeshStandardMaterial({ color: '#d8ecff', roughness: .2, emissive: '#bfe3ff', emissiveIntensity: .9 }); lights.drl.push(d); return d; }   // LED blade
+      const h = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: tex(m), roughness: .1, metalness: .4, clearcoat: 1, emissive: '#cfe6ff', emissiveIntensity: .05, emissiveMap: tex(m) }); lights.head.push(h); return h;
+    }
+    if (n === 'taillights') {
+      if (/^LIGHT_BRAKE_REAR/.test(mesh.name)) { const r = new THREE.MeshStandardMaterial({ color: '#dfe6ee', roughness: .3, emissive: '#e8f1ff', emissiveIntensity: 0 }); lights.rev.push(r); return r; }   // centre reverse light
+      const t = new THREE.MeshStandardMaterial({ color: '#2a0402', roughness: .25, emissive: '#ff1c02', emissiveIntensity: .4 }); lights.tail.push(t); return t;   // C-shaped LED strips
+    }
+    if (n === 'brake_disk') return new THREE.MeshStandardMaterial({ color: '#4a4a4c', metalness: .9, roughness: .45 });
+    if (n === 'matte_black' || n === 'plastics' || n.startsWith('grid')) return new THREE.MeshStandardMaterial({ color: '#0c0c0d', map: tex(m), roughness: .7 });
+    return new THREE.MeshStandardMaterial({ color: m.color || new THREE.Color('#222'), map: tex(m), normalMap: m.normalMap || null, roughness: Math.min(.9, Math.max(.35, m.roughness ?? .6)), metalness: Math.min(.6, m.metalness ?? 0) });
+  }
+  const carURL = (c) => c.legacy ? c.file : c.file + '?v=20261201c';
+  const fetchCar = (c, onProg) => new Promise((res, rej) => loader.load(carURL(c), res, onProg, rej));
+  /* put a loaded car in the scene: restyle its materials, centre it, set the PPF landmarks, lights and framing */
+  function mountCar(gltf, def) {
+    Object.values(lights).forEach((a) => { a.length = 0; });
+    const side = def.legacy ? THREE.FrontSide : THREE.DoubleSide;   // game models: many panels face inwards, draw both sides
+    const next = gltf.scene;
+    next.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = true;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const out = mats.map((m) => restyle(m, o)); o.material = Array.isArray(o.material) ? out : out[0];
+      out.forEach((m) => { if (m.side !== side) { m.side = side; m.needsUpdate = true; } });
+    });
+    const box = new THREE.Box3().setFromObject(next, true); const c = box.getCenter(new THREE.Vector3());
+    next.position.set(-c.x, -box.min.y, -c.z);
+    const d = next.position, L = def.L || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];   // landmarks were measured in Blender's frame: follow any recentring here
+    U.uCar.value = def.legacy ? 0 : 1;
+    U.uL0.value.set(L[0] + d.z, L[1] + d.z, L[2], L[3]); U.uL1.value.set(L[4] + d.z, L[5] + d.y, L[6] + d.z, L[7] + d.z); U.uL2.value.set(L[8] + d.y, L[9]);
+    if (car) { scene.remove(car); car.traverse((o) => { if (!o.isMesh) return; o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.name && m.name.includes('~')) { Object.values(m).forEach((v) => { if (v && v.isTexture) v.dispose(); }); m.dispose(); } }); }); }
+    car = next; scene.add(car);
+    box.setFromObject(car, true); box.getSize(carSize);
+    blob.scale.set(carSize.x * 1.25, carSize.z * 1.12, 1);
+    const fl = def.flare || [.7, .6, 1.8];
+    flares.forEach((f, i) => f.position.set((i ? 1 : -1) * fl[0], fl[1] + (def.legacy ? 0 : d.y), fl[2] + (def.legacy ? 0 : d.z)));
+    window.__car = { size: carSize.toArray().map((v) => +v.toFixed(3)) }; window.__dbg = { U, paint, scene, car, lights };
+  }
+  /* switch car in place: the old car stays on screen with a small loading tag until the new one is ready */
+  let carSwap = 0;
+  async function switchCar(id) {
+    const def = findBy(CARS, id, CARS[0]); if (def.id === CAR.id) return;
+    const ticket = ++carSwap, tag = $('#carLoad');
+    tag.querySelector('b').textContent = def.name; tag.querySelector('i').style.width = '0%'; tag.hidden = false;
+    try {
+      const gltf = await fetchCar(def, (e) => { if (e.total) tag.querySelector('i').style.width = Math.round(e.loaded / e.total * 100) + '%'; });
+      if (ticket !== carSwap) return;
+      CAR = def; mountCar(gltf, def);
+      state.size = def.size; arURL = null;
+      await setMode(state.mode);
+      applyNow(); paintUI(); frame(true); resize(); drawCarPicker();
+      toast(`${def.name} loaded. Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`);
+    } catch (err) { console.error(err); toast('That car could not load. Please try again.'); }
+    finally { if (ticket === carSwap) tag.hidden = true; }
+  }
+  Promise.all([
+    fetchCar(CAR),
+    loadEnv(MODES.day.hdr),
+  ]).then(async ([gltf]) => {
+    mountCar(gltf, CAR);
+    await setMode('day');
+    applyNow(); paintUI(); frame(true); resize();
+    document.getElementById('loader').classList.add('is-done');
+    window.__ready = true;
+    if (q.get('pdf') === '1' && !q.has('shot')) setTimeout(() => { goStep('summary'); makePDF(); }, 900);
+    idleTimer();
+  }).catch((err) => {
+    console.error(err);
+    document.querySelector('.loader__in').innerHTML = '<img src="assets/brand/logo-on-light.png" alt="Argentum Bespoke Motorworks"><p class="err">The 3D preview could not load on this device. Please try another browser or check your connection.</p>';
+  });
+
+  /* =====================================================================
+     FRAMING: the car fills the free area (above the panel or beside it)
+     ===================================================================== */
+  const panel = document.querySelector('.panel');
+  const view = { az: q.get('az') ? +q.get('az') : .75, pol: q.get('pol') ? +q.get('pol') : 1.38 };   // low enough to show the skyline
+  let lastFit = 0, carCenterX = innerWidth / 2;
+  function fitDistance(aspect, freeW, freeH, w, h, pol = view.pol) {
+    const len = Math.max(carSize.x, carSize.z), wid = Math.min(carSize.x, carSize.z), ht = carSize.y;
+    const vfov = THREE.MathUtils.degToRad(camera.fov), hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
+    const R = Math.hypot(len, wid, ht) / 2, diag = Math.hypot(len, wid);
+    const halfH = Math.atan(Math.tan(hfov / 2) * (freeW / w)), halfV = Math.atan(Math.tan(vfov / 2) * (freeH / h));
+    const fitW = (R * .95) / Math.sin(halfH);
+    const fitH = ((ht * Math.sin(pol) + diag * Math.cos(pol)) * 1.25 / 2) / Math.tan(halfV);
+    return Math.max(fitW, fitH, 5.2);
+  }
+  function frame(initial) {
+    if (!carSize.x) return;
+    const w = innerWidth, h = innerHeight; camera.aspect = w / h;
+    const full = document.documentElement.classList.contains('is-full');
+    const pr = panel.getBoundingClientRect(); const side = !full && pr.left > w * .35 && pr.height > h * .55;   // sidebar on the right (bottom sheet starts near the left)
+    const topB = full ? 0 : document.querySelector('.top').getBoundingClientRect().bottom;
+    // full screen: the whole window is free; otherwise the space above the sheet or left of the sidebar
+    const freeTop = full ? 0 : side ? topB * .5 : topB * .8, freeBot = full ? h : side ? h : Math.max(freeTop + 140, pr.top - 10);
+    const freeH = freeBot - freeTop, freeW = full ? w : side ? pr.left - 16 : w;
+    const dist = fitDistance(w / h, freeW, freeH, w, h);
+    const prev = lastFit; lastFit = dist;
+    controls.minDistance = dist * .55; controls.maxDistance = dist * 1.7;
+    const offY = h / 2 - (freeTop + freeBot) / 2, offX = side ? (w - freeW) / 2 : 0;
+    carCenterX = w / 2 - offX; root.style.setProperty("--carload-x", carCenterX + "px");
+    camera.setViewOffset(w, h, offX, offY, w, h);
+    controls.target.set(0, carSize.y * .42, 0);
+    if (initial) camera.position.setFromSpherical(new THREE.Spherical(dist, view.pol, view.az)).add(controls.target);
+    else { const v = camera.position.clone().sub(controls.target); const rel = prev ? v.length() / prev : 1; v.setLength(THREE.MathUtils.clamp(dist * rel, controls.minDistance, controls.maxDistance)); camera.position.copy(controls.target).add(v); }
+    camera.updateProjectionMatrix(); controls.update();
+  }
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight, false); frame(false);
+    try { if (compare.on) { compare.x = Math.min(.8, Math.max(.2, carCenterX / innerWidth)); placeLine(); } } catch (e) {}
+    kick();
+  }
+  addEventListener('resize', () => { resize(); setTimeout(resize, 250); });
+  addEventListener('orientationchange', () => setTimeout(resize, 350));
+
+  /* =====================================================================
+     LOOP (sleeps when idle; keeps running while the coverage pulses)
+     ===================================================================== */
+  let idle;
+  function idleTimer() { controls.autoRotate = false; clearTimeout(idle); idle = setTimeout(() => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !q.has('shot')) { controls.autoRotate = true; kick(); } }, 4500); }
+  const hint = document.getElementById('hint');
+  controls.addEventListener('start', () => { idleTimer(); hint.classList.add('is-gone'); kick(); });
+  controls.addEventListener('change', kick);
+  canvas.addEventListener('wheel', idleTimer, { passive: true });
+  /* zoom buttons: ease the camera towards or away from the car, within the same limits as pinch and scroll */
+  let zoomAnim = 0;
+  function zoomBy(f) {
+    idleTimer(); cancelAnimationFrame(zoomAnim);
+    const v0 = camera.position.clone().sub(controls.target), d0 = v0.length();
+    const d1 = THREE.MathUtils.clamp(d0 * f, controls.minDistance, controls.maxDistance), t0 = performance.now();
+    const step = (t) => { const k = Math.min(1, (t - t0) / 320), e = 1 - Math.pow(1 - k, 3);
+      camera.position.copy(controls.target).add(v0.clone().setLength(d0 + (d1 - d0) * e)); controls.update(); kick(); zoomUI();
+      if (k < 1) zoomAnim = requestAnimationFrame(step); };
+    zoomAnim = requestAnimationFrame(step);
+  }
+  function zoomUI() { const d = camera.position.distanceTo(controls.target); $('#zoomIn').disabled = d <= controls.minDistance * 1.01; $('#zoomOut').disabled = d >= controls.maxDistance * .99; }
+  $('#zoomIn').addEventListener('click', () => zoomBy(.8));
+  $('#zoomOut').addEventListener('click', () => zoomBy(1.25));
+  controls.addEventListener('change', () => { try { zoomUI(); } catch (e) {} });
+  /* On the site page the mouse wheel scrolls the page like any other page; zoom is pinch or Ctrl + scroll. */
+  if (document.documentElement.classList.contains('is-embed')) {
+    const hint = document.getElementById('hint'); if (hint) hint.textContent = 'Drag to rotate · Ctrl + scroll or pinch to zoom';
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey || root.classList.contains('is-full')) return;          // trackpad pinch and Ctrl + wheel still zoom
+      for (let el = e.target; el && el !== document.body; el = el.parentElement) {          // let the panel scroll first, then the page
+        if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
+          if ((e.deltaY < 0 && el.scrollTop > 0) || (e.deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1)) return;
+          break;
+        }
+      }
+      e.preventDefault(); e.stopPropagation();
+      try { top.scrollBy({ top: e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? top.innerHeight : 1), left: 0, behavior: 'instant' }); } catch (err) {}
+    }, { capture: true, passive: false });
+  }
+  let running = false, still = 0;
+  function kick() { still = 0; if (!running) { running = true; requestAnimationFrame(loop); } }
+  function loop(now) {
+    if (mediaBusy) { running = false; return; }
+    if (tween) tween(now);
+    const hi = U.uHi.value;
+    U.uPulse.value = q.has('shot') ? .5 : .5 + .5 * Math.sin(now / 420);
+    U.uTime.value = q.has('shot') ? 1.2 : now / 1000;
+    const coversLights = hi > .001 && state.film.id !== 'none' && (state.panels.has('headlights') || state.panels.has('full'));
+    lights.lens.forEach((g) => { g.emissive.copy(U.uHiCol.value); g.emissiveIntensity = coversLights ? hi * (.35 + .35 * U.uPulse.value) : 0; });
+    const tailHi = hi > .001 && state.film.id !== 'none' && state.panels.has('full');
+    lights.tail.forEach((m) => { if (tailHi) { m.emissive.copy(U.uHiCol.value); m.emissiveIntensity = hi * (.6 + .5 * U.uPulse.value); } else if (m.userData.hiOn) { m.emissive.set('#ff1c02'); m.emissiveIntensity = MODES[state.mode].tail; } m.userData.hiOn = tailHi; });
+    const moved = controls.update();
+    // headlight flares only read from the front of the car
+    const fl = MODES[state.mode].flare; if (fl) { const k = THREE.MathUtils.clamp((camera.position.z - 1.2) / 3.5, 0, 1); flares.forEach((f) => { f.material.opacity = fl * k; }); }
+    if (compare.on && compare.A) renderSplit(); else renderer.render(scene, camera);
+    if (moved || tween || controls.autoRotate || hi > .001) still = 0; else still++;
+    if (still > 30) { running = false; return; }
+    requestAnimationFrame(loop);
+  }
+
+  /* =====================================================================
+     COMPARE: build A (frozen) on the left of the line, the live build B on the right
+     ===================================================================== */
+  const compare = { on: false, A: null, Astate: null, x: .5 };
+  const readVals = () => { const v = { c: paint.color.clone(), u: {} }; KEYS.forEach((k) => { v[k] = paint[k]; }); ['uShiftCol', 'uHiCol'].forEach((k) => { v.u[k] = U[k].value.clone(); }); ['uPpf', 'uPpfCCR', 'uPpfRough', 'uPpfGloss'].forEach((k) => { v.u[k] = U[k].value; }); v.u.uZ = U.uZ.value.slice(); return v; };
+  const writeVals = (v) => { paint.color.copy(v.c); KEYS.forEach((k) => { paint[k] = v[k]; }); Object.entries(v.u).forEach(([k, val]) => { if (val && val.isColor) U[k].value.copy(val); else U[k].value = Array.isArray(val) ? val.slice() : val; }); };
+  // material values for any saved build, without touching the live state
+  function valsFor(b) {
+    const keep = { wrap: state.wrap, finish: state.finish, film: state.film, pkg: state.pkg, panels: state.panels, ceramic: state.ceramic, tint: state.tint, size: state.size, cer: state.cer };
+    Object.assign(state, b);
+    const T = targets(); const v = { c: T.col, u: { uShiftCol: T.alt, uHiCol: T.hi, uPpf: T.p.uPpf, uPpfCCR: T.p.uPpfCCR, uPpfRough: T.p.uPpfRough, uPpfGloss: T.p.uPpfGloss, uZ: T.z.slice() } };
+    KEYS.forEach((k) => { v[k] = T.t[k]; });
+    Object.assign(state, keep); return v;
+  }
+  const snapState = () => ({ wrap: state.wrap, finish: state.finish, film: state.film, pkg: state.pkg, panels: new Set(state.panels), ceramic: state.ceramic });
+  const label = (b) => `${b.wrap.name} · ${FINISHES.find((f) => f.id === b.finish).name}${b.film.id !== 'none' ? ` · ${b.film.short} ${PACKS.find((p) => p.id === b.pkg)?.name.toLowerCase() || 'custom'}` : ''}`;
+  function renderSplit() {
+    const w = innerWidth, h = innerHeight, dx = Math.round(compare.x * w);
+    const live = readVals();
+    renderer.setScissorTest(true);
+    writeVals(compare.A); renderer.setScissor(0, 0, dx, h); renderer.render(scene, camera);
+    writeVals(live); renderer.setScissor(dx, 0, w - dx, h); renderer.render(scene, camera);
+    renderer.setScissorTest(false);
+  }
+  function placeLine() { $('#cmpLine').style.left = (compare.x * 100) + '%'; $('#cmpA').style.right = (100 - compare.x * 100 + 1) + '%'; $('#cmpB').style.left = (compare.x * 100 + 1) + '%'; }
+  function compareLabels() { if (!compare.on) return; $('#cmpA').innerHTML = `<b>A</b>${label(compare.Astate)}`; $('#cmpB').innerHTML = `<b>B</b>${label(snapState())}`; }
+  function startCompare(b, msg) {
+    compare.Astate = b || snapState(); compare.A = valsFor(compare.Astate); compare.on = true;
+    compare.x = Math.min(.8, Math.max(.2, carCenterX / innerWidth));
+    $('#cmp').hidden = false; ['#cmpBtn'].forEach((q2) => $(q2).setAttribute('aria-pressed', 'true'));
+    placeLine(); compareLabels(); kick();
+    if (msg) toast(msg);
+  }
+  function stopCompare() { compare.on = false; $('#cmp').hidden = true; $('#cmpBtn').setAttribute('aria-pressed', 'false'); kick(); }
+  (() => {
+    const h = $('#cmpHandle'); let drag = false;
+    h.addEventListener('pointerdown', (e) => { drag = true; h.setPointerCapture(e.pointerId); controls.enabled = false; });
+    h.addEventListener('pointermove', (e) => { if (!drag) return; compare.x = Math.min(.95, Math.max(.05, e.clientX / innerWidth)); placeLine(); kick(); });
+    const end = () => { drag = false; controls.enabled = true; };
+    h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+    h.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { compare.x = Math.min(.95, Math.max(.05, compare.x + (e.key === 'ArrowLeft' ? -.03 : .03))); placeLine(); kick(); } });
+  })();
+
+  /* =====================================================================
+     UI
+     ===================================================================== */
+  const GROUPS = [['all', 'All'], ...FINISHES.map((f) => [f.id, f.name])];
+  $('#groups').innerHTML = GROUPS.map(([id, n]) => `<button class="grp" type="button" data-g="${id}" aria-pressed="${id === 'all'}">${n} <span aria-hidden="true">${id === 'all' ? WRAPS.length : WRAPS.filter((w) => w.finish === id).length}</span></button>`).join('');
+  $('#finishes').innerHTML = FINISHES.map((f) => `<button class="film" type="button" data-id="${f.id}" aria-pressed="false"><b>${f.name}</b><small>${f.desc}</small></button>`).join('');
+  $('#tints').innerHTML = TINTS.map((t) => `<button class="film" type="button" data-id="${t.id}" aria-pressed="false"><b>${t.short}</b><small>${t.desc}</small></button>`).join('');
+  const drawCers = () => { $('#cers').innerHTML = CERAMICS.map((c) => `<button class="film" type="button" data-id="${c.id}" aria-pressed="false"><b>${c.short}${c.price ? ' · ' + fmtR(c.price) : ''}${(c.rec || []).includes(state.size) ? `<span class="rec-badge">Recommended for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}</span>` : ''}</b><small>${c.desc}</small></button>`).join(''); };
+  $('#films').innerHTML = FILMS.map((f) => `<button class="film" type="button" data-id="${f.id}" aria-pressed="false"><b>${f.short}</b><small>${f.desc}</small></button>`).join('');
+  $('#covs').innerHTML = PACKS.map((c) => `<button class="chip" type="button" data-id="${c.id}" aria-pressed="false">${c.name}<small>${c.extra ? 'from ' : ''}${fmtR(c.price)}</small></button>`).join('') + `<button class="chip" type="button" data-id="custom" aria-pressed="false">Custom<small>on quote</small></button>`;
+  $('#panels').innerHTML = PANELS.map((p) => `<button class="chip" type="button" data-id="${p.id}" aria-pressed="false" title="${p.t}">${p.n}</button>`).join('');
+  function drawSwatches() {
+    const list = state.group === 'all' ? WRAPS : WRAPS.filter((w) => w.finish === state.group);
+    $('#swatches').innerHTML = list.map((w) => `<button class="sw" type="button" data-id="${w.id}" aria-pressed="${w.id === state.wrap.id}" aria-label="${w.name}" title="${w.name}" style="--c:${w.sw || w.hex}"><i></i></button>`).join('');
+  }
+  const priceLines = () => {
+    const spec = state.finish === 'chrome' || state.finish === 'shift';
+    const L = [{ k: `${state.wrap.name} wrap, ${FINISHES.find((f) => f.id === state.finish).name.toLowerCase()}`, v: spec ? null : WRAP_PRICE, note: spec ? 'Speciality film, on quote' : 'Premium cast vinyl, from' }];
+    if (state.film.id !== 'none') {
+      const C = state.cover;
+      L.push({ k: `${state.film.name}, ${C.name.toLowerCase()}`, v: C.price, note: C.id === 'custom' ? 'Panel-by-panel, on quote' : C.from ? 'Large SUV from, on quote' : C.extra ? 'Full front from, extras on quote' : (state.film.id === 'matte' ? 'Stealth film, confirmed on quote' : 'From') });
+      if (state.ceramic) L.push({ k: 'Film ceramic coating over PPF', v: null, note: 'On quote' });
+    }
+    if (state.cer.id !== 'none') L.push({ k: state.cer.name, v: state.cer.price, note: 'From, confirmed on inspection' });
+    if (state.tint.id !== 'none') L.push({ k: `Window tint, ${state.tint.short}`, v: null, note: 'Side and rear glass, on quote' });
+    return L;
+  };
+  function paintUI() {
+    drawSwatches(); if (typeof drawSteps === 'function' && $('#stepList')) try { drawSteps(); } catch (e) {}
+    document.querySelectorAll('.grp').forEach((b) => b.setAttribute('aria-pressed', b.dataset.g === state.group));
+    document.querySelectorAll('#finishes .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.finish));
+    document.querySelectorAll('#films .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.film.id));
+    document.querySelectorAll('#tints .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.tint.id));
+    $('#tintName').textContent = state.tint.name;
+    drawCers(); document.querySelectorAll('#cers .film').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === state.cer.id));
+    $('#cerName').textContent = state.cer.name; $('#cerMeta').textContent = state.cer.id === 'none' ? 'Optional' : 'From ' + fmtR(state.cer.price);
+    $('#sizeSel').value = state.size;
+    const fullChip = $('#covs .chip[data-id="full"] small'); if (fullChip) fullChip.textContent = (state.size === 'lsuv' ? 'from ' : '') + fmtR(FULL_BODY[state.size]);
+    document.querySelectorAll('#covs .chip').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.id === state.pkg); b.disabled = state.film.id === 'none'; });
+    document.querySelectorAll('#panels .chip').forEach((b) => { b.setAttribute('aria-pressed', state.panels.has(b.dataset.id)); b.disabled = state.film.id === 'none'; });
+    const fc = $('#fcBtn'); fc.setAttribute('aria-checked', state.ceramic); fc.disabled = state.film.id === 'none';
+    const fin = FINISHES.find((f) => f.id === state.finish).name;
+    $('#wrapName').textContent = state.wrap.name;
+    $('#wrapMeta').innerHTML = fin + (state.film.id !== 'none' ? ` · <b>${state.film.short} PPF</b>` : '');
+    $('#ppfName').textContent = state.film.id === 'none' ? 'No PPF' : `${state.film.short} · ${state.cover.name}`;
+    $('#ppfMeta').innerHTML = `Over <b>${state.wrap.name}</b>`;
+    const fx = $('#filmFx'); if (fx) fx.textContent = state.film.id === 'gloss' ? (state.finish === 'gloss' ? 'Clear Gloss is invisible over a gloss wrap: it keeps the same shine and protects it. Turn on the highlight in Coverage to see where it goes.' : `Clear Gloss turns the ${FINISHES.find((f) => f.id === state.finish).name.toLowerCase()} wrap glossy where it covers.`) : state.film.id === 'matte' ? 'Matte Stealth gives a satin-to-matte look wherever it covers.' : '';
+    $('#covText').textContent = state.film.id === 'none' ? 'Choose a film to see where it goes.' : (state.pkg === 'custom' && !state.panels.size) ? 'Tap the panels you want covered. They light up on the car as you pick them.' : `Covers: ${state.cover.panels.join(', ')}.`;
+    const hb = $('#hlBtn'); hb.setAttribute('aria-checked', state.highlight); hb.disabled = state.film.id === 'none';
+    $('#finName').textContent = fin; $('#finWrap').textContent = state.wrap.name;
+    $('#covName').textContent = state.cover.name; $('#covMeta').innerHTML = `${state.film.short} film`;
+    const C = state.cover;
+    $('#sumList').innerHTML = [
+      ['Colour', `<span class="dot" style="background:${state.wrap.sw || state.wrap.hex}"></span>${state.wrap.name}`, '', 'colour'],
+      ['Finish', fin, FINISHES.find((f) => f.id === state.finish).desc, 'finish'],
+      ['Film', state.film.name, state.film.id === 'none' ? '' : state.film.desc, 'film'],
+      ...(state.film.id !== 'none' ? [['Coverage', C.name, C.panels.join(', ') + (state.ceramic ? ' · film ceramic coating' : ''), 'cover']] : []),
+      ['Ceramic', state.cer.name, state.cer.id === 'none' ? '' : state.cer.desc, 'ceramic'],
+      ['Tint', state.tint.name, state.tint.id === 'none' ? '' : 'Side and rear glass', 'tint'],
+      ['Car size', SIZES.find((x) => x.id === state.size).label, SIZES.find((x) => x.id === state.size).hint, 'size'],
+    ].map(([k, v, d, st]) => `<div><dt>${k}</dt><dd>${v}${d ? `<small>${d}</small>` : ''}</dd><button type="button" data-go="${st}">Edit</button></div>`).join('');
+    const L = priceLines(); const sum = L.reduce((a, l) => a + (l.v || 0), 0);
+    $('#estTotal').textContent = sum ? fmtR(sum) + (L.some((l) => !l.v || l.note.includes('quote')) ? ' +' : '') : 'On quote';
+    const on = $('#swatches .sw[aria-pressed="true"]'), box = $('#swatches');
+    if (on && box.scrollWidth > box.clientWidth) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+    syncURL(); if (typeof syncBook === 'function') try { syncBook(); } catch (e) {} if (typeof compareLabels === 'function') try { compareLabels(); } catch (e) {}
+  }
+  const EMBED_URL = document.documentElement.classList.contains('is-embed');
+  function syncURL() {
+    const u = new URL(location.href);
+    Object.entries({ wrap: state.wrap.id, finish: state.finish, ppf: state.film.id, cov: state.pkg }).forEach(([k, v]) => u.searchParams.set(k, v));
+    if (state.pkg === 'custom') u.searchParams.set('panels', [...state.panels].join(',')); else u.searchParams.delete('panels');
+    if (state.ceramic) u.searchParams.set('fc', '1'); else u.searchParams.delete('fc');
+    if (state.tint.id !== 'none') u.searchParams.set('tint', state.tint.id); else u.searchParams.delete('tint');
+    u.searchParams.set('size', state.size);
+    u.searchParams.set('car', CAR.id);
+    if (state.cer.id !== 'none') u.searchParams.set('cer', state.cer.id); else u.searchParams.delete('cer');
+    history.replaceState(null, '', u);
+    u.searchParams.delete('pdf'); u.searchParams.delete('ar');
+    u.searchParams.set('step', state.step);
+    history.replaceState(null, '', u);
+    if (EMBED_URL) try { const t = new URL(top.location.href); t.search = u.search; t.searchParams.delete('embed'); top.history.replaceState(top.history.state, '', t); } catch (e) {}
+    LS.set('ab.last', u.search);
+  }
+  $('#groups').addEventListener('click', (e) => { const b = e.target.closest('.grp'); if (!b) return; state.group = b.dataset.g; paintUI(); });
+  $('#swatches').addEventListener('click', (e) => { const b = e.target.closest('.sw'); if (!b) return; state.wrap = findBy(WRAPS, b.dataset.id); state.finish = state.wrap.finish; paintUI(); animateTo(); idleTimer(); });
+  $('#finishes').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.finish = b.dataset.id; paintUI(); animateTo(); idleTimer(); });
+  $('#films').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.film = findBy(FILMS, b.dataset.id); paintUI(); animateTo(); idleTimer(); });
+  $('#covs').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b || b.disabled) return; state.pkg = b.dataset.id; state.panels = b.dataset.id === 'custom' ? new Set() : new Set(PACKS.find((p) => p.id === b.dataset.id).ids); paintUI(); animateTo(); idleTimer(); if (b.dataset.id === 'custom') $('#panels').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#panels').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip'); if (!b || b.disabled) return; const id = b.dataset.id;
+    if (state.panels.has(id)) state.panels.delete(id); else state.panels.add(id);
+    const match = PACKS.find((p) => sameSet(new Set(p.ids), state.panels)); state.pkg = match ? match.id : 'custom';
+    paintUI(); animateTo(); idleTimer();
+  });
+  $('#cers').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.cer = CERAMICS.find((c) => c.id === b.dataset.id); paintUI(); });
+  /* preview car: card + drawer of cars (switching reloads the car with the same build) */
+  const carThumb = (c) => `assets/cars/thumbs/${c.id}.webp?v=20261201b`;
+  const brand = (c) => c.name.split(' ')[0];
+  function drawCarPicker() {
+    $('#carImg').src = carThumb(CAR); $('#carName').textContent = CAR.name; $('#carType').textContent = CAR.type;
+    $('#carsGrid').innerHTML = CARS.map((c) => `<button class="carpick-opt" type="button" role="listitem" data-car="${c.id}" aria-current="${c.id === CAR.id}">
+      <span class="carpick-opt__img"><img src="${carThumb(c)}" alt="" loading="lazy" width="720" height="300"></span>
+      <span class="mono">${brand(c)}</span><b>${c.name.slice(brand(c).length + 1)}</b><small>${c.type}</small>
+      <span class="carpick-opt__on" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 6.2 5 8.5l4.5-5"/></svg></span></button>`).join('');
+  }
+  drawCarPicker();
+  const carsOpen = (on) => { $('#cars').hidden = !on; $('#carBtn').setAttribute('aria-expanded', on); if (on) ($('#carsGrid [aria-current="true"]') || $('#carsClose')).focus(); else $('#carBtn').focus(); };
+  $('#carBtn').addEventListener('click', () => carsOpen(true));
+  $('#carsClose').addEventListener('click', () => carsOpen(false));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#cars').hidden) carsOpen(false); });
+  $('#carsGrid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-car]'); if (!b) return;
+    carsOpen(false);
+    switchCar(b.dataset.car);
+  });
+  $('#sizeSel').addEventListener('change', (e) => { state.size = e.target.value; paintUI(); toast(`Prices now for a ${SIZES.find((x) => x.id === state.size).label.toLowerCase()}.`); });
+  $('#tints').addEventListener('click', (e) => { const b = e.target.closest('.film'); if (!b) return; state.tint = TINTS.find((t) => t.id === b.dataset.id); paintUI(); animateTo(); idleTimer(); });
+  $('#fcBtn').addEventListener('click', () => { state.ceramic = !state.ceramic; paintUI(); });
+  $('#hlBtn').addEventListener('click', () => { state.highlight = !state.highlight; paintUI(); animateTo(); });
+
+  /* ---------- steps ---------- */
+  const STEPS = [['colour', 'Colour'], ['finish', 'Finish'], ['film', 'Protection'], ['cover', 'Coverage'], ['ceramic', 'Ceramic'], ['tint', 'Tint'], ['summary', 'Summary']];
+  const activeSteps = () => STEPS.filter(([id]) => id !== 'cover' || state.film.id !== 'none');
+  function drawSteps() {
+    const act = activeSteps(), idx = act.findIndex(([id]) => id === state.step);
+    $('#stepList').innerHTML = STEPS.map(([id, n], i) => {
+      const on = act.some(([a]) => a === id), ai = act.findIndex(([a]) => a === id);
+      return `<li><button type="button" data-step="${id}" ${id === state.step ? 'aria-current="step"' : ''} class="${on && ai < idx ? 'is-done' : ''}" ${on ? '' : 'disabled'}><span class="n">0${i + 1}</span>${n}</button></li>`;
+    }).join('');
+    $('#stepBar').style.width = ((idx + 1) / act.length * 100) + '%';
+    document.querySelectorAll('.pane').forEach((p) => { p.hidden = p.dataset.step !== state.step; });
+    document.querySelectorAll('.step-n').forEach((el) => { const pane = el.closest('.pane'); const ai = act.findIndex(([a]) => a === pane.dataset.step); el.textContent = `Step 0${ai + 1} of 0${act.length}`; });
+    const last = idx === act.length - 1, next = act[idx + 1];
+    document.querySelector('.foot').classList.toggle('is-last', last);
+    $('#backBtn').hidden = idx === 0; $('#nextBtn').hidden = last; $('#pdfBtn').hidden = !last; $('#bookBtn').hidden = !last;
+    if (next) $('#nextBtn').firstChild.textContent = matchMedia('(max-width: 640px)').matches ? 'Next' : `Next: ${next[1]}`;   // phones: short label keeps the bar on one line
+    const cur = $('#stepList [aria-current]'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  function goStep(id) {
+    state.step = id; drawSteps(); animateTo();
+    document.querySelector(`.pane[data-step="${id}"]`).scrollTop = 0;
+    requestAnimationFrame(() => { frame(false); kick(); });
+    syncURL();
+  }
+  $('#stepList').addEventListener('click', (e) => { const b = e.target.closest('button[data-step]'); if (b && !b.disabled) goStep(b.dataset.step); });
+  $('#nextBtn').addEventListener('click', () => { const act = activeSteps(); const i = act.findIndex(([id]) => id === state.step); if (act[i + 1]) goStep(act[i + 1][0]); });
+  $('#backBtn').addEventListener('click', () => { const act = activeSteps(); const i = act.findIndex(([id]) => id === state.step); if (i > 0) goStep(act[i - 1][0]); });
+  $('#sumList').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'size') { $('#sizeSel').focus(); try { $('#sizeSel').showPicker(); } catch (err) {} } else goStep(b.dataset.go); });
+  const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('is-on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('is-on'), 2600); };
+
+  /* ---------- book: hand the build to the Argentum reserve page ---------- */
+  const RESERVE = 'https://argentumbespoke.co.za/reserve/';
+  const PKG_IDS = { quarter: 'ppf-quarter', front: 'ppf-full-front', full: 'ppf-full-body' };
+  const EMBED = document.documentElement.classList.contains('is-embed');
+  const HOST = EMBED ? top : window; /* links and the address bar belong to the site page when embedded */
+  const buildLink = (extra = '') => `${HOST.location.origin}${HOST.location.pathname}?${buildParams()}${extra}`;
+  const prepVals = () => Object.fromEntries(['pName', 'pMobile', 'pEmail', 'pMake', 'pModel', 'pYear', 'pNotes'].map((id) => [id, ($('#' + id)?.value || '').trim()]));
+  function bookingURL() {
+    const p = new URLSearchParams();
+    if (state.film.id !== 'none') { if (PKG_IDS[state.pkg]) p.set('pkg', PKG_IDS[state.pkg]); else p.set('service', 'ppf'); if (state.ceramic) p.set('addons', 'add-filmceramic'); }
+    else p.set('pkg', 'wrap-premium');
+    p.set('colour', state.wrap.name); p.set('finish', FINISHES.find((f) => f.id === state.finish).name);
+    p.set('coverage', state.film.id !== 'none' ? `${state.film.name}, ${state.cover.name} (${state.cover.panels.join(', ')})` : 'Full colour change, no PPF');
+    if (state.tint.id !== 'none') p.set('tint', `${state.tint.short} window tint`);
+    const ex = [];
+    if (state.film.id !== 'none' && state.ceramic) ex.push('Film ceramic coating over PPF');
+    if (state.cer.id !== 'none') ex.push(`${state.cer.name} (from ${fmtR(state.cer.price)})`);
+    if (ex.length) p.set('extras', ex.join(' | '));
+    p.set('size', state.size);
+    const v = prepVals();
+    [['make', v.pMake], ['model', v.pModel], ['year', v.pYear], ['name', v.pName], ['mobile', v.pMobile], ['email', v.pEmail], ['notes', v.pNotes]].forEach(([k, val]) => { if (val) p.set(k, val); });
+    p.set('from', 'wrapstudio'); p.set('cfg', buildLink()); p.set('pdf', buildLink('&pdf=1'));
+    return `${RESERVE}?${p.toString()}#step-1`;
+  }
+  function syncBook() { const u = bookingURL(); ['#bookBtn', '#bookTop'].forEach((id) => { const a = $(id); if (a) a.href = u; }); }
+  // contact details typed on the summary step update the booking link straight away
+  document.addEventListener('input', (e) => { if (e.target.closest && e.target.closest('#prep')) syncBook(); });
+  ['#bookBtn', '#bookTop'].forEach((id) => $(id).addEventListener('click', () => syncBook()));
+
+  /* ---------- share: PDF via the phone share sheet, WhatsApp, email, copy link ---------- */
+  function shareText() {
+    const fin = FINISHES.find((f) => f.id === state.finish).name, v = prepVals();
+    return [`Hi Argentum, here is my build from your online configurator:`,
+      `• Wrap: ${state.wrap.name}, ${fin.toLowerCase()}`,
+      state.film.id !== 'none' ? `• PPF: ${state.film.name}, ${state.cover.name.toLowerCase()} (${state.cover.panels.join(', ')})${state.ceramic ? ' + film ceramic coating' : ''}` : '• PPF: none',
+      state.cer.id !== 'none' ? `• Ceramic: ${state.cer.name}` : '',
+      state.tint.id !== 'none' ? `• Tint: ${state.tint.short} on side and rear glass` : '',
+      `• Car size: ${SIZES.find((x) => x.id === state.size).label}`,
+      `• Estimated from ${$('#estTotal').textContent}`,
+      (v.pMake || v.pModel) ? `• My car: ${[v.pMake, v.pModel, v.pYear].filter(Boolean).join(' ')}` : '',
+      v.pNotes ? `• Notes: ${v.pNotes}` : '',
+      ``, `See it in 3D: ${buildLink()}`, `Spec PDF: ${buildLink('&pdf=1')}`,
+      v.pName ? `\n${v.pName}${v.pMobile ? ' · ' + v.pMobile : ''}` : ''].filter((l) => l !== '').join('\n');
+  }
+  function openShare() {
+    const t = shareText();
+    $('#shWa').href = `https://wa.me/?text=${encodeURIComponent(t.replace('Hi Argentum, here is my build from your online configurator:', 'My build from the Argentum Bespoke configurator:'))}`;
+    $('#shMail').href = `mailto:info@argentumbespoke.co.za?subject=${encodeURIComponent(`My build: ${state.wrap.name}${state.film.id !== 'none' ? ' + ' + state.film.short + ' PPF' : ''}`)}&body=${encodeURIComponent(t)}`;
+    const canFiles = !!(navigator.canShare && navigator.share && (() => { try { return navigator.canShare({ files: [new File([''], 'x.pdf', { type: 'application/pdf' })] }); } catch (e) { return false; } })());
+    $('#shNative').hidden = !canFiles;
+    $('#share').hidden = false; $('#shareClose').focus();
+  }
+  $('#shareBtn').addEventListener('click', openShare);
+  $('#shareClose').addEventListener('click', () => { $('#share').hidden = true; });
+  $('#shNative').addEventListener('click', async () => {
+    const b = $('#shNative'); b.querySelector('b').textContent = 'Preparing the PDF…';
+    try {
+      const r = await makePDF({ blob: true });
+      const file = new File([r.blob], r.name, { type: 'application/pdf' });
+      await navigator.share({ files: [file], title: 'My Argentum build', text: shareText() });
+    } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing is not available here. Try WhatsApp or email.'); }
+    b.querySelector('b').textContent = 'Send the PDF';
+  });
+  $('#shCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(buildLink()); toast('Link copied.'); } catch (e) { prompt('Copy this link', buildLink()); } });
+
+  /* ---------- compare buttons ---------- */
+  const cmpToggle = () => (compare.on ? stopCompare() : startCompare(null, 'Your build is saved as A. Change anything to compare it with B.'));
+  $('#cmpBtn').addEventListener('click', cmpToggle);
+  $('#cmpBtn2').addEventListener('click', () => { if (!compare.on) startCompare(null, 'Your build is saved as A. Change anything to compare it with B.'); goStep('colour'); });
+  $('#cmpExit').addEventListener('click', stopCompare);
+
+  /* ---------- full screen (browser full screen where supported, otherwise a clean view) ---------- */
+  const root = document.documentElement;
+  function setFull(on) {
+    root.classList.toggle('is-full', on); $('#fsExit').hidden = !on; $('#fsBtn').setAttribute('aria-pressed', on);
+    if (on && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    setTimeout(resize, 60);
+  }
+  $('#fsBtn').addEventListener('click', () => setFull(!root.classList.contains('is-full')));
+  $('#fsExit').addEventListener('click', () => setFull(false));
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && root.classList.contains('is-full')) setFull(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (root.classList.contains('is-full')) setFull(false); if (!$('#garage').hidden) $('#garage').hidden = true; if (!$('#media').hidden) $('#media').hidden = true; if (!$('#ar').hidden) $('#ar').hidden = true; } });
+
+  /* ---------- garage: saved builds on this device ---------- */
+  const garage = { list: (() => { try { return JSON.parse(LS.get('ab.garage') || '[]'); } catch (e) { return []; } })() };
+  const saveGarage = () => { try { localStorage.setItem('ab.garage', JSON.stringify(garage.list)); return true; } catch (e) { return false; } };
+  function buildParams() { const p = new URLSearchParams({ wrap: state.wrap.id, finish: state.finish, ppf: state.film.id, cov: state.pkg }); if (state.pkg === 'custom') p.set('panels', [...state.panels].join(',')); if (state.ceramic) p.set('fc', '1'); p.set('size', state.size); if (state.cer.id !== 'none') p.set('cer', state.cer.id); if (state.tint.id !== 'none') p.set('tint', state.tint.id); return p.toString(); }
+  const stateFromParams = (str) => { const p = new URLSearchParams(str); const pkg = PACKS.find((x) => x.id === p.get('cov')) ? p.get('cov') : (p.get('cov') === 'custom' ? 'custom' : 'front'); return {
+    wrap: findBy(WRAPS, p.get('wrap'), WRAPS[0]), finish: FIN[p.get('finish')] ? p.get('finish') : 'gloss', film: findBy(FILMS, p.get('ppf'), FILMS[0]), pkg,
+    panels: new Set(pkg === 'custom' ? (p.get('panels') || '').split(',').filter(Boolean) : PACKS.find((x) => x.id === pkg).ids), ceramic: p.get('fc') === '1', tint: TINTS.find((t) => t.id === p.get('tint')) || TINTS[0], size: SIZES.some((x) => x.id === p.get('size')) ? p.get('size') : state.size, cer: CERAMICS.find((x) => x.id === p.get('cer')) || CERAMICS[0] }; };
+  function thumb() {
+    const W = 480, H = 300, pr = renderer.getPixelRatio(), pos = camera.position.clone(), hiv = U.uHi.value;
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.clearViewOffset(); camera.aspect = W / H; camera.updateProjectionMatrix();
+    scene.background = new THREE.Color('#e7e3dc'); U.uHi.value = 0; sceneTheme(false);
+    const t = new THREE.Vector3(0, carSize.y * .42, 0); camera.position.setFromSpherical(new THREE.Spherical(fitDistance(W / H, W, H, W, H, 1.24), 1.24, .75)).add(t); camera.lookAt(t);
+    renderer.render(scene, camera); const data = canvas.toDataURL('image/jpeg', .78);
+    scene.background = null; sceneTheme(siteDark); U.uHi.value = hiv; renderer.setPixelRatio(pr); camera.position.copy(pos); resize();
+    return data;
+  }
+  function drawGarage() {
+    $('#garCount').hidden = !garage.list.length; $('#garCount').textContent = garage.list.length;
+    $('#garList').innerHTML = garage.list.length ? garage.list.map((g, i) => `<div class="gcar"><img src="${g.img}" alt=""><div><b>${g.name}</b><small>${g.sub}</small><small>Saved ${new Date(g.at).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short' })} · ${g.est}</small><div class="acts"><button type="button" data-open="${i}">Continue</button><button type="button" data-cmp="${i}">Compare</button><button type="button" class="rm" data-rm="${i}">Remove</button></div></div></div>`).join('')
+      : '<p class="empty">No saved builds yet.<br>Use “Save to garage” on the summary step to keep a build and carry on later.</p>';
+  }
+  $('#saveBtn').addEventListener('click', () => {
+    const fin = FINISHES.find((f) => f.id === state.finish).name;
+    const entry = { at: Date.now(), params: buildParams(), name: `${state.wrap.name}, ${fin.toLowerCase()}`, sub: (state.film.id === 'none' ? 'No PPF' : `${state.film.short} PPF · ${state.cover.name}`) + (state.tint.id !== 'none' ? ` · ${state.tint.short} tint` : ''), est: $('#estTotal').textContent, img: thumb() };
+    garage.list = [entry, ...garage.list.filter((g) => g.params !== entry.params)].slice(0, 12);
+    if (!saveGarage()) { garage.list = garage.list.slice(0, 6); saveGarage(); }
+    drawGarage(); toast('Saved to your garage.');
+  });
+
+  /* =====================================================================
+     SAVE: branded image and 360° video, with the Argentum logo
+     ===================================================================== */
+  const LOGO = {}; ['light', 'dark'].forEach((k) => { const im = new Image(); im.src = `assets/brand/logo-on-${k}.png`; LOGO[k] = im; });
+  recCancel = false;
+  const finName = () => FINISHES.find((f) => f.id === state.finish).name;
+  const mediaTitle = () => `${state.wrap.name} · ${finName()}`;
+  const mediaSub = () => [state.film.id !== 'none' ? `${state.film.name} · ${state.cover.name}` : 'Vinyl wrap', state.cer.id !== 'none' ? state.cer.short + ' ceramic' : '', state.tint.id !== 'none' ? state.tint.name : ''].filter(Boolean).join(' · ');
+  function brandFrame(g, W, H, src) {
+    const dark = siteDark, portrait = H > W, u = Math.min(W, H) / 1080, M = 64 * u;
+    const gr = g.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, Math.max(W, H) * .72);
+    if (dark) { gr.addColorStop(0, '#2a2925'); gr.addColorStop(1, '#0f0f0e'); } else { gr.addColorStop(0, '#f2eee7'); gr.addColorStop(1, '#dcd7ce'); }
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.drawImage(src, 0, 0, W, H);
+    const top = portrait ? 270 : 52 * u, base = portrait ? H - 270 : H - 66 * u;   // Stories: keep logo and text out of the top and bottom 250 px
+    const lg = LOGO[dark ? 'dark' : 'light'];
+    if (lg.complete && lg.naturalWidth) { const lh = (portrait ? 96 : 78) * u; g.drawImage(lg, M, top, lh * lg.naturalWidth / lg.naturalHeight, lh); }
+    const ink = dark ? '244,241,236' : '17,17,16';
+    const web = `${BIZ.web}  ·  ${BIZ.phone}`.toUpperCase();
+    const yTitle = portrait ? base - 84 * u : base - 38 * u, ySub = portrait ? base - 42 * u : base;
+    g.fillStyle = '#FF4E00'; g.fillRect(M, yTitle - 52 * u, 46 * u, 3 * u);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = `rgba(${ink},.92)`; g.font = `500 ${(portrait ? 48 : 38) * u}px Montserrat, "Inter Tight", sans-serif`;
+    try { g.letterSpacing = `${-.6 * u}px`; } catch (e) {}
+    g.fillText(mediaTitle(), M, yTitle);
+    g.fillStyle = `rgba(${ink},.58)`; g.font = `400 ${(portrait ? 19 : 16) * u}px "JetBrains Mono", ui-monospace, monospace`;
+    try { g.letterSpacing = `${2.2 * u}px`; } catch (e) {}
+    g.fillText(mediaSub().toUpperCase(), M, ySub);
+    if (portrait) g.fillText(web, M, base); else { g.textAlign = 'right'; g.fillText(web, W - M, base); }
+    g.textAlign = 'left'; try { g.letterSpacing = '0px'; } catch (e) {}
+  }
+  function mediaBegin(W, H) {
+    const prev = { pr: renderer.getPixelRatio(), pos: camera.position.clone(), hi: U.uHi.value, auto: controls.autoRotate };
+    mediaBusy = true; controls.autoRotate = false;
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); camera.clearViewOffset(); camera.aspect = W / H; camera.updateProjectionMatrix();
+    U.uHi.value = 0; lights.lens.forEach((g) => { g.emissiveIntensity = 0; });
+    return prev;
+  }
+  function mediaEnd(prev) {
+    U.uHi.value = prev.hi; renderer.setPixelRatio(prev.pr); camera.position.copy(prev.pos); controls.autoRotate = prev.auto;
+    mediaBusy = false; resize(); kick();
+  }
+  function mediaPose(W, H, az, pol) {   // frame the car in the space between the logo and the caption
+    const target = new THREE.Vector3(0, carSize.y * .42, 0);
+    const d = H > W ? fitDistance(W / H, W * .94, H * .42, W, H, pol) : fitDistance(W / H, W * .9, H * .7, W, H, pol);
+    camera.position.setFromSpherical(new THREE.Spherical(d, pol, az)).add(target); camera.lookAt(target);
+    camera.setViewOffset(W, H, 0, -H * .015, W, H);
+  }
+  const curAngles = () => { const sp = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); return { az: sp.theta, pol: THREE.MathUtils.clamp(sp.phi, .9, 1.48) }; };
+  const fileBase = () => `argentum-${state.wrap.id}-${state.finish}${state.film.id !== 'none' ? '-' + state.pkg + '-ppf' : ''}`;
+  async function saveBlob(blob, name) {
+    const file = new File([blob], name, { type: blob.type });
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'My Argentum build' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+  async function saveImage() {
+    if (mediaBusy || !carSize.x) return;
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1920, H = 1080, { az, pol } = curAngles();
+    const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const g = comp.getContext('2d');
+    const prev = mediaBegin(W, H);
+    try { mediaPose(W, H, az, pol); renderer.render(scene, camera); brandFrame(g, W, H, canvas); } finally { mediaEnd(prev); }
+    comp.toBlob((b) => { if (b) { saveBlob(b, fileBase() + '.jpg'); toast('Image saved.'); } }, 'image/jpeg', .93);
+  }
+  async function saveVideo(vertical) {
+    if (mediaBusy || !carSize.x) return;
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { toast('Video saving is not supported in this browser. Try Chrome or Safari.'); return; }
+    const type = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported(t));
+    if (!type) { toast('Video saving is not supported in this browser.'); return; }
+    try { await document.fonts.ready; } catch (e) {}
+    const W = vertical ? 1080 : 1920, H = vertical ? 1920 : 1080, DUR = 8000, { az: az0 } = curAngles(), pol = 1.3;
+    const comp = document.createElement('canvas'); comp.width = W; comp.height = H; const g = comp.getContext('2d');
+    const rec = $('#rec'); rec.hidden = false; recCancel = false; $('#recBar').style.width = '0%'; $('#recPct').textContent = '0%';
+    const prev = mediaBegin(W, H);
+    const draw = (k) => { mediaPose(W, H, az0 + k * Math.PI * 2, pol); renderer.render(scene, camera); brandFrame(g, W, H, canvas); };
+    draw(0);
+    const stream = comp.captureStream(30), chunks = [];
+    const mr = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 14e6 });
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    const done = new Promise((r) => { mr.onstop = r; });
+    mr.start(250);
+    const t0 = performance.now();
+    await new Promise((res) => {
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / DUR); draw(k);
+        const pct = Math.round(k * 100); $('#recBar').style.width = pct + '%'; $('#recPct').textContent = pct + '%';
+        if (k < 1 && !recCancel) requestAnimationFrame(step); else res();
+      };
+      requestAnimationFrame(step);
+    });
+    await new Promise((r) => setTimeout(r, 200)); mr.stop(); await done;
+    stream.getTracks().forEach((tr) => tr.stop());
+    mediaEnd(prev); rec.hidden = true;
+    if (recCancel) { toast('Video cancelled.'); return; }
+    const blob = new Blob(chunks, { type: type.split(';')[0] });
+    await saveBlob(blob, fileBase() + (vertical ? '-360-story.' : '-360.') + (type.startsWith('video/mp4') ? 'mp4' : 'webm'));
+    toast('360° video saved.');
+  }
+  const openMedia = () => { $('#media').hidden = false; $('#mediaClose').focus(); };
+  $('#mediaBtn').addEventListener('click', openMedia);
+  $('#mediaBtn2').addEventListener('click', openMedia);
+  $('#mediaClose').addEventListener('click', () => { $('#media').hidden = true; });
+  $('#mdImage').addEventListener('click', () => { $('#media').hidden = true; saveImage(); });
+  $('#mdVideo').addEventListener('click', () => { $('#media').hidden = true; saveVideo(false); });
+  $('#mdVideoV').addEventListener('click', () => { $('#media').hidden = true; saveVideo(true); });
+
+  /* =====================================================================
+     AR: view the build life-size through the phone camera (model-viewer: WebXR on Android, Quick Look on iPhone)
+     ===================================================================== */
+  let arURL = null, arKey = '';
+  const loadScript = (src, mod) => new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const sc = document.createElement('script'); sc.src = src; if (mod) sc.type = 'module'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+  async function buildGLB() {
+    const key = CAR.id + buildParams(); if (arURL && arKey === key) return arURL;
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    const prevHi = U.uHi.value; U.uHi.value = 0;
+    const glb = await new GLTFExporter().parseAsync(car, { binary: true, onlyVisible: true, maxTextureSize: 1024 });
+    U.uHi.value = prevHi;
+    if (arURL) URL.revokeObjectURL(arURL);
+    arURL = URL.createObjectURL(new Blob([glb], { type: 'model/gltf-binary' })); arKey = key;
+    return arURL;
+  }
+  async function openAR() {
+    const body = $('#arBody'); $('#ar').hidden = false; $('#arClose').focus();
+    if (!coarse) {   // computer: hand over to the phone
+      const link = buildLink('&ar=1');
+      body.innerHTML = `<p>AR works on your phone. Scan this code with your phone camera to open this exact build, then tap <b>View in your driveway</b>.</p><div class="ar-qr" id="arQr"></div><p class="note">iPhone (Safari) and most Android phones with Google Play Services for AR.</p>`;
+      try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); new window.QRCode($('#arQr'), { text: link, width: 360, height: 360, correctLevel: window.QRCode.CorrectLevel.M }); }
+      catch (e) { $('#arQr').outerHTML = `<p><a href="${link}">${link}</a></p>`; }
+      return;
+    }
+    body.innerHTML = `<div class="ar-spin" aria-hidden="true"></div><p style="text-align:center">Preparing your ${state.wrap.name} build for AR…</p>`;
+    try {
+      const [url] = await Promise.all([buildGLB(), loadScript('https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js', true)]);
+      await customElements.whenDefined('model-viewer');
+      body.innerHTML = `<model-viewer id="arMv" src="${url}" ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" camera-orbit="35deg 72deg auto" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral" exposure="1" alt="Your ${state.wrap.name} build in 3D"><button slot="ar-button" class="ar-go" type="button">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19.5 7.8v8.4L12 20.5l-7.5-4.3V7.8z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v8.5"/></svg>'}View in your driveway</button></model-viewer><p>Point your camera at the ground, then the car appears life-size: about 4.6 m long. Walk around it to see your build in your own driveway.</p><p class="note">The colour and finish carry into AR. PPF and colour-shift effects show only in the studio view.</p>`;
+      const mv = $('#arMv');
+      mv.addEventListener('load', () => { if (!mv.canActivateAR) mv.insertAdjacentHTML('afterend', '<p class="note">This phone or browser does not support AR. On iPhone use Safari; on Android use Chrome with Google Play Services for AR.</p>'); }, { once: true });
+    } catch (e) {
+      body.innerHTML = '<p>AR could not start on this device. Please try again in Safari (iPhone) or Chrome (Android).</p>';
+    }
+  }
+  $('#arBtn').addEventListener('click', openAR); window.__buildGLB = buildGLB;
+  $('#arClose').addEventListener('click', () => { $('#ar').hidden = true; });
+  if (q.get('ar') === '1' && coarse) setTimeout(() => { if (car) openAR(); else { const w = setInterval(() => { if (car) { clearInterval(w); openAR(); } }, 300); } }, 600);
+  $('#recCancel').addEventListener('click', () => { recCancel = true; });
+  window.__saveImage = saveImage; window.__saveVideo = saveVideo;
+  $('#garBtn').addEventListener('click', () => { drawGarage(); $('#garage').hidden = false; $('#garClose').focus(); });
+  $('#garClose').addEventListener('click', () => { $('#garage').hidden = true; });
+  $('#garList').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.rm) { garage.list.splice(+b.dataset.rm, 1); saveGarage(); drawGarage(); return; }
+    const g = garage.list[+(b.dataset.open ?? b.dataset.cmp)];
+    if (b.dataset.open) { Object.assign(state, stateFromParams(g.params)); $('#garage').hidden = true; paintUI(); animateTo(); goStep('summary'); toast('Build loaded. Carry on where you left off.'); }
+    if (b.dataset.cmp) { $('#garage').hidden = true; startCompare(stateFromParams(g.params), 'Saved build on the left (A), your current build on the right (B).'); }
+  });
+  const PREP = ['pName', 'pMobile', 'pEmail', 'pMake', 'pModel', 'pYear', 'pNotes'];
+  try { const saved = JSON.parse(LS.get('ab.prep') || '{}'); PREP.forEach((id) => { if (saved[id]) $('#' + id).value = saved[id]; }); } catch (e) {}
+  $('#prep').addEventListener('input', () => LS.set('ab.prep', JSON.stringify(Object.fromEntries(PREP.map((id) => [id, $('#' + id).value.trim()])))));
+  drawGarage();
+  if (resumed) setTimeout(() => toast('Welcome back. We kept your last build.'), 1600);
+
+  /* =====================================================================
+     PDF SPEC SHEET
+     ===================================================================== */
+  const toDataURL = (url) => fetch(url).then((r) => r.blob()).then((b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); }));
+  // render the car from fixed angles into JPEGs (current lighting and colour)
+  function captureAngles() {
+    const shots = {};
+    const prev = { pr: renderer.getPixelRatio(), pos: camera.position.clone(), aspect: camera.aspect, hi: U.uHi.value, auto: controls.autoRotate };
+    controls.autoRotate = false;
+    renderer.setPixelRatio(1); camera.clearViewOffset(); scene.background = new THREE.Color('#e7e3dc'); sceneTheme(false);
+    const target = new THREE.Vector3(0, carSize.y * .42, 0);
+    const angles = [
+      ['front', 'Front three-quarter', .75, 1.24, 1845, 900],
+      ['side', 'Profile', Math.PI / 2, 1.42],
+      ['rear', 'Rear three-quarter', Math.PI - .7, 1.24],
+      ['top', 'From above', .35, .62],
+      ['cover', 'PPF coverage', .95, 1.08],
+      ['plan', 'Coverage map, from above', Math.PI, .06, 900, 1300],
+    ];
+    angles.forEach(([id, label, az, pol, W = 1600, H = 1000]) => {
+      renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+      U.uHi.value = (id === 'cover' || id === 'plan') && state.film.id !== 'none' ? 1 : 0; U.uPulse.value = .6; U.uTime.value = 99;
+      lights.lens.forEach((g) => { g.emissive.copy(U.uHiCol.value); g.emissiveIntensity = U.uHi.value && (state.panels.has('headlights') || state.panels.has('full')) ? .5 : 0; });
+      const d = id === 'plan' ? (carSize.z * .56) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) : fitDistance(W / H, W, H, W, H, pol) * (id === 'top' ? .95 : 1);
+      camera.position.setFromSpherical(new THREE.Spherical(d, pol, az)).add(target); camera.lookAt(target);
+      renderer.render(scene, camera);
+      shots[id] = { label, data: canvas.toDataURL('image/jpeg', .9) };
+    });
+    // restore the live view
+    U.uHi.value = prev.hi; scene.background = null; sceneTheme(siteDark); renderer.setPixelRatio(prev.pr); camera.position.copy(prev.pos); controls.autoRotate = prev.auto;
+    resize();
+    return shots;
+  }
+  async function makePDF(opts = {}) {
+    const btn = $('#pdfBtn'); btn.setAttribute('aria-busy', 'true'); const label = btn.innerHTML; btn.lastChild.textContent = 'PDF…';
+    try {
+      if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      const b64 = (url) => fetch(url).then((r) => r.arrayBuffer()).then((buf) => { let bin = ''; const by = new Uint8Array(buf); for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); });
+      const [logo, mark, fMed, fSemi, fReg, fIMed] = await Promise.all([toDataURL('assets/brand/logo-on-light.png'), toDataURL('assets/brand/mark.png'),
+        b64('assets/fonts/Montserrat-Medium.ttf'), b64('assets/fonts/Montserrat-SemiBold.ttf'), b64('assets/fonts/InterTight-Regular.ttf'), b64('assets/fonts/InterTight-Medium.ttf')]);
+      const prep = Object.fromEntries(['pName', 'pMobile', 'pEmail', 'pMake', 'pModel', 'pYear', 'pNotes'].map((id) => [id, ($('#' + id)?.value || '').trim()]));
+      prep.pCar = [[prep.pMake, prep.pModel].filter(Boolean).join(' '), prep.pYear].filter(Boolean).join(', ');
+      const shots = captureAngles();
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+      // Argentum brand fonts: Montserrat for headings, Inter Tight for text (OFL)
+      [['Montserrat-Medium.ttf', fMed, 'Montserrat', 'normal'], ['Montserrat-SemiBold.ttf', fSemi, 'Montserrat', 'bold'], ['InterTight-Regular.ttf', fReg, 'InterTight', 'normal'], ['InterTight-Medium.ttf', fIMed, 'InterTight', 'bold']]
+        .forEach(([file, data, fam, st]) => { doc.addFileToVFS(file, data); doc.addFont(file, fam, st); });
+      const Wp = 210, Hp = 297, M = 16;
+      const INK = [17, 17, 16], BODY = [74, 74, 70], MUTED = [128, 126, 120], LINE = [214, 210, 202], OR = [255, 78, 0], PAPER = [244, 241, 236];
+      const now = new Date();
+      const tz = { timeZone: 'Africa/Johannesburg' };
+      const dateStr = now.toLocaleDateString('en-ZA', { ...tz, day: 'numeric', month: 'long', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-ZA', { ...tz, hour: '2-digit', minute: '2-digit' });
+      const p2 = (n) => String(n).padStart(2, '0');
+      const ref = `AB-${String(now.getFullYear()).slice(2)}${p2(now.getMonth() + 1)}${p2(now.getDate())}-${p2(now.getHours())}${p2(now.getMinutes())}`;
+      const fin = FINISHES.find((f) => f.id === state.finish);
+      const L = priceLines(); const sum = L.reduce((a, l) => a + (l.v || 0), 0);
+
+      const watermark = () => {
+        doc.saveGraphicsState();
+        doc.setGState(new doc.GState({ opacity: .05 }));   // the logo mark, once per page
+        doc.addImage(mark, 'PNG', Wp / 2 - 55, Hp / 2 - 56, 110, 112);
+        doc.restoreGraphicsState();
+      };
+      const pageBase = (n) => {
+        doc.setFillColor(...PAPER); doc.rect(0, 0, Wp, Hp, 'F');
+        watermark();
+        doc.setFillColor(...OR); doc.rect(0, 0, Wp, 2.2, 'F');
+        // footer
+        doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, Hp - 18, Wp - M, Hp - 18);
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+        doc.text(`${BIZ.name}   ·   ${BIZ.phone}   ·   ${BIZ.email}   ·   ${BIZ.web}`, M, Hp - 12);
+        doc.text(`${ref}   ·   Page ${n} of 3`, Wp - M, Hp - 12, { align: 'right' });
+      };
+      const eyebrow = (txt, x, y) => { doc.setFont('InterTight', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...OR); doc.text(txt.toUpperCase(), x, y, { charSpace: .9 }); };
+      const imgBox = (data, x, y, w, h, cap) => {
+        doc.setFillColor(...(state.mode === 'night' ? [13, 15, 20] : [230, 226, 219])); doc.rect(x, y, w, h, 'F');
+        doc.addImage(data, 'JPEG', x, y, w, h);
+        doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.rect(x, y, w, h);
+        if (cap) { doc.setFont('InterTight', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED); doc.text(cap.toUpperCase(), x, y + h + 4.5, { charSpace: .6 }); }
+      };
+
+      /* ---- page 1 ---- */
+      pageBase(1);
+      doc.addImage(logo, 'PNG', M, 11, 50, 17.9);
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...OR);
+      doc.text('WRAP & PPF SPECIFICATION', Wp - M, 15, { align: 'right' });
+      doc.setTextColor(...BODY); doc.setFontSize(8.5);
+      doc.text(`Reference  ${ref}`, Wp - M, 21, { align: 'right' });
+      doc.text(`${dateStr}  ·  ${timeStr}`, Wp - M, 26, { align: 'right' });
+      doc.setTextColor(...INK); doc.setFont('Montserrat', 'bold'); doc.setFontSize(23);
+      doc.text('Your build, previewed.', M, 44);
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(10.5); doc.setTextColor(...BODY);
+      doc.text(`${state.wrap.name} · ${fin.name}${state.film.id !== 'none' ? `  with ${state.film.name} (${state.cover.name.toLowerCase()})` : ''}`, M, 51);
+      let top = 57;
+      const hasPrep = prep.pName || prep.pMobile || prep.pEmail || prep.pCar;
+      if (hasPrep) {
+        doc.setFillColor(255, 255, 255); doc.rect(M, 55, Wp - 2 * M, 15, 'F'); doc.setFillColor(...OR); doc.rect(M, 55, 1.2, 15, 'F');
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(7.2); doc.setTextColor(...OR); doc.text('PREPARED FOR', M + 6, 60.5, { charSpace: .8 });
+        doc.setFont('Montserrat', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...INK); doc.text(prep.pName || 'Client', M + 6, 66.3);
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(8.3); doc.setTextColor(...BODY);
+        doc.text([prep.pMobile, prep.pEmail].filter(Boolean).join('   ·   '), Wp - M - 5, 60.8, { align: 'right' });
+        if (prep.pCar) doc.text(`Vehicle: ${prep.pCar}`, Wp - M - 5, 66.3, { align: 'right' });
+        top = 74;
+      }
+      const heroH = (Wp - 2 * M) / (hasPrep ? 2.3 : 2.05);
+      imgBox(shots.front.data, M, top, Wp - 2 * M, heroH, shots.front.label + (prep.pCar ? `  ·  shown on our preview car` : ''));
+
+      let y = top + heroH + 13;
+      eyebrow('01 / Your selection', M, y); y += 5;
+      const rows = [
+        ['Vehicle', `${CAR.name} (preview car)`, ''],
+        ['Wrap colour', state.wrap.name, state.wrap.hex.toUpperCase()],
+        ['Finish', fin.name, fin.desc],
+        ['Paint protection film', state.film.name, state.film.long],
+        ['PPF coverage', state.film.id === 'none' ? 'None' : state.cover.name, state.film.id === 'none' ? '' : state.cover.panels.join(', ')],
+        ...(state.film.id !== 'none' && state.ceramic ? [['Add-on', 'Film ceramic coating over PPF', 'Hydrophobic ceramic top coat on the film for easier washing. On quote.']] : []),
+        ['Ceramic coating', state.cer.name, state.cer.id === 'none' ? '' : `${state.cer.desc} From ${fmtR(state.cer.price)}, confirmed on inspection.`],
+        ['Window tint', state.tint.name, state.tint.id === 'none' ? '' : `Side and rear glass, ${state.tint.vlt}% of light through. ${state.tint.desc}`],
+        ['Prices for', SIZES.find((x) => x.id === state.size).label, `${SIZES.find((x) => x.id === state.size).hint}. Full-body PPF is priced by size.`],
+      ];
+      rows.forEach(([k, v, d]) => {
+        d = d || '';
+        doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y, Wp - M, y);
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED); doc.text(k.toUpperCase(), M, y + 5.2, { charSpace: .6 });
+        let x = M + 50;
+        if (k === 'Wrap colour') { const hx = state.wrap.hex.replace('#', ''); doc.setFillColor(parseInt(hx.slice(0, 2), 16), parseInt(hx.slice(2, 4), 16), parseInt(hx.slice(4, 6), 16)); doc.circle(x + 2.2, y + 4.2, 2.2, 'F'); doc.setDrawColor(...LINE); doc.circle(x + 2.2, y + 4.2, 2.2); x += 7; }
+        doc.setFont('Montserrat', 'bold'); doc.setFontSize(10); doc.setTextColor(...INK); doc.text(v, x, y + 5.4);
+        if (k === 'Wrap colour') { const vw = doc.getTextWidth(v); doc.setFont('InterTight', 'normal'); doc.setFontSize(8.2); doc.setTextColor(...MUTED); doc.text(d, x + vw + 4, y + 5.4); d = ''; }
+        if (d) { doc.setFont('InterTight', 'normal'); doc.setFontSize(8.2); doc.setTextColor(...BODY); const lines = doc.splitTextToSize(d, Wp - M - (M + 50)); doc.text(lines, M + 50, y + 9.6); y += 3.2 + lines.length * 3.7; }
+        y += 8;
+      });
+      doc.line(M, y, Wp - M, y);
+
+      /* ---- page 2 ---- */
+      doc.addPage(); pageBase(2);
+      doc.addImage(logo, 'PNG', M, 10, 36, 12.9);
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...BODY);
+      doc.text(`${ref}  ·  ${dateStr}`, Wp - M, 17, { align: 'right' });
+      y = 34;
+      // estimate box
+      eyebrow('02 / Indicative estimate', M, y); y += 4;
+      const boxH = 9 + L.length * 6.5 + 13;
+      doc.setFillColor(255, 255, 255); doc.rect(M, y, Wp - 2 * M, boxH, 'F'); doc.setFillColor(...OR); doc.rect(M, y, 1.4, boxH, 'F');
+      let yy = y + 8;
+      L.forEach((l) => {
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(9.5); doc.setTextColor(...INK); doc.text(l.k.charAt(0).toUpperCase() + l.k.slice(1), M + 7, yy);
+        doc.setFontSize(7.8); doc.setTextColor(...MUTED); doc.text(l.note, M + 7, yy + 3.6);
+        doc.setFont('Montserrat', 'bold'); doc.setFontSize(10); doc.setTextColor(...INK); doc.text(l.v ? fmtR(l.v) : 'On quote', Wp - M - 6, yy, { align: 'right' });
+        yy += 8.5;
+      });
+      doc.setDrawColor(...LINE); doc.line(M + 7, yy - 3, Wp - M - 6, yy - 3);
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text('ESTIMATED FROM', M + 7, yy + 3, { charSpace: .6 });
+      doc.setFont('Montserrat', 'bold'); doc.setFontSize(15); doc.setTextColor(...OR); doc.text(sum ? fmtR(sum) + (L.some((l) => !l.v || l.note.includes('quote')) ? ' +' : '') : 'On quote', Wp - M - 6, yy + 4, { align: 'right' });
+
+      y += boxH + 14;
+      eyebrow('03 / Every angle', M, y); y += 4;
+      const gw = (Wp - 2 * M - 6) / 2, gh = gw / 1.6;
+      imgBox(shots.side.data, M, y, gw, gh, shots.side.label);
+      imgBox(shots.rear.data, M + gw + 6, y, gw, gh, shots.rear.label);
+      imgBox(shots.top.data, M, y + gh + 10, gw, gh, shots.top.label);
+      imgBox(shots.cover.data, M + gw + 6, y + gh + 10, gw, gh, state.film.id === 'none' ? 'Detail view' : `PPF coverage, highlighted in ${U.uHiCol.value.getHexString() === 'ff4e00' ? 'orange' : 'blue'}`);
+      y += 2 * gh + 24;
+
+      eyebrow('04 / What the film covers', M, y); y += 6;
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(9); doc.setTextColor(...BODY);
+      const covTxt = state.film.id === 'none' ? 'No paint protection film is included in this build. Ask us about a quarter front, full front, full-body film or individual panels to keep the wrap looking new.' : `${state.film.long} Coverage: ${state.cover.panels.join(', ')}.${state.ceramic ? ' Finished with a film ceramic coating for easier washing.' : ''} All edges are wrapped where the panel allows and finished by hand.`;
+      const covLines = doc.splitTextToSize(covTxt, Wp - 2 * M); doc.text(covLines, M, y); y += covLines.length * 4.2 + 8;
+
+      /* ---- page 3 ---- */
+      doc.addPage(); pageBase(3);
+      doc.addImage(logo, 'PNG', M, 10, 36, 12.9);
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...BODY);
+      doc.text(`${ref}  ·  ${dateStr}`, Wp - M, 17, { align: 'right' });
+      y = 36;
+      if (state.film.id !== 'none') {
+        eyebrow('05 / Coverage map', M, y); y += 4;
+        const mw = 62, mh = mw * 1300 / 900;
+        imgBox(shots.plan.data, M, y, mw, mh, 'From above · nose at the top');
+        let ly = y + 4; const lx = M + mw + 10;
+        doc.setFont('Montserrat', 'bold'); doc.setFontSize(12); doc.setTextColor(...INK); doc.text(`${state.film.name}`, lx, ly + 2);
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...BODY); doc.text(`${state.cover.name}${state.ceramic ? ' · film ceramic coating' : ''}`, lx, ly + 8); ly += 16;
+        const hiHex = '#' + U.uHiCol.value.getHexString(); const hr = parseInt(hiHex.slice(1, 3), 16), hg = parseInt(hiHex.slice(3, 5), 16), hb2 = parseInt(hiHex.slice(5, 7), 16);
+        const covered = PANELS.filter((p) => state.panels.has(p.id));
+        covered.forEach((p) => {
+          doc.setFillColor(hr, hg, hb2); doc.circle(lx + 1.5, ly - 1.2, 1.5, 'F');
+          doc.setFont('InterTight', 'bold'); doc.setFontSize(9.2); doc.setTextColor(...INK); doc.text(p.n, lx + 6, ly);
+          doc.setFont('InterTight', 'normal'); doc.setFontSize(7.8); doc.setTextColor(...BODY); const tl = doc.splitTextToSize(p.t, Wp - M - lx - 6); doc.text(tl, lx + 6, ly + 4.2);
+          ly += 6 + tl.length * 3.5;
+        });
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...MUTED);
+        doc.text(doc.splitTextToSize('Highlighted panels show where the film goes on this preview car. Exact cut lines are confirmed for your car at inspection.', Wp - M - lx), lx, Math.max(ly + 2, y + mh - 8));
+        y += mh + 16;
+      }
+      if (prep.pNotes) {
+        eyebrow(`${state.film.id !== 'none' ? '06' : '05'} / Your notes`, M, y); y += 5;
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(9); doc.setTextColor(...INK);
+        const nl = doc.splitTextToSize(prep.pNotes, Wp - 2 * M - 10); const nh = 8 + nl.length * 4.3;
+        doc.setFillColor(255, 255, 255); doc.rect(M, y, Wp - 2 * M, nh, 'F'); doc.text(nl, M + 5, y + 6.5); y += nh + 12;
+      }
+      eyebrow(`${['05', '06', '07'][(state.film.id !== 'none' ? 1 : 0) + (prep.pNotes ? 1 : 0)]} / What happens next`, M, y); y += 6;
+      const steps = [
+        ['Inspection', 'We look at the car in person, confirm film choices and give you a fixed quote.'],
+        ['Preparation', 'Wash, decontamination and panel prep so the film bonds to a perfect surface.'],
+        ['Installation', 'Wrap and film fitted by hand in the Durban studio, edges sealed and cured.'],
+        ['Handover', 'A walk-around, care guide and warranty card when you collect the car.'],
+      ];
+      const sw = (Wp - 2 * M - 9) / 4;
+      steps.forEach(([t, d], i) => {
+        const x = M + i * (sw + 3);
+        doc.setDrawColor(...LINE); doc.line(x, y, x + sw, y);
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...OR); doc.text(`0${i + 1}`, x, y + 5);
+        doc.setFont('Montserrat', 'bold'); doc.setFontSize(9.5); doc.setTextColor(...INK); doc.text(t, x, y + 10.5);
+        doc.setFont('InterTight', 'normal'); doc.setFontSize(7.8); doc.setTextColor(...BODY); doc.text(doc.splitTextToSize(d, sw - 2), x, y + 15);
+      });
+      y += 36;
+
+      // contact band
+      doc.setFillColor(17, 17, 16); doc.rect(M, y, Wp - 2 * M, 30, 'F'); doc.setFillColor(...OR); doc.rect(M, y, Wp - 2 * M, 1.2, 'F');
+      doc.setFont('Montserrat', 'bold'); doc.setFontSize(13); doc.setTextColor(244, 241, 236); doc.text('Come and see the studio.', M + 7, y + 11);
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(8.5); doc.setTextColor(200, 196, 188);
+      doc.text(BIZ.address, M + 7, y + 18);
+      doc.text(`Workshop ${BIZ.phone}   ·   WhatsApp ${BIZ.whatsapp}   ·   ${BIZ.email}`, M + 7, y + 23.5);
+      doc.setTextColor(...OR); doc.text(BIZ.web, Wp - M - 7, y + 11, { align: 'right' });
+      y += 38;
+      doc.setFont('InterTight', 'normal'); doc.setFontSize(7.3); doc.setTextColor(...MUTED);
+      doc.text(doc.splitTextToSize('This document is a digital preview generated by the Argentum Bespoke configurator. Colours are rendered on screen and may differ from the physical film; ask to see a sample in the studio. Prices are indicative, from-prices based on a sedan-size vehicle and are confirmed after inspection. The 3D vehicle is a preview car, shown without manufacturer badging.', Wp - 2 * M), M, y);
+
+      if (opts.preview) return doc.output('datauristring');
+      if (opts.blob) return { blob: doc.output('blob'), name: `Argentum-Bespoke-${state.wrap.id}-${ref}.pdf` };
+      doc.save(`Argentum-Bespoke-${state.wrap.id}-${state.film.id !== 'none' ? state.film.id + '-ppf-' + state.pkg : 'no-ppf'}-${ref}.pdf`);
+      toast('Your spec sheet is downloading.');
+    } catch (e) {
+      console.error(e); toast('Sorry, the PDF could not be created. Please try again.');
+    } finally { btn.removeAttribute('aria-busy'); btn.innerHTML = label; }
+  }
+  $('#pdfBtn').addEventListener('click', makePDF);
+  window.__makePDF = makePDF;
+
+  paintUI();
+  syncBook();
+  resize();
+  </script>
+</body>
+</html>
