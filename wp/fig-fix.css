@@ -1,0 +1,7 @@
+/* restores demo figure margins that Elementor resets inside HTML widgets */
+.elementor .elementor-widget.elementor-widget-html.elementor-widget-html.elementor-widget-html .thero__img{margin: 0}
+.elementor .elementor-widget.elementor-widget-html.elementor-widget-html.elementor-widget-html .cmap__stage{margin: 0}
+@media (max-width: 900px){.elementor .elementor-widget.elementor-widget-html.elementor-widget-html.elementor-widget-html .auth__media{margin-bottom: 40px}}
+.elementor .elementor-widget.elementor-widget-html.elementor-widget-html.elementor-widget-html .lb{margin: 0}
+.elementor .elementor-widget.elementor-widget-html.elementor-widget-html.elementor-widget-html .gal figure{margin: 0 0 14px}
+.elementor .elementor-widget.elementor-widget-html.elementor-widget-html.elementor-widget-html figure{margin: 0}
