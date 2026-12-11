@@ -34,7 +34,7 @@
   secs.forEach((s) => io.observe(s));
 
   /* reading progress */
-  const bar = $('#lprog');
+  const bar = $('#lprog') || (() => { const d = document.createElement('div'); d.id = 'lprog'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:fixed;left:0;top:0;z-index:61;height:2px;width:0;background:var(--accent);pointer-events:none'; document.body.appendChild(d); return d; })();
   const onS = () => { const r = body.getBoundingClientRect(); const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight * .6))); bar.style.width = (p * 100).toFixed(2) + '%'; };
   addEventListener('scroll', onS, { passive: true }); addEventListener('resize', onS); onS();
 
