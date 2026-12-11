@@ -289,7 +289,7 @@
       title: `${esc(STAGES[from])} → <span class="serif-o">${esc(STAGES[to])}</span>`, label: `${b.ref} · ${A.vname(b.vehicle)}`,
       html: `<div class="pf"><label class="field"><span>Note for the client</span><textarea class="textarea" id="mvNote" rows="3">${esc(NOTE[to])}</textarea></label>${photoField('mv')}
         <label class="check mt-2"><input type="checkbox" id="mvWa" ${u.mobile ? 'checked' : 'disabled'}><span>${A.waIcon(16)} Send ${esc(first(u.name) || 'the client')} a WhatsApp update now${u.mobile ? ` <span class="pmuted">(${esc(u.mobile)})</span>` : ' <span class="pmuted">(no mobile on file)</span>'}</span></label>
-        <p class="pmuted" style="font-size:12.5px;margin:6px 0 0">The live tracker in My Garage updates straight away. WhatsApp opens with the message written; press send.</p></div>`,
+        <p class="pmuted" style="font-size:12.5px;margin:6px 0 0">The live tracker in My Garage updates straight away${u.email && !(u.prefs && u.prefs.email === false) ? ` and ${esc(first(u.name) || 'the client')} gets an email automatically` : ''}. WhatsApp opens with the message written; press send.</p></div>`,
       actions: `<button class="btn btn--sm" data-close>Cancel</button><button class="btn btn--sm btn--primary" data-ok>${ic('check', 16)} Move &amp; notify</button>`,
       onMount(el, close) {
         bindPhoto(el, 'mv', (p) => (photo = p));
@@ -298,7 +298,7 @@
           const note = $('#mvNote', el).value.trim(); const sendWa = $('#mvWa', el).checked && u.mobile;
           st.fresh = b.id; S.setStage(b.id, to, note, photo); close();
           if (sendWa) waOpen(S.waText(S.find('bookings', b.id), STAGES[to]) + (note ? `\n\n${note}` : ''), u.mobile);
-          A.toast(`${b.ref} → ${STAGES[to]}`, sendWa ? `WhatsApp opened for ${first(u.name)} · tracker updated live.` : 'Tracker updated live.');
+          const mailed = to >= 1 && u.email && !(u.prefs && u.prefs.email === false); A.toast(`${b.ref} → ${STAGES[to]}`, [sendWa ? `WhatsApp opened for ${first(u.name)}` : '', mailed ? 'email sent' : '', 'tracker updated live'].filter(Boolean).join(' · ') + '.');
         });
       },
     });
@@ -399,7 +399,7 @@
     if (date !== b.date) {
       S.reschedule(b.id, date, null, me.name);
       const over = S.workingDaysFrom(date, b.days || 1).filter((d) => S.dayLoad(d).booked > S.dayLoad(d).capacity);
-      A.toast(`${b.ref} moved to ${A.fmtShort(date)}`, over.length ? `Heads-up: over capacity on ${over.map(A.fmtShort).join(', ')}.` : `${first(cname(b.user))} has been sent the new date (Outbox).`);
+      A.toast(`${b.ref} moved to ${A.fmtShort(date)}`, over.length ? `Heads-up: over capacity on ${over.map(A.fmtShort).join(', ')}.` : `${first(cname(b.user))} has been emailed the new date.`);
     } else A.toast(`${b.ref} → ${bay}`, 'Bay updated.');
     if (keyboard) setTimeout(() => { const nb = $(`.btl__bar[data-bar="${id}"]`); nb && nb.focus(); }, 160);
   }
@@ -894,7 +894,7 @@
     if (!it.length) { err.textContent = 'Add at least one line.'; return; } if (!vid) { err.textContent = 'This client has no vehicle on file yet.'; return; }
     const q = S.createQuote({ user: st.qi.user, vehicle: vid, items: it, note: $('#qbNote').value.trim(), status: send ? 'sent' : 'draft' });
     if (send) { const u = A.user(q.user); S.notify('whatsapp', q.user, quoteMsg(q), 'quote'); window.open(S.waLink(quoteMsg(q), u.mobile), '_blank', 'noopener'); }
-    st.qi.tab = 'quotes'; render('quotes'); A.toast(send ? `${q.no} sent` : `${q.no} saved`, send ? 'Opened in WhatsApp and logged in the Outbox. The client can accept it in My Garage.' : 'Saved as a draft.');
+    st.qi.tab = 'quotes'; render('quotes'); A.toast(send ? `${q.no} sent` : `${q.no} saved`, send ? 'Emailed to the client and opened in WhatsApp. They can accept it in My Garage.' : 'Saved as a draft.');
   }
 
   /* ======================= SERVICES & PRICING ======================= */
@@ -1035,7 +1035,7 @@
       case 'stmt': return statement(false);
       case 'stmtcsv': return statement(true);
       case 'leadwa': { const l = S.find('leads', id); if (l && l.status === 'new') S.update('leads', id, { status: 'contacted', contactedAt: Date.now() }); return; }
-      case 'rvreq': S.requestReview(id); return A.toast('Review requested', 'WhatsApp with the Google review link queued in the Outbox.');
+      case 'rvreq': S.requestReview(id); return A.toast('Review requested', 'The client has been emailed your Google review link.');
       case 'rvdone': S.update('reviewRequests', id, { status: 'reviewed', stars: 5 }); return A.toast('Marked as reviewed');
       case 'qitab': st.qi.tab = id; return app.current === 'quotes' ? render('quotes') : app.go('quotes');
       case 'qview': case 'iview': { const doc = act === 'qview' ? S.find('quotes', id) : S.find('invoices', id); const html = act === 'qview' ? A.quoteDoc(doc) : A.invoiceDoc(doc); return A.modal({ title: `${act === 'qview' ? 'Quote' : 'Invoice'} ${esc(doc.no)}`, label: act === 'qview' ? 'Quotation' : 'Invoice', wide: true, html, actions: `<button class="btn btn--sm btn--primary" data-p>${ic('print', 16)} Print / PDF</button>`, onMount(el) { $('[data-p]', el).addEventListener('click', () => A.printHTML(html)); } }); }
