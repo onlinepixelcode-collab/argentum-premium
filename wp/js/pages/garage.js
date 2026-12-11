@@ -246,10 +246,10 @@
     const cands = [...d.active, ...d.upcoming, ...d.bookings.filter((b) => b.status === 'collected').slice(-2).reverse()];
     if (param && cands.some((b) => b.id === param)) st.trk = param;
     let b = cands.find((x) => x.id === st.trk) || cands[0];
-    if (!b) return head('02', 'Live Build Tracker', 'Live build <span class="serif-o">tracker.</span>', 'Follow your car through every stage, live from the bay.') + empty('No builds to track yet', 'When your car is with us you’ll see every stage here — inspection, decontamination, correction, protection, curing and the final quality check.', '<a class="btn btn--sm btn--primary" href="/reserve/">Reserve your slot</a>');
+    if (!b) return head('03', 'Live Build Tracker', 'Live build <span class="serif-o">tracker.</span>', 'Follow your car through every stage, live from the bay.') + empty('No builds to track yet', 'When your car is with us you’ll see every stage here — inspection, decontamination, correction, protection, curing and the final quality check.', '<a class="btn btn--sm btn--primary" href="/reserve/">Reserve your slot</a>');
     st.trk = b.id;
     const pick = cands.length > 1 ? `<div class="trk-pick" role="group" aria-label="Choose a vehicle">${cands.map((c) => `<button type="button" data-act="trk" data-id="${c.id}" aria-pressed="${c.id === b.id}">${esc(A.vname(c.vehicle))} · ${A.active(c) ? 'In workshop' : c.status === 'collected' ? 'Delivered' : A.fmtShort(c.date)}</button>`).join('')}</div>` : '';
-    return head('02', 'Live Build Tracker', `Your ${esc(A.veh(b.vehicle).model || 'car')}, <span class="serif-o">live.</span>`, 'Every stage, the moment the team posts it. No refresh needed.', `<span class="pt-live"><span class="dot-live"></span>Updating live</span>`) + pick + trackerCore(b);
+    return head('03', 'Live Build Tracker', `Your ${esc(A.veh(b.vehicle).model || 'car')}, <span class="serif-o">live.</span>`, 'Every stage, the moment the team posts it. No refresh needed.', `<span class="pt-live"><span class="dot-live"></span>Updating live</span>`) + pick + trackerCore(b);
   }
 
   /* ======================= VEHICLES ======================= */
@@ -266,7 +266,7 @@
           ${hist.length ? `<div class="rows mt-1">${hist.map((b) => `<div class="rowi" style="grid-template-columns:minmax(0,1fr) auto;padding:10px 0"><div class="rowi__m"><b style="font-size:14px">${esc(A.pkgName(b.pkg))}</b><span>${A.fmtD(b.date)} · ${esc(b.ref)}</span></div><div class="rowi__r">${A.pill(b.status)}</div></div>`).join('')}</div>` : `<p class="pmuted mt-1">No visits yet.</p>`}</div>
           <div class="row" style="margin-top:auto"><button class="btn btn--xs" data-act="veh" data-id="${v.id}">${ic('edit', 14)} Edit</button><a class="btn btn--xs btn--primary" href="/reserve/?size=${esc(v.size || '')}">Book</a>${act ? `<a class="btn btn--xs" href="#tracker/${act.id}">Track</a>` : ''}</div></div></article>`;
     }).join('');
-    return head('03', 'My Vehicles', 'Your <span class="serif-o">garage.</span>', 'Every car you trust us with, with its full service history and warranties.', `<button class="btn btn--primary" data-act="veh">${ic('plus', 16)} Add a vehicle</button>`)
+    return head('02', 'My Vehicles', 'Your <span class="serif-o">garage.</span>', 'Every car you trust us with, with its full service history and warranties.', `<button class="btn btn--primary" data-act="veh">${ic('plus', 16)} Add a vehicle</button>`)
       + `<div class="pg pg--auto">${cards}<button class="pc empty-s" data-act="veh" style="min-height:320px;display:grid;place-content:center;border-style:dashed">${ic('plus', 28)}<b class="mt-2">Add a vehicle</b>Make, model, colour and a photo.</button></div>`;
   }
   function vehicleModal(id) {
@@ -324,7 +324,7 @@
     const d = data();
     const tabs = [['upcoming', 'Upcoming', d.upcoming], ['studio', 'In the workshop', d.active], ['past', 'Past', d.past]];
     const cur = tabs.find((t) => t[0] === st.btab) || tabs[0];
-    return head('04', 'Bookings', 'Your <span class="serif-o">reservations.</span>', `Reschedule, add extras or cancel — ${esc(S.settings().cancellation || '')}`, `<a class="btn btn--primary" href="/reserve/">${ic('plus', 16)} New reservation</a>`)
+    return head('03', 'Bookings', 'Your <span class="serif-o">reservations.</span>', `Reschedule, add extras or cancel — ${esc(S.settings().cancellation || '')}`, `<a class="btn btn--primary" href="/reserve/">${ic('plus', 16)} New reservation</a>`)
       + `<div class="tabs-u" role="tablist">${tabs.map(([id, l, arr]) => `<button role="tab" aria-selected="${id === cur[0]}" data-act="btab" data-id="${id}">${l} <span class="pmuted">${arr.length}</span></button>`).join('')}</div>`
       + (cur[2].length ? `<div class="pg">${cur[2].map(bookingCard).join('')}</div>` : empty(cur[0] === 'upcoming' ? 'No upcoming reservations' : cur[0] === 'studio' ? 'Nothing in the workshop right now' : 'No past visits yet', 'Your reservations will appear here.', cur[0] !== 'past' ? '<a class="btn btn--sm btn--primary" href="/reserve/">Reserve your slot</a>' : ''));
   }
@@ -398,7 +398,7 @@
     }).join('');
     const offer = d.upcoming.filter((b) => !b.courtesy);
     const offerHTML = offer.length ? `<div class="pc mt-3"><div class="pc__hd"><h3>Need wheels while we work? <small>Courtesy car, no deposit</small></h3></div>${offer.map((b) => `<p class="pmuted" style="margin:0 0 10px">For <b class="head">${esc(A.vname(b.vehicle))}</b> · ${A.fmtShort(b.date)} – ${A.fmtShort(A.handBack(b))}</p><div class="pg pg--auto">${AG.FLEET.filter((f) => S.fleetAvailable(f.id, b.date, b.days || 1)).slice(0, 4).map((f) => `<div class="pc pc--panel" style="padding:14px"><div style="background:#fff;border-radius:10px;padding:10px;aspect-ratio:16/9;display:grid;place-items:center"><img src="${esc(f.img)}" alt="${esc(f.name)}" style="max-height:100%;object-fit:contain" loading="lazy"></div><div class="frow mt-2"><b class="head" style="font-size:14px">${esc(f.name)}</b><span class="num">${AG.fmt(f.rate)}<span class="pmuted">/day</span></span></div><button class="btn btn--xs btn--block mt-2" data-act="addcar" data-id="${b.id}" data-car="${f.id}">Add to ${esc(b.ref)}</button></div>`).join('')}</div>`).join('<hr class="divider">')}</div>` : '';
-    return head('05', 'Courtesy Car', 'Keep <span class="serif-o">moving.</span>', 'Courtesy cars while your vehicle is in the workshop — no deposit required.')
+    return head('—', 'Courtesy Car', 'Keep <span class="serif-o">moving.</span>', 'Courtesy cars while your vehicle is in the workshop — no deposit required.')
       + (cards ? `<div class="pg">${cards}</div>` : empty('No courtesy car booked', 'Add one to an upcoming reservation below.')) + offerHTML;
   }
 
@@ -415,7 +415,7 @@
         ${g.photos.length > 1 ? `<div class="ba mb-3" style="aspect-ratio:16/9;max-height:62svh"><img src="${esc(fst.photo)}" alt="${esc(STAGES[fst.stage])}"><div class="ba__after"><img src="${esc(lst.photo)}" alt="${esc(STAGES[lst.stage])}"></div><span class="ba__lab ba__lab--l">In the bay · ${esc(STAGES[fst.stage])}</span><span class="ba__lab ba__lab--r">Latest · ${esc(STAGES[lst.stage])}</span></div>` : ''}
         <div class="gal">${g.photos.map((u, i) => `<figure><img src="${esc(u.photo)}" alt="${esc(A.vname(g.b.vehicle))} — ${esc(STAGES[u.stage])}" loading="lazy"><button class="open" type="button" data-act="photo" data-src="${esc(u.photo)}" data-cap="${esc(STAGES[u.stage] + ' · ' + A.fmtDT(u.at))}" aria-label="Open photo: ${esc(STAGES[u.stage])}"></button><figcaption><span><b>${esc(STAGES[u.stage])}</b>${A.fmtD(S.utils.iso(new Date(u.at)))}</span><a href="${esc(u.photo)}" download="argentum-${esc(g.b.ref)}-${i + 1}.jpg" aria-label="Download photo">${ic('download', 16)}</a></figcaption></figure>`).join('')}</div></section>`;
     }).join('');
-    return head('06', 'Before & After', 'Every photo, <span class="serif-o">every visit.</span>', 'Real photos of your car taken by the team in the bay. Download any of them.') + chips + (body || empty('No photos yet', 'Photos posted by the team during your build will collect here.'));
+    return head('—', 'Before & After', 'Every photo, <span class="serif-o">every visit.</span>', 'Real photos of your car taken by the team in the bay. Download any of them.') + chips + (body || empty('No photos yet', 'Photos posted by the team during your build will collect here.'));
   }
 
   /* ======================= QUOTES & INVOICES ======================= */
@@ -426,7 +426,7 @@
         <div class="rows">${q.items.map(([n, p]) => `<div class="frow" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="head" style="font-size:14px">${esc(n)}</span><span class="num">${AG.fmt(p)}</span></div>`).join('')}</div>
         <div class="frow"><span class="pmuted">Total</span><b class="num" style="font-size:24px">${AG.fmt(S.quoteTotalOf(q))}</b></div>
         <div class="row" style="margin-top:auto"><button class="btn btn--xs" data-act="quote" data-id="${q.id}">${ic('file', 14)} View</button>${q.status === 'sent' || q.status === 'draft' ? `<button class="btn btn--xs btn--primary" data-act="accept" data-id="${q.id}">${ic('check', 14)} Accept quote</button>` : ''}${q.status === 'accepted' ? `<a class="btn btn--xs btn--primary" href="/reserve/">Choose a date</a>` : ''}</div></article>`).join('')}</div>` : empty('No quotes', 'Ask for a tailored quote and it will appear here.', '<button class="btn btn--sm" data-chat>Ask the Concierge</button>');
-    return head('07', 'Quotes', 'Your <span class="serif-o">quotes.</span>', 'Accept a quote in one tap, or download it as a PDF.') + qHTML;
+    return head('04', 'Quotes', 'Your <span class="serif-o">quotes.</span>', 'Accept a quote in one tap, or download it as a PDF.') + qHTML;
   }
   function invoiceTable(d) {
     return d.invoices.length ? `<div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Invoice</th><th>Date</th><th>For</th><th class="r">Amount</th><th>Status</th><th class="r"><span class="sr-only">Actions</span></th></tr></thead><tbody>${d.invoices.map((i) => { const b = S.find('bookings', i.booking) || {}; return `<tr><td><b>${esc(i.no)}</b></td><td class="mono">${A.fmtD(i.date)}</td><td>${esc(A.pkgName(b.pkg))}<br><span class="pmuted">${esc(A.vname(b.vehicle))}</span></td><td class="r"><b class="num">${AG.fmt(i.amount)}</b></td><td>${A.pill(i.status, i.status === 'paid' ? 'Paid' : 'Due at collection')}</td><td class="r"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn btn--xs" data-act="inv" data-id="${i.id}">View</button><button class="btn btn--xs" data-act="invpdf" data-id="${i.id}">${ic('download', 14)} PDF</button></div></td></tr>`; }).join('')}</tbody></table></div>` : empty('No invoices yet', 'Invoices appear after each visit.');
@@ -435,7 +435,7 @@
     const d = data();
     const owed = d.invoices.filter((i) => i.status !== 'paid').reduce((s, i) => s + i.amount, 0);
     const iHTML = invoiceTable(d);
-    return head('08', 'Invoices', 'Your <span class="serif-o">invoices.</span>', 'View or download any invoice as a PDF.')
+    return head('05', 'Invoices', 'Your <span class="serif-o">invoices.</span>', 'View or download any invoice as a PDF.')
       + `<div class="pg pg--2 mb-4"><div class="pc kpi ${owed ? 'kpi--hi' : ''}"><div class="kpi__k">Outstanding ${ic('clock', 18)}</div><div class="kpi__v">${AG.fmt(owed)}</div><div class="kpi__d">Payable by card or EFT at collection</div></div><div class="pc kpi"><div class="kpi__k">Paid to date ${ic('check', 18)}</div><div class="kpi__v">${AG.fmt(d.invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + i.amount, 0))}</div><div class="kpi__d">${d.invoices.filter((i) => i.status === 'paid').length} invoices</div></div></div>`
       + iHTML;
   }
@@ -478,7 +478,7 @@
       rem.push({ at: S.utils.iso(S.utils.addDays(S.utils.parse(w.end), -30)), what: 'Warranty check-up', why: `Before your ${w.service} warranty ends`, w });
     });
     rem.sort((a, b) => (a.at < b.at ? -1 : 1));
-    return head('08', 'Warranty & Aftercare', 'Protected, <span class="serif-o">properly.</span>', `${esc(AG.BIZ.warranty)}. Your certificates, reminders and aftercare in one place.`, `<a class="btn btn--primary" href="/reserve/?service=detailing&pkg=det-decon">Book maintenance ${AGUI.I.arrow}</a>`)
+    return head('—', 'Warranty & Aftercare', 'Protected, <span class="serif-o">properly.</span>', `${esc(AG.BIZ.warranty)}. Your certificates, reminders and aftercare in one place.`, `<a class="btn btn--primary" href="/reserve/?service=detailing&pkg=det-decon">Book maintenance ${AGUI.I.arrow}</a>`)
       + (certs ? `<div class="pg pg--auto">${certs}</div>` : empty('No certificates yet', 'Your 1-year warranty certificate is issued at hand-back.'))
       + `<div class="pg pg--side mt-4"><div class="pc"><div class="pc__hd"><h3>Aftercare guides</h3><a href="/warranty-aftercare/">Full guide ${ic('ext', 14)}</a></div><div class="acc">${GUIDES.map(([h, items], i) => `<div class="acc__item ${i === 0 ? 'is-open' : ''}"><button class="acc__q" type="button">${esc(h)}<i></i></button><div class="acc__a"><div><ul class="list-check" style="padding-bottom:18px">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div></div>`).join('')}</div></div>
         <div class="pc"><div class="pc__hd"><h3>Maintenance reminders</h3></div>${rem.length ? `<div class="rows">${rem.slice(0, 5).map((r) => `<div class="rowi"><div class="thumb thumb--av">${S.utils.parse(r.at).getDate()}</div><div class="rowi__m"><b>${esc(r.what)}</b><span>${A.fmtD(r.at, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · ${esc(A.vname(r.w.vehicle))}</span></div><div class="rowi__r"><a class="btn btn--xs" href="/reserve/?service=detailing&pkg=det-decon&size=${esc(A.veh(r.w.vehicle).size || '')}">Book</a></div></div>`).join('')}</div>` : empty('No reminders', 'Reminders appear once you have an active warranty.')}</div></div>`;
@@ -502,7 +502,7 @@
     const d = data();
     if (!st.thread || !d.threads.find((t) => t.id === st.thread)) st.thread = d.threads[0] && d.threads[0].id;
     const t = d.threads.find((x) => x.id === st.thread);
-    return head('09', 'Messages', 'Talk to the <span class="serif-o">workshop.</span>', 'Messages reach the workshop team instantly. Prefer WhatsApp? We’re there too.', `<button class="btn" data-act="newthr">${ic('plus', 16)} New conversation</button><a class="btn btn--wa" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp</a>`)
+    return head('06', 'Messages', 'Talk to the <span class="serif-o">workshop.</span>', 'Messages reach the workshop team instantly. Prefer WhatsApp? We’re there too.', `<button class="btn" data-act="newthr">${ic('plus', 16)} New conversation</button><a class="btn btn--wa" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp</a>`)
       + `<div class="thr ${st.openMobile ? 'is-open' : ''}" id="thr"><div class="thr__list" id="thrList">${threadList(d) || `<div class="pc__pad pmuted">No conversations yet.</div>`}</div>
         <div class="thr__main">${t ? `<div class="thr__hd"><button class="picon picon--sm thr__back" data-act="thrback" aria-label="Back to conversations">${ic('back', 16)}</button><span class="pt-av">AG</span><div><b>${esc(t.subject)}</b><small>Argentum workshop · ${esc(t.channel)}</small></div></div>
           <div class="thr__body" id="thrBody" aria-live="polite">${threadBody(t)}</div>
@@ -525,7 +525,7 @@
   /* ======================= PROFILE ======================= */
   function profile() {
     const p = me.prefs || {}; const addr = me.addresses || [];
-    return head('10', 'Profile & Preferences', 'Your <span class="serif-o">details.</span>', 'How we reach you, where we collect from, and how you sign in.')
+    return head('07', 'Profile & Preferences', 'Your <span class="serif-o">details.</span>', 'How we reach you, where we collect from, and how you sign in.')
       + `<div class="pg pg--side"><form class="pc pf" id="profForm" novalidate><div class="pc__hd"><h3>Contact details</h3></div>
           <div class="pf pf--2"><label class="field"><span>Full name</span><input class="input" name="name" value="${esc(me.name)}" autocomplete="name"></label><label class="field"><span>Mobile</span><input class="input" name="mobile" value="${esc(me.mobile)}" type="tel" autocomplete="tel"></label></div>
           <label class="field"><span>Email</span><input class="input" name="email" type="email" value="${esc(me.email)}" autocomplete="email"></label>
@@ -547,7 +547,7 @@
     const link = location.origin + '/reserve/?referral=' + encodeURIComponent(code);
     const msg = `I trust Argentum Bespoke Motorworks in Durban with my car — PPF, ceramic and wraps done properly. Book with my link: ${link}`;
     const count = S.where('users', (u) => u.referredBy === code).length;
-    return head('11', 'Refer a Friend', 'Share the <span class="serif-o">shine.</span>', 'Know someone who loves their car as much as you do? Send them your personal link.')
+    return head('—', 'Refer a Friend', 'Share the <span class="serif-o">shine.</span>', 'Know someone who loves their car as much as you do? Send them your personal link.')
       + `<div class="pg pg--side"><div class="car-hero" style="min-height:420px"><img src="/wp-content/uploads/argentum/assets/photo/hero-1.jpg" alt="A dark supercar in drifting smoke"><div class="car-hero__in" style="display:block;width:100%"><span class="plabel">Your personal link</span><h2 class="h2" style="margin:12px 0 22px;max-width:14ch">Good cars deserve good <span class="serif">company.</span></h2>
           <div class="ref-code ref-code--hero"><code id="refLink">${esc(link)}</code><button class="btn btn--xs btn--primary" data-act="copy" data-id="${esc(link)}">${ic('copy', 14)} Copy</button></div>
           <div class="row mt-2"><a class="btn btn--sm" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${A.waIcon(16)} Share on WhatsApp</a><a class="btn btn--sm" href="mailto:?subject=${encodeURIComponent('Argentum Bespoke Motorworks')}&body=${encodeURIComponent(msg)}">${ic('mail', 16)} Email</a></div></div></div>
