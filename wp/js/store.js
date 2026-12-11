@@ -337,10 +337,14 @@
       const adds = (b.addons || []).map((a) => (AG.addon(a) || {}).name).filter(Boolean);
       const first = (u.name || '').split(' ')[0] || 'there';
       if (kind && AG.STAGES.includes(kind)) {
-        return `Hi ${first}, live update on your ${v.make} ${v.model} at Argentum: ${kind} ✅\nRef: ${b.ref}\nTrack your car live: ${S.trackLink(b)}`;
+        const note = (S.where('updates', (x) => x.booking === b.id).sort((x, y) => y.at - x.at)[0] || {}).note;
+        return `Hi ${first},\n\nA quick update on your ${v.make} ${v.model} (ref ${b.ref}).\n\nStage: *${kind}*${note ? '\n' + note : ''}\n\nFollow every step live, with photos: ${S.trackLink(b)}\n\nKind regards,\nThe Argentum Bespoke Motorworks team`;
       }
-      if (kind === 'cancellation') return `Hi ${first}, your Argentum reservation ${b.ref} has been cancelled. Reply here if you would like a new date.`;
-      if (kind === 'reschedule') return `Hi ${first}, your Argentum reservation ${b.ref} has moved to ${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}.`;
+      const sign = '\n\nKind regards,\nThe Argentum Bespoke Motorworks team';
+      if (kind === 'cancellation') return `Hi ${first},\n\nYour reservation ${b.ref} for the ${v.make} ${v.model} has been cancelled. If you would like a new date, simply reply to this message and we will arrange it.${sign}`;
+      if (kind === 'reschedule') return `Hi ${first},\n\nYour reservation ${b.ref} for the ${v.make} ${v.model} has moved to *${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}*.\n\nWorkshop: ${AG.BIZ.addressShort}${sign}`;
+      if (kind === 'collected') return `Hi ${first},\n\nThank you for trusting us with your ${v.make} ${v.model}. Your aftercare guide and warranty certificate are in My Garage: ${location.origin}/my-garage/#warranty\n\nIf you have a moment, a Google review means a great deal to a small workshop.${sign}`;
+      if (b.status === 'in-studio' || b.status === 'ready') return S.waText(b, AG.STAGES[b.stage || 0]);
       const total = b.total ? (b.from ? 'From ' : '') + AG.fmt(b.total) + (b.from ? ' (final quote after inspection)' : '') : 'Quote after inspection';
       return `Hi ${first}, your Argentum Bespoke Motorworks reservation is confirmed ✅
 Ref: ${b.ref}
@@ -351,7 +355,11 @@ Est. hand-back: ${S.fmtDate(S.handBack(b.date, b.days))}
 Total: ${total}
 Workshop: ${AG.BIZ.addressShort}
 Track your car live: ${S.trackLink(b)}
-Reply here to change anything.`;
+
+Reply here if you need to change anything.
+
+Kind regards,
+The Argentum Bespoke Motorworks team`;
     },
     // wa.me link: to the client's own number (sends the confirmation to themselves) or to the workshop
     waLink(text, to) { const n = (to || AG.BIZ.whatsapp).replace(/\D/g, '').replace(/^0/, '27'); return `https://wa.me/${n}?text=${encodeURIComponent(text)}`; },

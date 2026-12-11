@@ -55,20 +55,20 @@
 
   const NAV = [
     { id: 'overview', label: 'Overview', icon: 'dash', group: '' },
-    { id: 'tracker', label: 'Live Build Tracker', short: 'Tracker', icon: 'track', group: '' },
-    { id: 'bookings', label: 'Bookings', icon: 'cal', group: '' },
     { id: 'vehicles', label: 'My Vehicles', short: 'Vehicles', icon: 'car', group: '' },
+    { id: 'bookings', label: 'Bookings', icon: 'cal', group: '' },
     { id: 'quotes', label: 'Quotes & Invoices', short: 'Billing', icon: 'file', group: '' },
     { id: 'messages', label: 'Messages', icon: 'msg', group: '' },
     { id: 'profile', label: 'Profile', short: 'Profile', icon: 'user', group: '' },
     // still reachable from links inside the portal, just not in the menu
+    { id: 'tracker', label: 'Live Build Tracker', short: 'Tracker', icon: 'track', group: '', hidden: true },
     { id: 'courtesy', label: 'Courtesy Car', icon: 'key', group: '', hidden: true },
     { id: 'gallery', label: 'Before & After', icon: 'image', group: '', hidden: true },
     { id: 'warranty', label: 'Warranty & Aftercare', icon: 'shield', group: '', hidden: true },
     { id: 'refer', label: 'Refer a Friend', icon: 'gift', group: '', hidden: true },
   ];
   const app = A.shell({
-    title: 'My Garage', kicker: 'Client portal', docTitle: 'My Garage · Argentum', nav: NAV, tabs: ['overview', 'tracker', 'bookings', 'messages'], defaultRoute: 'overview', user: me, roleLabel: 'Client',
+    title: 'My Garage', kicker: 'Client portal', docTitle: 'My Garage · Argentum', nav: NAV, tabs: ['overview', 'vehicles', 'bookings', 'messages'], defaultRoute: 'overview', user: me, roleLabel: 'Client',
     topExtra: `<span class="pt-live" title="Live — updates from the workshop appear instantly"><span class="dot-live"></span><span class="t">Live</span></span>`,
     sideFoot: `<button type="button" class="pt-nav__a" data-chat>${ic('spark')}<span class="t">Ask the Concierge</span></button><a class="pt-nav__a" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(20)}<span class="t">WhatsApp the workshop</span></a>`,
     userMenu: `<a href="#profile">${ic('user', 18)} Profile &amp; preferences</a><a href="/reserve/">${ic('cal', 18)} Reserve a slot</a>`,
@@ -82,7 +82,7 @@
   function badges() {
     const d = data();
     A.badge('messages', d.threads.filter((t) => isUnread(t)).length);
-    A.badge('tracker', d.active.length);
+    A.badge('bookings', d.active.length);
     A.badge('quotes', d.quotes.filter((q) => q.status === 'sent').length + d.invoices.filter((i) => i.status === 'unpaid').length);
   }
 
@@ -163,13 +163,21 @@
       ${lastDone.length ? `<div class="rows">${lastDone.map((b) => { const v = A.veh(b.vehicle); return `<a class="rowi" href="${reserveLink(b, v)}"><div class="thumb"><img src="${esc(A.vphoto(v))}" alt=""></div><div class="rowi__m"><b>${esc(A.pkgName(b.pkg))}</b><span>${esc(A.vname(b.vehicle))} · ${A.fmtD(b.date, { month: 'short', year: 'numeric' })}</span></div><div class="rowi__r">${ic('arrow', 18)}</div></a>`; }).join('')}</div>` : ''}
       <a class="btn btn--block btn--sm mt-2" href="/reserve/">New reservation</a>
       <a class="btn btn--block btn--sm btn--ghost mt-1" href="/reserve/?service=detailing&pkg=det-decon">Book a maintenance wash</a></div>`;
+    const openQ = d.quotes.filter((q) => q.status === 'sent'), unpaid = d.invoices.filter((i) => i.status === 'unpaid'), unread = d.threads.filter((t) => isUnread(t));
+    const line = (href, icon, label, val, note) => `<a class="rowi" href="${href}"><div class="thumb" style="display:grid;place-items:center">${ic(icon, 18)}</div><div class="rowi__m"><b>${label}</b><span>${note}</span></div><div class="rowi__r"><b class="head">${val}</b></div></a>`;
+    const mine = `<div class="pc"><div class="pc__hd"><h3>Your garage</h3></div><div class="rows">
+      ${line('#vehicles', 'car', 'My vehicles', d.vehicles.length, d.vehicles.length ? esc(d.vehicles.slice(0, 2).map((v) => A.vname(v.id)).join(', ')) : 'Add your car')}
+      ${line('#bookings', 'cal', 'Bookings', d.bookings.filter((b) => b.status !== 'cancelled').length, d.active.length ? `${d.active.length} in the workshop now` : (nx ? `Next on ${A.fmtShort(nx.date)}` : 'Nothing booked'))}
+      ${line('#quotes', 'file', 'Quotes & invoices', openQ.length + unpaid.length, openQ.length || unpaid.length ? `${openQ.length} quote${openQ.length === 1 ? '' : 's'} to review · ${unpaid.length} unpaid` : 'All up to date')}
+      ${line('#messages', 'msg', 'Messages', unread.length, unread.length ? `${unread.length} unread` : 'No new messages')}
+    </div></div>`;
     const stats = `<div class="pg pg--4 mt-3">
       <div class="pc kpi"><div class="kpi__k">Vehicles ${ic('car', 18)}</div><div class="kpi__v">${d.vehicles.length}</div><div class="kpi__d"><a class="link-u" href="#vehicles">Manage garage</a></div></div>
       <div class="pc kpi"><div class="kpi__k">Workshop visits ${ic('cal', 18)}</div><div class="kpi__v">${d.bookings.filter((b) => b.status !== 'cancelled').length}</div><div class="kpi__d">Since ${A.fmtD(me.created, { month: 'short', year: 'numeric' })}</div></div>
       <div class="pc kpi"><div class="kpi__k">Active warranties ${ic('shield', 18)}</div><div class="kpi__v">${activeW.length}</div><div class="kpi__d">1 year on every service</div></div>
       <div class="pc kpi kpi--hi"><div class="kpi__k">Protection invested ${ic('star', 18)}</div><div class="kpi__v">${AG.fmt(spend)}</div><div class="kpi__d">Across ${d.vehicles.length} vehicle${d.vehicles.length === 1 ? '' : 's'}</div></div></div>`;
     return head('01', 'My Garage', `${A.greeting()}, <span class="serif-o">${esc(first(me.name))}.</span>`, sub, `<a class="btn btn--primary" href="/reserve/">${d.bookings.length ? 'Reserve again' : 'Reserve your slot'} ${AGUI.I.arrow}</a>`)
-      + `<div class="pg pg--side">${hero}<div class="pg">${nextCard}${wCard}</div></div>${stats}<div class="pg pg--3 mt-3">${feed}${again}</div>`;
+      + `<div class="pg pg--side">${hero}<div class="pg">${nextCard}${mine}</div></div><div class="pg mt-3">${feed.replace('pc span-2', 'pc')}</div>`;
   }
 
   /* ======================= LIVE BUILD TRACKER ======================= */
