@@ -55,6 +55,8 @@
     ['/pricing/', 'Pricing', '/wp-content/uploads/argentum/assets/photo/beading-black.jpg'],
     ['/courtesy-cars/', 'Courtesy cars', '/wp-content/uploads/argentum/assets/photo/garage-porsche.jpg'],
     ['/care-maintenance/', 'Care & maintenance', '/wp-content/uploads/argentum/assets/photo/beading-black.jpg'],
+    ['/gallery/', 'Gallery', '/wp-content/uploads/argentum/assets/img/x5-black.jpg'],
+    ['/faqs/', 'FAQs', '/wp-content/uploads/argentum/assets/photo/ppf-film.jpg'],
     ['/contact/', 'Contact', '/wp-content/uploads/argentum/assets/photo/matte-headlight.jpg'],
   ];
   const cur = (href) => href === page ? ' aria-current="page"' : '';
@@ -190,6 +192,9 @@
         <li><a href="/portfolio/">Portfolio</a></li>
         <li><a href="/about/">About Argentum</a></li>
         <li><a href="/pricing/">Pricing</a></li>
+        <li><a href="/gallery/">Gallery</a></li>
+        <li><a href="/reviews/">Reviews</a></li>
+        <li><a href="/faqs/">FAQs</a></li>
         <li><a href="/care-maintenance/">Care &amp; maintenance</a></li>
         <li><a href="/my-garage/">My Garage</a></li>
       </ul></div>

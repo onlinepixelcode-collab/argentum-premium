@@ -416,7 +416,7 @@ Reply here to change anything.`;
       if (db.reviewRequests.some((r) => r.booking === bookingId)) return;
       const u = S.find('users', b.user) || {};
       db.reviewRequests.unshift({ id: uid('rr'), booking: bookingId, sent: iso(today()), status: 'sent' });
-      db.outbox.unshift({ id: uid('ob'), channel: 'whatsapp', kind: 'review', booking: b.id, ref: b.ref, to: u.mobile, name: u.name, at: Date.now(), status: 'sent', text: `Hi ${(u.name || '').split(' ')[0]}, thank you for trusting Argentum with your ${S.vehicleName(b.vehicle)}. Would you share a quick Google review? It helps other Durban drivers find us: https://www.google.com/search?q=Argentum+Bespoke+Motorworks+Durban+reviews` });
+      db.outbox.unshift({ id: uid('ob'), channel: 'whatsapp', kind: 'review', booking: b.id, ref: b.ref, to: u.mobile, name: u.name, at: Date.now(), status: 'sent', text: `Hi ${(u.name || '').split(' ')[0]}, thank you for trusting Argentum with your ${S.vehicleName(b.vehicle)}. Would you share a quick Google review? It helps other Durban drivers find us: https://search.google.com/local/reviews?placeid=ChIJeTzG240H9x4R8jDibD00iD8` });
       S.log(`Review requested for ${b.ref}`);
       save(false, { type: 'reviews' });
     },
