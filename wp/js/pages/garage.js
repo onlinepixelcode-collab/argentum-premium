@@ -57,7 +57,8 @@
     { id: 'overview', label: 'Overview', icon: 'dash', group: '' },
     { id: 'vehicles', label: 'My Vehicles', short: 'Vehicles', icon: 'car', group: '' },
     { id: 'bookings', label: 'Bookings', icon: 'cal', group: '' },
-    { id: 'quotes', label: 'Quotes & Invoices', short: 'Billing', icon: 'file', group: '' },
+    { id: 'quotes', label: 'Quotes', icon: 'file', group: '' },
+    { id: 'invoices', label: 'Invoices', icon: 'tag', group: '' },
     { id: 'messages', label: 'Messages', icon: 'msg', group: '' },
     { id: 'profile', label: 'Profile', short: 'Profile', icon: 'user', group: '' },
     // still reachable from links inside the portal, just not in the menu
@@ -83,12 +84,13 @@
     const d = data();
     A.badge('messages', d.threads.filter((t) => isUnread(t)).length);
     A.badge('bookings', d.active.length);
-    A.badge('quotes', d.quotes.filter((q) => q.status === 'sent').length + d.invoices.filter((i) => i.status === 'unpaid').length);
+    A.badge('quotes', d.quotes.filter((q) => q.status === 'sent').length);
+    A.badge('invoices', d.invoices.filter((i) => i.status === 'unpaid').length);
   }
 
   /* ---------- router render ---------- */
   function render(route, param, meta) {
-    const R = { overview, tracker, vehicles, bookings, courtesy, gallery, quotes, warranty, messages, profile, refer }[route];
+    const R = { overview, tracker, vehicles, bookings, courtesy, gallery, quotes, invoices, warranty, messages, profile, refer }[route];
     view.innerHTML = R(param);
     after(route);
     badges();
@@ -168,7 +170,8 @@
     const mine = `<div class="pc"><div class="pc__hd"><h3>Your garage</h3></div><div class="rows">
       ${line('#vehicles', 'car', 'My vehicles', d.vehicles.length, d.vehicles.length ? esc(d.vehicles.slice(0, 2).map((v) => A.vname(v.id)).join(', ')) : 'Add your car')}
       ${line('#bookings', 'cal', 'Bookings', d.bookings.filter((b) => b.status !== 'cancelled').length, d.active.length ? `${d.active.length} in the workshop now` : (nx ? `Next on ${A.fmtShort(nx.date)}` : 'Nothing booked'))}
-      ${line('#quotes', 'file', 'Quotes & invoices', openQ.length + unpaid.length, openQ.length || unpaid.length ? `${openQ.length} quote${openQ.length === 1 ? '' : 's'} to review · ${unpaid.length} unpaid` : 'All up to date')}
+      ${line('#quotes', 'file', 'Quotes', openQ.length, openQ.length ? `${openQ.length} to review` : 'Nothing waiting')}
+      ${line('#invoices', 'tag', 'Invoices', unpaid.length, unpaid.length ? `${unpaid.length} unpaid` : 'All paid')}
       ${line('#messages', 'msg', 'Messages', unread.length, unread.length ? `${unread.length} unread` : 'No new messages')}
     </div></div>`;
     const stats = `<div class="pg pg--4 mt-3">
@@ -410,16 +413,23 @@
   /* ======================= QUOTES & INVOICES ======================= */
   function quotes() {
     const d = data();
-    const owed = d.invoices.filter((i) => i.status !== 'paid').reduce((s, i) => s + i.amount, 0);
     const qHTML = d.quotes.length ? `<div class="pg pg--auto">${d.quotes.map((q) => `<article class="pc" style="display:flex;flex-direction:column;gap:14px"><div class="frow"><span class="plabel"><span class="n">${esc(q.no)}</span></span>${A.pill(q.status)}</div>
         <div><b class="head" style="font-family:var(--font-display);font-size:20px;letter-spacing:-.02em">${esc(A.vname(q.vehicle))}</b><div class="pmuted">Valid until ${A.fmtD(q.valid)}</div></div>
         <div class="rows">${q.items.map(([n, p]) => `<div class="frow" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="head" style="font-size:14px">${esc(n)}</span><span class="num">${AG.fmt(p)}</span></div>`).join('')}</div>
         <div class="frow"><span class="pmuted">Total</span><b class="num" style="font-size:24px">${AG.fmt(S.quoteTotalOf(q))}</b></div>
         <div class="row" style="margin-top:auto"><button class="btn btn--xs" data-act="quote" data-id="${q.id}">${ic('file', 14)} View</button>${q.status === 'sent' || q.status === 'draft' ? `<button class="btn btn--xs btn--primary" data-act="accept" data-id="${q.id}">${ic('check', 14)} Accept quote</button>` : ''}${q.status === 'accepted' ? `<a class="btn btn--xs btn--primary" href="/reserve/">Choose a date</a>` : ''}</div></article>`).join('')}</div>` : empty('No quotes', 'Ask for a tailored quote and it will appear here.', '<button class="btn btn--sm" data-chat>Ask the Concierge</button>');
-    const iHTML = d.invoices.length ? `<div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Invoice</th><th>Date</th><th>For</th><th class="r">Amount</th><th>Status</th><th class="r"><span class="sr-only">Actions</span></th></tr></thead><tbody>${d.invoices.map((i) => { const b = S.find('bookings', i.booking) || {}; return `<tr><td><b>${esc(i.no)}</b></td><td class="mono">${A.fmtD(i.date)}</td><td>${esc(A.pkgName(b.pkg))}<br><span class="pmuted">${esc(A.vname(b.vehicle))}</span></td><td class="r"><b class="num">${AG.fmt(i.amount)}</b></td><td>${A.pill(i.status, i.status === 'paid' ? 'Paid' : 'Due at collection')}</td><td class="r"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn btn--xs" data-act="inv" data-id="${i.id}">View</button><button class="btn btn--xs" data-act="invpdf" data-id="${i.id}">${ic('download', 14)} PDF</button></div></td></tr>`; }).join('')}</tbody></table></div>` : empty('No invoices yet', 'Invoices appear after each visit.');
-    return head('07', 'Quotes & Invoices', 'Quotes &amp; <span class="serif-o">invoices.</span>', 'Accept a quote in one tap. Download any invoice as a PDF.')
-      + `<div class="pg pg--3 mb-4"><div class="pc kpi"><div class="kpi__k">Open quotes ${ic('file', 18)}</div><div class="kpi__v">${d.quotes.filter((q) => q.status === 'sent').length}</div><div class="kpi__d">Awaiting your go-ahead</div></div><div class="pc kpi ${owed ? 'kpi--hi' : ''}"><div class="kpi__k">Outstanding ${ic('clock', 18)}</div><div class="kpi__v">${AG.fmt(owed)}</div><div class="kpi__d">Payable by card or EFT at collection</div></div><div class="pc kpi"><div class="kpi__k">Paid to date ${ic('check', 18)}</div><div class="kpi__v">${AG.fmt(d.invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + i.amount, 0))}</div><div class="kpi__d">${d.invoices.filter((i) => i.status === 'paid').length} invoices</div></div></div>`
-      + `<div class="pc__hd"><h3>Quotes</h3></div>${qHTML}<div class="pc__hd mt-5"><h3>Invoices</h3></div>${iHTML}`;
+    return head('07', 'Quotes', 'Your <span class="serif-o">quotes.</span>', 'Accept a quote in one tap, or download it as a PDF.') + qHTML;
+  }
+  function invoiceTable(d) {
+    return d.invoices.length ? `<div class="ptbl-wrap"><table class="ptbl"><thead><tr><th>Invoice</th><th>Date</th><th>For</th><th class="r">Amount</th><th>Status</th><th class="r"><span class="sr-only">Actions</span></th></tr></thead><tbody>${d.invoices.map((i) => { const b = S.find('bookings', i.booking) || {}; return `<tr><td><b>${esc(i.no)}</b></td><td class="mono">${A.fmtD(i.date)}</td><td>${esc(A.pkgName(b.pkg))}<br><span class="pmuted">${esc(A.vname(b.vehicle))}</span></td><td class="r"><b class="num">${AG.fmt(i.amount)}</b></td><td>${A.pill(i.status, i.status === 'paid' ? 'Paid' : 'Due at collection')}</td><td class="r"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="btn btn--xs" data-act="inv" data-id="${i.id}">View</button><button class="btn btn--xs" data-act="invpdf" data-id="${i.id}">${ic('download', 14)} PDF</button></div></td></tr>`; }).join('')}</tbody></table></div>` : empty('No invoices yet', 'Invoices appear after each visit.');
+  }
+  function invoices() {
+    const d = data();
+    const owed = d.invoices.filter((i) => i.status !== 'paid').reduce((s, i) => s + i.amount, 0);
+    const iHTML = invoiceTable(d);
+    return head('08', 'Invoices', 'Your <span class="serif-o">invoices.</span>', 'View or download any invoice as a PDF.')
+      + `<div class="pg pg--2 mb-4"><div class="pc kpi ${owed ? 'kpi--hi' : ''}"><div class="kpi__k">Outstanding ${ic('clock', 18)}</div><div class="kpi__v">${AG.fmt(owed)}</div><div class="kpi__d">Payable by card or EFT at collection</div></div><div class="pc kpi"><div class="kpi__k">Paid to date ${ic('check', 18)}</div><div class="kpi__v">${AG.fmt(d.invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + i.amount, 0))}</div><div class="kpi__d">${d.invoices.filter((i) => i.status === 'paid').length} invoices</div></div></div>`
+      + iHTML;
   }
   function docModal(kind, id) {
     const doc = kind === 'inv' ? S.find('invoices', id) : S.find('quotes', id); if (!doc) return;

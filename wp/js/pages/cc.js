@@ -867,7 +867,7 @@
   };
   function threadMsg(t) { const last = (t.msgs || []).slice().reverse().find((m) => m.from !== 'client'); return `Hi ${first(tName(t))},\n\n${last ? last.text : `Thank you for your message about "${t.subject || 'your vehicle'}".`}${SIGN}`; }
   const SIGN = '\n\nKind regards,\nThe Argentum Bespoke Motorworks team';
-  const invMsg = (i) => `Hi ${first(cname(i.user))},\n\nPlease find your invoice *${i.no}*${i.vehicle ? ` for your ${A.vname(i.vehicle)}` : ''}.\n${(i.items || []).length ? i.items.map(([n, p]) => `• ${n}: ${AG.fmt(p || 0)}`).join('\n') + '\n' : ''}Amount due: *${AG.fmt(i.amount)}*${i.status === 'paid' ? ' (paid, thank you)' : ''}\n\nView and download it in My Garage: ${location.origin}/my-garage/#quotes${SIGN}`;
+  const invMsg = (i) => `Hi ${first(cname(i.user))},\n\nPlease find your invoice *${i.no}*${i.vehicle ? ` for your ${A.vname(i.vehicle)}` : ''}.\n${(i.items || []).length ? i.items.map(([n, p]) => `• ${n}: ${AG.fmt(p || 0)}`).join('\n') + '\n' : ''}Amount due: *${AG.fmt(i.amount)}*${i.status === 'paid' ? ' (paid, thank you)' : ''}\n\nView and download it in My Garage: ${location.origin}/my-garage/#invoices${SIGN}`;
   const quoteMsg = (q) => `Hi ${first(cname(q.user))},\n\nThank you for your enquiry. Here is your quote *${q.no}* for your ${A.vname(q.vehicle)}:\n\n${q.items.map(([n, p]) => `• ${n}: ${p ? AG.fmt(p) : 'on quote'}`).join('\n')}\n\nTotal: *${AG.fmt(S.quoteTotalOf(q))}*\nValid until ${A.fmtD(q.valid)}.\n\nYou can accept it with one tap in My Garage: ${location.origin}/my-garage/#quotes${SIGN}`;
   function quoteBuilder() {
     const cl = S.clients(); const uid = st.qi.user && S.find('users', st.qi.user) ? st.qi.user : (cl[0] || {}).id; st.qi.user = uid;
