@@ -63,6 +63,8 @@
     me = (boot && boot.me) || null; if (boot && 'nonce' in boot) nonce = boot.nonce || '';
     snapshot();
   }
+  /* visitor key: lets the server link a guest's later saves (vehicle, booking) to the client record they created */
+  const GK = (() => { try { let k = localStorage.getItem('ag.gk'); if (!k || k.length < 32) { const b = new Uint8Array(16); crypto.getRandomValues(b); k = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ag.gk', k); } return k; } catch (e) { return ''; } })();
   function headers() { const h = { 'Content-Type': 'application/json', Accept: 'application/json' }; if (nonce) h['X-WP-Nonce'] = nonce; return h; }
   async function api(path, body, method) {
     const r = await fetch(API + path, { method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin', headers: headers(), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: path === '/sync' });
@@ -96,7 +98,7 @@
   function flush() {
     const body = diff(); if (!body) return inflight;
     snapshot();   // optimistic: what we sent is now the baseline
-    inflight = inflight.then(() => api('/sync', body)).then((r) => {
+    inflight = inflight.then(() => api('/sync', Object.assign({ gk: GK }, body))).then((r) => {
       if (r && r.remap && Object.keys(r.remap).length) { remapIds(r.remap); snapshot(); emit('change', { type: 'change' }); }
       if (chan) chan.postMessage({ type: 'sync' });
       return r;
@@ -111,7 +113,7 @@
   }
   function emit(type, payload) { (listeners[type] || []).concat(listeners['*'] || []).forEach((cb) => { try { cb(payload); } catch (e) { console.error(e); } }); }
   if (chan) chan.onmessage = () => { S.refresh(); };
-  window.addEventListener('pagehide', () => { const body = diff(); if (body && navigator.sendBeacon && !nonce) navigator.sendBeacon(API + '/sync', new Blob([JSON.stringify(body)], { type: 'application/json' })); else if (body) flush(); });
+  window.addEventListener('pagehide', () => { const body = diff(); if (body && navigator.sendBeacon && !nonce) navigator.sendBeacon(API + '/sync', new Blob([JSON.stringify(Object.assign({ gk: GK }, body))], { type: 'application/json' })); else if (body) flush(); });
   load();
   // live view: other devices' changes arrive every 30s while the page is visible
   setInterval(() => { if (document.visibilityState === 'visible' && (isTeam() || me)) S.refresh(); }, 30000);
