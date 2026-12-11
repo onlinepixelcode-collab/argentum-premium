@@ -6,19 +6,19 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const { pad } = AGP;
   const G = [
-    { id: 'ppf', tab: 'PPF', k: 'Paint protection film', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/matte-headlight.jpg', alt: 'Thin lines of light tracing the bonnet and headlight of a dark sports car',
+    { id: 'ppf', tab: 'PPF', k: 'Paint protection film', img: '/wp-content/uploads/argentum/assets/photo/matte-headlight.jpg', alt: 'Thin lines of light tracing the bonnet and headlight of a dark sports car',
       week: [['48 h', 'Keep it dry. The film adhesive is still settling.'], ['7 days', 'No washing. Small haze or moisture spots clear as the film cures.'], ['30 days', 'Avoid pressure washing near film edges.']],
       dos: ['Hand wash with a pH-neutral shampoo and a soft mitt', 'Remove bird droppings, sap and insects promptly', 'Let sun or warm water heal light swirls in the top coat', 'Keep a pressure washer at least 30 cm from edges'],
       donts: ['Automatic brush car washes', 'Abrasive polishes or cutting compounds on the film', 'Picking at or lifting an edge: call us instead', 'Solvent-based tar removers straight on the film'] },
-    { id: 'ceramic', tab: 'Ceramic', k: 'Ceramic coatings', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/beading-red.jpg', alt: 'Water droplets beaded across glossy red bodywork',
+    { id: 'ceramic', tab: 'Ceramic', k: 'Ceramic coatings', img: '/wp-content/uploads/argentum/assets/photo/beading-red.jpg', alt: 'Water droplets beaded across glossy red bodywork',
       week: [['24 h', 'Keep the car dry and out of rain if you can.'], ['7 days', 'No soaps or chemicals while the coating hardens.'], ['2 weeks', 'Full hardness. Normal washing from here.']],
       dos: ['Two-bucket hand wash with a pH-neutral shampoo', 'Rinse first to lift grit before the mitt touches paint', 'Dry with a clean, plush microfibre towel', 'Book a maintenance wash every three months'],
       donts: ['Automatic brush washes', 'Waxes or sealants over the coating', 'Washing in direct midday sun', 'Leaving water spots to dry on the paint'] },
-    { id: 'wrap', tab: 'Wraps', k: 'Vinyl wraps', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/m4-matte.jpg', alt: 'Matte black performance coupé parked in front of a workshop',
+    { id: 'wrap', tab: 'Wraps', k: 'Vinyl wraps', img: '/wp-content/uploads/argentum/assets/photo/m4-matte.jpg', alt: 'Matte black performance coupé parked in front of a workshop',
       week: [['48 h', 'Let the vinyl settle. Avoid long drives on dirt roads.'], ['7 days', 'No washing while the adhesive reaches full bond.'], ['30 days', 'Keep pressure washers well away from seams and edges.']],
       dos: ['Hand wash with a wrap-safe, pH-neutral shampoo', 'Clean fuel spills off the vinyl straight away', 'Park in shade or under cover where possible', 'Use matte-specific products on matte and satin films'],
       donts: ['Polish or wax on matte or satin finishes', 'Pressure washing directly at edges or seams', 'Scrapers or ice scrapers on the film', 'Automatic brush washes'] },
-    { id: 'interior', tab: 'Interior & glass', k: 'Glass, lights & interior', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/interior-tan.jpg', alt: 'Tan leather sports seats and dashboard of a performance car',
+    { id: 'interior', tab: 'Interior & glass', k: 'Glass, lights & interior', img: '/wp-content/uploads/argentum/assets/photo/interior-tan.jpg', alt: 'Tan leather sports seats and dashboard of a performance car',
       week: [['24 h', 'Glass coating: keep glass dry and avoid the wipers.'], ['48 h', 'Leather coating: avoid spills and wet clothing on seats.'], ['7 days', 'Smoked light film: no pressure washing near the lights.']],
       dos: ['Wipe leather with a damp microfibre and a pH-neutral interior cleaner', 'Let rain bead off coated glass at speed', 'Replace worn wiper blades to protect the coating', 'Clean light film with shampoo and a soft cloth only'],
       donts: ['Harsh solvents, silicone dressings or magic erasers on leather', 'Running wipers on dry, dusty glass', 'Ammonia glass cleaners on tinted or coated glass', 'Abrasive pads on smoked light film'] },

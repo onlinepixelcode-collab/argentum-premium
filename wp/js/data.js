@@ -5,7 +5,7 @@
    store; AG.price() always reads live values via AGStore when present.
    ========================================================================== */
 (function () {
-  const IMG = (n) => `https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/${n}.jpg`;
+  const IMG = (n) => `/wp-content/uploads/argentum/assets/photo/${n}.jpg`;
 
   const BIZ = {
     name: 'Argentum Bespoke Motorworks',
@@ -101,14 +101,14 @@
   ];
 
   const FLEET = [
-    { id: 'cla', name: 'Mercedes CLA 220d', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/mercedes-a.jpg', trans: 'Automatic', seats: 5, rate: 2380 },
-    { id: 'corolla', name: 'Toyota Corolla', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/corolla.jpg', trans: 'Automatic', seats: 5, rate: 850 },
-    { id: 'baleno-a', name: 'Suzuki Baleno Auto', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/baleno.jpg', trans: 'Automatic', seats: 5, rate: 590 },
-    { id: 'quest-a', name: 'Toyota Corolla Quest Automatic', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/corolla-quest.jpg', trans: 'Automatic', seats: 5, rate: 550 },
-    { id: 'baleno-m', name: 'Suzuki Baleno Manual', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/baleno.jpg', trans: 'Manual', seats: 5, rate: 490 },
-    { id: 'quest-m', name: 'Toyota Corolla Quest Manual', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/corolla-quest.jpg', trans: 'Manual', seats: 5, rate: 450 },
-    { id: 'swift', name: 'Suzuki Swift', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/swift.jpg', trans: 'Manual', seats: 5, rate: 420 },
-    { id: 'atos', name: 'Hyundai Atos Manual', img: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/fleet/studio/atos.jpg', trans: 'Manual', seats: 4, rate: 300 },
+    { id: 'cla', name: 'Mercedes CLA 220d', img: '/wp-content/uploads/argentum/assets/fleet/studio/mercedes-a.jpg', trans: 'Automatic', seats: 5, rate: 2380 },
+    { id: 'corolla', name: 'Toyota Corolla', img: '/wp-content/uploads/argentum/assets/fleet/studio/corolla.jpg', trans: 'Automatic', seats: 5, rate: 850 },
+    { id: 'baleno-a', name: 'Suzuki Baleno Auto', img: '/wp-content/uploads/argentum/assets/fleet/studio/baleno.jpg', trans: 'Automatic', seats: 5, rate: 590 },
+    { id: 'quest-a', name: 'Toyota Corolla Quest Automatic', img: '/wp-content/uploads/argentum/assets/fleet/studio/corolla-quest.jpg', trans: 'Automatic', seats: 5, rate: 550 },
+    { id: 'baleno-m', name: 'Suzuki Baleno Manual', img: '/wp-content/uploads/argentum/assets/fleet/studio/baleno.jpg', trans: 'Manual', seats: 5, rate: 490 },
+    { id: 'quest-m', name: 'Toyota Corolla Quest Manual', img: '/wp-content/uploads/argentum/assets/fleet/studio/corolla-quest.jpg', trans: 'Manual', seats: 5, rate: 450 },
+    { id: 'swift', name: 'Suzuki Swift', img: '/wp-content/uploads/argentum/assets/fleet/studio/swift.jpg', trans: 'Manual', seats: 5, rate: 420 },
+    { id: 'atos', name: 'Hyundai Atos Manual', img: '/wp-content/uploads/argentum/assets/fleet/studio/atos.jpg', trans: 'Manual', seats: 4, rate: 300 },
   ];
 
   /* Case Files.

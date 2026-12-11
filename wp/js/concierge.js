@@ -25,7 +25,7 @@
     root.className = 'chat chat--full'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Argentum Concierge'); root.setAttribute('aria-modal', 'false');
     root.innerHTML = `
       <div class="chat__hd">
-        <div class="chat__avatar"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/mark.png" alt=""></div>
+        <div class="chat__avatar"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt=""></div>
         <div><b>Argentum Concierge</b></div>
         <button class="icon-btn chat__x" aria-label="Close concierge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>

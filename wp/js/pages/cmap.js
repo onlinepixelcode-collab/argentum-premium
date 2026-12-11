@@ -11,7 +11,7 @@
   const AGD = window.AG || {};
   const fmt = (n) => (AGD.fmt ? AGD.fmt(n) : 'R' + Number(n).toLocaleString('en-ZA'));
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const C = 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/coverage/', P = 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/', IMG = 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/';
+  const C = '/wp-content/uploads/argentum/assets/coverage/', P = '/wp-content/uploads/argentum/assets/photo/', IMG = '/wp-content/uploads/argentum/assets/img/';
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 
   /* pt = hotspot on the front-view render (% x, % y); pt2 = hotspot on the zone's own image when it uses another view */

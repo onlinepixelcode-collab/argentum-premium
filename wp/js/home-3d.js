@@ -130,9 +130,9 @@ if (sec && sec.classList.contains('s3d')) {
         const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(3, 6, 4); scene.add(key);
 
         // the car
-        const draco = new DRACOLoader(); draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+        const draco = new DRACOLoader(); draco.setDecoderPath('/wp-content/uploads/argentum/wp/vendor/three@0.160.0/examples/jsm/libs/draco/gltf/');
         const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
-        const gltf = await loader.loadAsync('https://onlinepixelcode-collab.github.io/argentum-premium/assets/models/ferrari.glb');
+        const gltf = await loader.loadAsync('/wp-content/uploads/argentum/assets/models/ferrari.glb');
         const inner = gltf.scene; const car = new THREE.Group(); car.add(inner);
         inner.rotation.y = Math.PI; inner.updateMatrixWorld(true);
         let b0 = new THREE.Box3().setFromObject(inner, true); const s0 = b0.getSize(new THREE.Vector3());
@@ -205,7 +205,7 @@ if (sec && sec.classList.contains('s3d')) {
   function addBadges(THREE, car) {
     const texLoader = new THREE.TextureLoader();
     const badgeTex = (file) => { const t = texLoader.load(file); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; return t; };
-    const shieldTex = badgeTex('https://onlinepixelcode-collab.github.io/argentum-premium/assets/models/badge-atlas.png'), capTex = badgeTex('https://onlinepixelcode-collab.github.io/argentum-premium/assets/models/badge-cap.png');
+    const shieldTex = badgeTex('/wp-content/uploads/argentum/assets/models/badge-atlas.png'), capTex = badgeTex('/wp-content/uploads/argentum/assets/models/badge-cap.png');
     const mkMat = (map) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 0.45 });
     const v = new THREE.Vector3(), ATL = 338 / 624;
     const planarUV = (m, pick) => {

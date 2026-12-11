@@ -104,7 +104,7 @@
   }
   function stage(stepChanged) {
     const s = STEPS[st.step - 1];
-    const img = 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/' + stageImage() + '.jpg';
+    const img = '/wp-content/uploads/argentum/assets/photo/' + stageImage() + '.jpg';
     if (img !== stageImg) {
       stageImg = img;
       const [a, b] = $$('.bk-stage__img'); const on = a.classList.contains('is-on') ? a : b; const off = on === a ? b : a;
@@ -179,7 +179,7 @@
   function drawSaved() {
     const u = S.session(); const cars = u ? S.where('vehicles', (v) => v.owner === u.id) : [];
     if (!cars.length) { $('#savedCars').innerHTML = ''; return; }
-    $('#savedCars').innerHTML = `<div class="bk-lbl"><span>From My Garage</span></div><div class="bk-saved">${cars.map((v) => `<button type="button" class="bk-savedcar" aria-pressed="${st.vehicleId === v.id}" data-v="${v.id}"><img src="${esc(v.photo || 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/supercar-white.jpg')}" alt=""><span><b>${esc(v.make)} ${esc(v.model)}</b><small>${esc(v.year || '')}${v.reg ? ' · ' + esc(v.reg) : ''}</small></span></button>`).join('')}</div>`;
+    $('#savedCars').innerHTML = `<div class="bk-lbl"><span>From My Garage</span></div><div class="bk-saved">${cars.map((v) => `<button type="button" class="bk-savedcar" aria-pressed="${st.vehicleId === v.id}" data-v="${v.id}"><img src="${esc(v.photo || '/wp-content/uploads/argentum/assets/photo/supercar-white.jpg')}" alt=""><span><b>${esc(v.make)} ${esc(v.model)}</b><small>${esc(v.year || '')}${v.reg ? ' · ' + esc(v.reg) : ''}</small></span></button>`).join('')}</div>`;
   }
   function markSaved() { $$('#savedCars .bk-savedcar').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === st.vehicleId)); }
   $('#savedCars').addEventListener('click', (e) => {
@@ -191,7 +191,7 @@
 
   /* ---------- STEP 2 · protection ---------- */
   function drawCats() {
-    $('#cats').innerHTML = AG.SERVICES.map((s) => { const m = AG.minPrice(s); return `<button type="button" class="bk-cat" role="radio" aria-checked="${st.service === s.id}" data-v="${s.id}"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/${SERVICE_IMG[s.id]}.jpg" alt="" loading="lazy"><span class="bk-cat__in"><b>${s.short}</b><small>${m ? 'From ' + H(m) : 'Quoted'}</small></span></button>`; }).join('');
+    $('#cats').innerHTML = AG.SERVICES.map((s) => { const m = AG.minPrice(s); return `<button type="button" class="bk-cat" role="radio" aria-checked="${st.service === s.id}" data-v="${s.id}"><img src="/wp-content/uploads/argentum/assets/photo/${SERVICE_IMG[s.id]}.jpg" alt="" loading="lazy"><span class="bk-cat__in"><b>${s.short}</b><small>${m ? 'From ' + H(m) : 'Quoted'}</small></span></button>`; }).join('');
   }
   $('#cats').addEventListener('click', (e) => {
     const b = e.target.closest('.bk-cat'); if (!b) return;
@@ -415,7 +415,7 @@
   addEventListener('pagehide', () => { if (st.step >= 5) saveLead(); });
 
   /* ---------- submit ---------- */
-  $('#bkPanel').addEventListener('submit', (e) => {
+  $('#bkPanel').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (confirmed) return;
     for (let i = 1; i <= 5; i++) if (!valid(i, false)) { go(i); valid(i, true); return; }
@@ -424,7 +424,7 @@
     const via = st.via === 'both' ? ['whatsapp', 'email'] : [st.via];
     if (via.includes('email') && !st.contact.email) { toast('Email needed', 'Add an email for an email confirmation, or choose WhatsApp.'); go(5); return; }
     const notes = [st.contact.notes, st.build && `Configured build: ${[st.build.model, buildLine(), st.build.extras.join(', ')].filter(Boolean).join(' · ')}${st.build.pdf ? ` · Spec PDF: ${st.build.pdf}` : ''}`, st.wrap && !st.build && `Wrap Workshop: ${[st.wrap.finish, st.wrap.colour, st.wrap.coverage].filter(Boolean).join(' · ')}`, st.collect && `Collection requested: ${st.collectAddr || 'address to confirm'}`, photos.length && `${photos.length} condition photo(s) attached`].filter(Boolean).join(' | ');
-    if (st.account && !S.session()) { const r = S.register({ name: st.contact.name, email: st.contact.email, mobile: st.contact.mobile, password: $('#pw').value }); if (r.error) { toast('Account exists', 'Sign in to attach this booking to it, or untick "create an account".'); return; } }
+    if (st.account && !S.session()) { const r = await S.register({ name: st.contact.name, email: st.contact.email, mobile: st.contact.mobile, password: $('#pw').value }); if (r.error) { toast('Account exists', 'Sign in to attach this booking to it, or untick "create an account".'); return; } }
     const b = S.createBooking({ vehicle: { ...st.vehicle, photo: null }, vehicleId: st.vehicleId, service: st.service, pkg: st.pkg, addons: st.addons, date: st.date, slot: st.slot, courtesy: st.courtesy ? st.courtesyCar || null : null, collection: st.collect, contact: { ...st.contact, notes }, account: st.account, confirmVia: via, source: 'Website' });
     confirmed = true;
     try { localStorage.removeItem(DRAFT); } catch (er) {}
@@ -445,7 +445,7 @@
     ].filter(Boolean);
     $('#okIn').innerHTML = `
       <div class="bk-ok2__media" aria-hidden="true">
-        <img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/step-deliver.jpg" alt="">
+        <img src="/wp-content/uploads/argentum/assets/photo/step-deliver.jpg" alt="">
         <span class="bk-ok2__tag"><i></i>Slot held for you</span>
       </div>
       <div class="bk-ok2__panel">

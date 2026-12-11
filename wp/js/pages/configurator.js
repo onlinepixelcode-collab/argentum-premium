@@ -32,7 +32,7 @@ const fmt = (n) => (AG ? AG.fmt(n) : 'R' + Math.round(n).toLocaleString('en-ZA')
    OPTIONS
    ========================================================================= */
 const CAR = {
-  name: 'Ferrari 458 Italia', file: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/models/ferrari.glb', rotY: Math.PI, length: 4.53,
+  name: 'Ferrari 458 Italia', file: '/wp-content/uploads/argentum/assets/models/ferrari.glb', rotY: Math.PI, length: 4.53,
   textured: false, // set true for a single baked-texture mesh (the paint is then recoloured by hue mask in the shader)
   credit: '<a href="https://sketchfab.com/vicent091036" target="_blank" rel="noopener">Ferrari 458 Italia by vicent091036</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, via the three.js examples',
   role(o) {
@@ -539,7 +539,7 @@ function loadBuild(id) {
 function syncInputs() { const car = $('#cfgCar'); if (car) car.value = state.car; const n = $('#cfgNotes'); if (n) { n.value = state.notes; $('#cfgNotesN').textContent = n.value.length; } }
 function printHTML(img) {
   const pr = pricing();
-  return `<header><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png" alt="Argentum Bespoke Motorworks" height="44"><div><b>Build specification</b><span>${new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div></header>
+  return `<header><img src="/wp-content/uploads/argentum/assets/brand/logo-on-light.png" alt="Argentum Bespoke Motorworks" height="44"><div><b>Build specification</b><span>${new Date().toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div></header>
     ${img ? `<img class="cfg-print__shot" src="${img}" alt="">` : ''}
     <h1>${esc(CAR.name)} <em>${esc(summaryText())}</em></h1>
     <table>${specRows().map(([k, v, p]) => `<tr><th>${k}</th><td>${v}</td><td>${p}</td></tr>`).join('')}
@@ -771,7 +771,7 @@ async function startScene() {
   // backlit Argentum sign, high and centred on the back wall
   const LOGO_W = 3.2, LOGO_H = LOGO_W * 250 / 700, LOGO_Y = MOBILE ? 0.95 : 2.25; // phones: keep it below the floating header
   const loadTex = (file) => new Promise((res) => texLoader.load(file, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t); }, undefined, () => res(null)));
-  const [logoTex, logoTexLight] = await Promise.all([loadTex('https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-dark.png'), loadTex('https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png')]);
+  const [logoTex, logoTexLight] = await Promise.all([loadTex('/wp-content/uploads/argentum/assets/brand/logo-on-dark.png'), loadTex('/wp-content/uploads/argentum/assets/brand/logo-on-light.png')]);
   let halo = null, logo = null;
   if (logoTex) {
     halo = new THREE.Mesh(new THREE.PlaneGeometry(LOGO_W * 1.9, LOGO_H * 3.2), new THREE.MeshBasicMaterial({ map: radialTex, color: 0xffe2c8, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -1143,7 +1143,7 @@ varying vec3 vGw; uniform vec3 uGMin, uGMax; float agFrit;`)
     } catch (e) { return 0.55; }
   }
   const draco = new DRACOLoader();
-  draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/');
+  draco.setDecoderPath('/wp-content/uploads/argentum/wp/vendor/three@0.160.0/examples/jsm/libs/draco/gltf/');
   const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
   const roles = { paint: [], rim: [], glass: [], headlight: [] };
   const box = new THREE.Box3(), size = new THREE.Vector3(), tgtMain = new THREE.Vector3();
@@ -1314,7 +1314,7 @@ float agTyre;`)
   {
     const texLoader = new THREE.TextureLoader();
     const badgeTex = (file) => { const t = texLoader.load(file); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; return t; };
-    const shieldTex = badgeTex('https://onlinepixelcode-collab.github.io/argentum-premium/assets/models/badge-atlas.png'), capTex = badgeTex('https://onlinepixelcode-collab.github.io/argentum-premium/assets/models/badge-cap.png');
+    const shieldTex = badgeTex('/wp-content/uploads/argentum/assets/models/badge-atlas.png'), capTex = badgeTex('/wp-content/uploads/argentum/assets/models/badge-cap.png');
     const mkMat = (map) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.4, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.15, envMapIntensity: 0.45 });
     const v = new THREE.Vector3(), ATL = 338 / 624;
     const planarUV = (m, pick) => {

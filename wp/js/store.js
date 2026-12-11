@@ -1,16 +1,11 @@
 /* ==========================================================================
-   AGStore: data layer.
-   Browser-local database (localStorage) with live sync between tabs via
-   BroadcastChannel, so the Command Centre and My Garage update each other in
-   real time on the same device. When the site moves to WordPress this file is
-   the one seam to swap for the real API (same method names).
-   There are no built-in accounts: the workshop owner creates the admin
-   account on first visit to the sign-in page; clients register themselves.
+   AGStore: data layer, stored in WordPress by the Argentum Core plugin.
+   Same method names as before; reads are instant from the boot data, writes
+   are sent to the server in the background. Accounts are WordPress users:
+   the owner is made in wp-admin, clients register on the site.
    ========================================================================== */
 (function () {
-  const KEY = 'ag.db.v2';   // v2: starts empty (no sample records)
-  const SKEY = 'ag.session';
-  const chan = 'BroadcastChannel' in window ? new BroadcastChannel('argentum-live') : null;
+    const chan = 'BroadcastChannel' in window ? new BroadcastChannel('argentum-live') : null;
   const listeners = {};
   const DAY = 864e5;
 
@@ -43,20 +38,84 @@
     return { users: [], vehicles: [], bookings: [], updates: [], quotes: [], invoices: [], warranties: [], threads: [], leads: [], fleetLog: [], settings, priceOverrides: {}, outbox: [], reviewRequests: [], activity: [], jobcards: [], version: 2 };
   }
 
-  /* ---------------- core ---------------- */
-  let db;
-  function load() {
-    try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) { db = null; }
-    if (!db || !db.version) { db = seed(); save(true); }
+  /* ---------------- core ----------------
+     The database lives in WordPress (Argentum Core plugin). The page boots
+     with window.AG_BOOT (fetched by the loader before this file runs); every
+     change is diffed and sent to /wp-json/argentum/v1/sync. Other devices
+     pick changes up by polling; other tabs on this device via BroadcastChannel. */
+  const API = '/wp-json/argentum/v1';
+  const COLS = ['users', 'vehicles', 'bookings', 'updates', 'quotes', 'invoices', 'warranties', 'threads', 'leads', 'fleetLog', 'outbox', 'reviewRequests', 'jobcards'];
+  let db, me = null, nonce = '', shadow = {}, shadowMeta = '', actSeen = 0, pending = null, inflight = Promise.resolve();
+  const isTeam = () => !!me && me.role !== 'client';
+  const metaStr = () => JSON.stringify([db.settings, db.priceOverrides, db.content]);
+  function snapshot() {
+    shadow = {};
+    COLS.forEach((c) => { shadow[c] = {}; (db[c] || []).forEach((o) => { if (!o.private) shadow[c][o.id] = JSON.stringify(o); }); });
+    shadowMeta = metaStr(); actSeen = (db.activity || []).length;
   }
+  function adopt(boot) {
+    const d = (boot && boot.db) || {};
+    db = seed();
+    Object.keys(d).forEach((k) => { if (d[k] != null) db[k] = d[k]; });
+    if (Array.isArray(db.priceOverrides)) db.priceOverrides = {};
+    if (Array.isArray(db.content)) db.content = {};
+    db.activity = db.activity || [];
+    me = (boot && boot.me) || null; if (boot && 'nonce' in boot) nonce = boot.nonce || '';
+    snapshot();
+  }
+  function headers() { const h = { 'Content-Type': 'application/json', Accept: 'application/json' }; if (nonce) h['X-WP-Nonce'] = nonce; return h; }
+  async function api(path, body, method) {
+    const r = await fetch(API + path, { method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin', headers: headers(), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: path === '/sync' });
+    let j = null; try { j = await r.json(); } catch (e) { /* empty */ }
+    if (!r.ok) { const err = new Error((j && j.message) || 'Request failed'); err.status = r.status; throw err; }
+    return j;
+  }
+  function diff() {
+    const ops = [];
+    COLS.forEach((c) => {
+      const seen = new Set();
+      (db[c] || []).forEach((o) => {
+        if (o.private) return; seen.add(o.id);
+        const js = JSON.stringify(o);
+        if ((shadow[c] || {})[o.id] !== js) ops.push({ col: c, id: o.id, data: o });
+      });
+      Object.keys(shadow[c] || {}).forEach((id) => { if (!seen.has(id)) ops.push({ col: c, id, data: null }); });
+    });
+    const body = { ops };
+    if (isTeam() && metaStr() !== shadowMeta) { body.settings = db.settings; body.priceOverrides = db.priceOverrides; body.content = db.content; }
+    const act = db.activity.length - actSeen; if (act > 0) body.activity = db.activity.slice(0, act);
+    return (ops.length || body.settings || body.activity) ? body : null;
+  }
+  function remapIds(map) {
+    Object.entries(map || {}).forEach(([from, to]) => {
+      if (from === to) return;
+      db.users = db.users.filter((u) => u.id !== from || !db.users.some((x) => x.id === to)).map((u) => (u.id === from ? { ...u, id: to } : u));
+      ['vehicles', 'bookings', 'threads', 'quotes', 'invoices', 'warranties'].forEach((c) => (db[c] || []).forEach((o) => { if (o.user === from) o.user = to; if (o.owner === from) o.owner = to; }));
+    });
+  }
+  function flush() {
+    const body = diff(); if (!body) return inflight;
+    snapshot();   // optimistic: what we sent is now the baseline
+    inflight = inflight.then(() => api('/sync', body)).then((r) => {
+      if (r && r.remap && Object.keys(r.remap).length) { remapIds(r.remap); snapshot(); emit('change', { type: 'change' }); }
+      if (chan) chan.postMessage({ type: 'sync' });
+      return r;
+    }).catch((e) => { console.warn('[AGStore] could not save', e); if (e.status === 403) S.refresh(); throw e; });
+    inflight.catch(() => {});
+    return inflight;
+  }
+  function load() { adopt(window.AG_BOOT); }
   function save(silent, evt) {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { /* storage full or blocked */ }
-    if (!silent) { const msg = evt || { type: 'change' }; emit(msg.type, msg); if (chan) chan.postMessage(msg); }
+    clearTimeout(pending); pending = setTimeout(flush, 250);
+    if (!silent) { const msg = evt || { type: 'change' }; emit(msg.type, msg); }
   }
   function emit(type, payload) { (listeners[type] || []).concat(listeners['*'] || []).forEach((cb) => { try { cb(payload); } catch (e) { console.error(e); } }); }
-  if (chan) chan.onmessage = (e) => { load(); emit(e.data.type, e.data); };
-  window.addEventListener('storage', (e) => { if (e.key === KEY) { load(); emit('change', { type: 'change' }); } });
+  if (chan) chan.onmessage = () => { S.refresh(); };
+  window.addEventListener('pagehide', () => { const body = diff(); if (body && navigator.sendBeacon && !nonce) navigator.sendBeacon(API + '/sync', new Blob([JSON.stringify(body)], { type: 'application/json' })); else if (body) flush(); });
   load();
+  // live view: other devices' changes arrive every 30s while the page is visible
+  setInterval(() => { if (document.visibilityState === 'visible' && (isTeam() || me)) S.refresh(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) S.refresh(); });
 
   const S = {
     on(type, cb) { (listeners[type] = listeners[type] || []).push(cb); return () => { listeners[type] = listeners[type].filter((f) => f !== cb); }; },
@@ -68,38 +127,47 @@
     remove(col, id) { db[col] = (db[col] || []).filter((x) => x.id !== id); save(false, { type: col }); },
     settings() { return db.settings; },
     setSettings(patch) { Object.assign(db.settings, patch); S.log('Updated workshop settings'); save(false, { type: 'settings' }); },
-    reset() { localStorage.removeItem(KEY); load(); save(false, { type: 'reset' }); },
+    reset() { S.refresh(); },
+    /* pull the latest from WordPress; emits change when anything moved */
+    async refresh() {
+      await inflight.catch(() => {});
+      if (diff()) return;   // unsaved local edits first
+      try {
+        const b = await api('/boot'); const before = JSON.stringify([db, me && me.id]);
+        adopt(b); if (JSON.stringify([db, me && me.id]) !== before) emit('change', { type: 'change' });
+      } catch (e) { /* offline: keep what we have */ }
+    },
+    ready() { return inflight.catch(() => {}); },
+    /* read-only tracker for a reference (no sign-in): pulls one booking from WordPress */
+    async track(ref) {
+      try {
+        const r = await api('/booking/' + encodeURIComponent(String(ref || '').toUpperCase()));
+        const put = (col, o) => { if (!o || !o.id) return; db[col] = (db[col] || []).filter((x) => x.id !== o.id); db[col].push({ ...o, private: true }); };
+        put('users', r.owner); put('vehicles', r.vehicle); put('bookings', r.booking); (r.updates || []).forEach((u) => put('updates', u));
+        return r.booking;
+      } catch (e) { return null; }
+    },
     utils: { iso, parse, today, addDays, uid, ref, pad },
 
     /* ---------- auth ---------- */
-    session() { try { const s = JSON.parse(localStorage.getItem(SKEY)); return s ? S.find('users', s.id) : null; } catch (e) { return null; } },
-    login(idf, pw) {
-      const k = String(idf || '').trim().toLowerCase().replace(/\s/g, '');
-      const u = db.users.find((x) => x.email.toLowerCase() === k || x.mobile.replace(/\s/g, '') === k);
-      if (!u || u.pw !== hash(pw)) return null;
-      localStorage.setItem(SKEY, JSON.stringify({ id: u.id, at: Date.now() })); emit('auth', u); return u;
+    session() { return me ? (S.find('users', me.id) || me) : null; },
+    /* sign-in uses WordPress accounts; these return promises */
+    async login(idf, pw) {
+      await S.ready();
+      try { const b = await api('/login', { idf, pw }); adopt(b); emit('auth', me); emit('change', { type: 'change' }); return S.session(); } catch (e) { return null; }
     },
-    loginWithCode(idf) {
-      const k = String(idf || '').trim().toLowerCase().replace(/\s/g, '');
-      const u = db.users.find((x) => x.email.toLowerCase() === k || x.mobile.replace(/\s/g, '') === k);
-      if (!u) return null; localStorage.setItem(SKEY, JSON.stringify({ id: u.id, at: Date.now() })); emit('auth', u); return u;
+    async logout() { await S.ready(); try { adopt(await api('/logout', {})); } catch (e) { me = null; } emit('auth', null); emit('change', { type: 'change' }); },
+    hasAdmin() { return true; },   // the owner account is a WordPress user, made in wp-admin
+    async createOwner() { return { error: 'The owner account is set up in WordPress. Sign in with it.' }; },
+    async register({ name, email, mobile, password, marketing }) {
+      await S.ready();
+      try { const b = await api('/register', { name, email, mobile, password, marketing: !!marketing, popia: Date.now() }); adopt(b); emit('auth', me); return { user: S.session() }; } catch (e) { return { error: e.message }; }
     },
-    logout() { localStorage.removeItem(SKEY); emit('auth', null); },
-    hasAdmin() { return db.users.some((u) => u.role === 'admin'); },
-    createOwner({ name, email, mobile, password }) {
-      if (S.hasAdmin()) return { error: 'The owner account already exists. Sign in instead.' };
-      const u = S.insert('users', { role: 'admin', name, email, mobile, pw: hash(password), created: iso(today()), tags: [] }, { type: 'users' });
-      S.log(`${name} created the owner account`);
-      localStorage.setItem(SKEY, JSON.stringify({ id: u.id, at: Date.now() })); emit('auth', u); return { user: u };
-    },
-    register({ name, email, mobile, password }) {
-      if (db.users.some((u) => u.email.toLowerCase() === email.toLowerCase())) return { error: 'An account with this email already exists.' };
-      const u = S.insert('users', { role: 'client', name, email, mobile, pw: hash(password || Math.random()), prefs: { whatsapp: true, email: true, push: false }, created: iso(today()), tags: [], referral: (name.split(' ')[0] || 'AG').toUpperCase() + '-AG', popia: Date.now() }, { type: 'users' });
-      localStorage.setItem(SKEY, JSON.stringify({ id: u.id, at: Date.now() })); S.log(`New client account: ${name}`); return { user: u };
-    },
+    async lostPassword(idf) { try { await api('/lostpw', { idf }); return true; } catch (e) { return false; } },
+    async changePassword(password, rid) { try { const b = await api('/password', { password, rid }); if (b && b.db) adopt(b); return { ok: true }; } catch (e) { return { error: e.message }; } },
     userByContact(mobileOrEmail) {
       const k = String(mobileOrEmail || '').trim().toLowerCase().replace(/\s/g, '');
-      return db.users.find((x) => x.email.toLowerCase() === k || x.mobile.replace(/\s/g, '') === k);
+      return db.users.find((x) => (x.email || '').toLowerCase() === k || (x.mobile || '').replace(/\s/g, '') === k);
     },
 
     /* ---------- pricing (Services & Pricing Manager) ---------- */
@@ -151,9 +219,8 @@
       const me = S.session(); const actingStaff = p.staff || (me && me.role !== 'client');   // the team books on behalf of a client
       let user = (actingStaff ? null : me) || (p.contact.email && S.userByContact(p.contact.email)) || S.userByContact(p.contact.mobile);
       if (!user) {
-        user = S.insert('users', { role: 'client', name: p.contact.name, email: p.contact.email || '', mobile: p.contact.mobile, pw: hash(p.password || Math.random()), prefs: { whatsapp: p.contact.pref !== 'email', email: p.contact.pref !== 'whatsapp', push: false }, created: iso(today()), tags: [], guest: !p.account }, { type: 'users' });
+        user = S.insert('users', { role: 'client', name: p.contact.name, email: p.contact.email || '', mobile: p.contact.mobile, prefs: { whatsapp: p.contact.pref !== 'email', email: p.contact.pref !== 'whatsapp', push: false }, created: iso(today()), tags: [], guest: !p.account }, { type: 'users' });
       }
-      if (p.account && !S.session()) localStorage.setItem(SKEY, JSON.stringify({ id: user.id, at: Date.now() }));
       let vid = p.vehicleId;
       if (!vid) { const v = S.insert('vehicles', { owner: user.id, ...p.vehicle }, { type: 'vehicles' }); vid = v.id; }
       const P = AG.pkg(p.pkg); const size = (S.find('vehicles', vid) || {}).size || 'sedan';
@@ -167,6 +234,15 @@
       S.insert('updates', { booking: b.id, stage: 0, at: Date.now(), by: 'system', note: 'Reservation confirmed.' }, { type: 'updates' });
       const thread = S.insert('threads', { user: user.id, channel: p.source === 'Concierge' ? 'Concierge' : 'Website', subject: `${S.vehicleName(vid)} — ${P ? P.name : ''}`, msgs: [{ from: 'studio', at: Date.now(), text: `Reservation ${b.ref} confirmed. Reply here to change anything.` }] }, { type: 'threads' });
       b.thread = thread.id;
+      { // plain-text summary for the emails WordPress sends (company notice + client confirmation)
+        const v = S.find('vehicles', vid) || {}; const adds = (b.addons || []).map((x) => (AG.addon(x) || {}).name).filter(Boolean);
+        b.summary = { name: p.contact.name, mobile: p.contact.mobile, email: p.contact.email || '', pref: p.contact.pref || '',
+          vehicle: [v.year, v.make, v.model].filter(Boolean).join(' ') + (v.reg ? ` · ${v.reg}` : '') + (v.colour ? ` · ${v.colour}` : ''),
+          size: (AG.SIZES.find((z) => z.id === v.size) || {}).label || '', service: P ? P.name : '', addons: adds.join(', '),
+          dropoff: `${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}`, handback: S.fmtDate(S.handBack(b.date, b.days)),
+          estimate: b.total ? (b.from ? 'From ' : '') + AG.fmt(b.total) + (b.from ? ' (final quote after inspection)' : '') : 'Quoted after inspection',
+          courtesy: b.courtesy ? ((AG.FLEET.find((f) => f.id === b.courtesy) || {}).name || 'Requested') : 'No', collection: b.collection ? 'Yes' : 'No', notes: b.notes || '' };
+      }
       (p.confirmVia || ['whatsapp']).forEach((ch) => S.queue(ch, b, 'confirmation'));
       S.queue('reminder', b, '24h'); S.queue('reminder', b, '2h');
       db.leads.forEach((l) => { if (l.mobile && p.contact.mobile && l.mobile.replace(/\s/g, '') === p.contact.mobile.replace(/\s/g, '')) l.status = 'converted'; });
@@ -226,8 +302,9 @@
       let o; try { o = JSON.parse(decodeURIComponent(escape(atob(String(str).replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return null; }
       if (!o || !/^ARG-[A-Z0-9]{5}$/.test(o.r || '')) return null;
       let b = S.bookingByRef(o.r);
+      if (b || !isTeam()) return b || null;   // the booking is already in WordPress
       let user = (b && S.find('users', b.user)) || (o.u.m && S.userByContact(o.u.m)) || (o.u.e && S.userByContact(o.u.e));
-      if (!user) { user = { id: uid('us'), role: 'client', name: o.u.n || 'Client', email: o.u.e || '', mobile: o.u.m || '', pw: hash(Math.random()), prefs: { whatsapp: true, email: !!o.u.e, push: false }, created: iso(today()), tags: [], imported: true }; db.users.push(user); }
+      if (!user) { user = { id: uid('us'), role: 'client', name: o.u.n || 'Client', email: o.u.e || '', mobile: o.u.m || '', prefs: { whatsapp: true, email: !!o.u.e, push: false }, created: iso(today()), tags: [], imported: true }; db.users.push(user); }
       let veh = b && S.find('vehicles', b.vehicle);
       if (!veh) { veh = { id: uid('ve'), owner: user.id, make: o.v.mk, model: o.v.md, year: o.v.y, colour: o.v.c, reg: o.v.g, size: o.v.z }; db.vehicles.push(veh); }
       const fresh = !b;
@@ -241,28 +318,12 @@
       return b;
     },
     siteBase() { return location.origin.replace(/wrap-ppf-studio\/$/, ''); },
-    trackLink(b) { return `${S.siteBase()}/my-garage/?ref=${b.ref}&d=${S.snap(b)}`; },
-    dashLink(b) { return `${S.siteBase()}/command-centre/#import=${S.snap(b)}`; },
+    trackLink(b) { return `${S.siteBase()}/my-garage/?ref=${b.ref}`; },
+    dashLink(b) { return `${S.siteBase()}/command-centre/#bookings`; },
     /* Booking emails: the workshop gets every booking, the client gets a confirmation.
        Sent through FormSubmit (no account needed; the workshop inbox confirms once on the first booking). */
-    emailBooking(b) {
-      const u = S.find('users', b.user) || {}; const v = S.find('vehicles', b.vehicle) || {}; const P = AG.pkg(b.pkg) || {};
-      const adds = (b.addons || []).map((a) => (AG.addon(a) || {}).name).filter(Boolean).join(', ');
-      const total = b.total ? (b.from ? 'From ' : '') + AG.fmt(b.total) + (b.from ? ' (final quote after inspection)' : '') : 'Quoted after inspection';
-      const when = `${S.fmtDate(b.date)} at ${S.slotTime(b.slot)}`;
-      const body = { _subject: `New booking ${b.ref} · ${u.name || ''} · ${P.name || ''}`, _template: 'table', _captcha: 'false',
-        Reference: b.ref, Client: u.name || '', Mobile: u.mobile || '', Email: u.email || '', Vehicle: [v.year, v.make, v.model].filter(Boolean).join(' ') + (v.reg ? ` · ${v.reg}` : '') + (v.colour ? ` · ${v.colour}` : ''),
-        Size: (AG.SIZES.find((z) => z.id === v.size) || {}).label || '', Package: P.name || '', 'Add-ons': adds || 'None', 'Drop-off': when, Estimate: total,
-        'Courtesy car': b.courtesy ? ((AG.FLEET.find((f) => f.id === b.courtesy) || {}).name || 'Requested') : 'No', Notes: b.notes || '',
-        'Add to the dashboard': S.dashLink(b), 'Client tracker': S.trackLink(b) };
-      if (u.email) {
-        body.email = u.email; body._replyto = u.email;
-        body._autoresponse = `Hi ${(u.name || '').split(' ')[0] || 'there'}, thank you for booking with Argentum Bespoke Motorworks. Your reservation is confirmed.\n\nReference: ${b.ref}\nVehicle: ${[v.make, v.model].filter(Boolean).join(' ')}\nService: ${P.name || ''}${adds ? ' + ' + adds : ''}\nDrop-off: ${when}\nEstimate: ${total}\n\nWorkshop: ${AG.BIZ.address}\nTrack your car: ${S.trackLink(b)}\n\nNeed to change anything? WhatsApp ${AG.BIZ.whatsapp} or call ${AG.BIZ.phone}.\n\nArgentum Bespoke Motorworks`;
-      }
-      return fetch(`https://formsubmit.co/ajax/${AG.BIZ.email}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
-        .then((r) => r.json()).then((j) => { const ok = j && (j.success === true || j.success === 'true'); S.log(ok ? `Booking email sent for ${b.ref}` : `Booking email for ${b.ref} needs attention: ${(j && j.message) || 'unknown'}`); return { ok, message: j && j.message }; })
-        .catch(() => { S.log(`Booking email for ${b.ref} could not be sent (offline?)`); return { ok: false }; });
-    },
+    /* booking emails are sent by WordPress (Contact Form 7 templates) when the booking is saved */
+    emailBooking(b) { return flush().then(() => ({ ok: true }), () => ({ ok: false })); },
     /* the client's message to the workshop's business WhatsApp */
     waToWorkshop(b) {
       const u = S.find('users', b.user) || {}; const v = S.find('vehicles', b.vehicle) || {}; const P = AG.pkg(b.pkg) || {};
@@ -334,16 +395,16 @@ Reply here to change anything.`;
     },
     updateUser(id, patch, label) {
       const u = S.find('users', id); if (!u) return null;
-      if (patch.password) { u.pw = hash(patch.password); delete patch.password; }
+      if (patch.password) { S.changePassword(patch.password, u.id === (me && me.id) ? undefined : u.id); delete patch.password; }
       Object.assign(u, patch); if (label) S.log(label); save(false, { type: 'users', id }); return u;
     },
     setPassword(idf, pw) {
       const u = S.userByContact(idf); if (!u) return false;
-      u.pw = hash(pw); S.log(`Password reset for ${u.name}`); save(false, { type: 'users', id: u.id }); return true;
+      S.changePassword(pw, u.id); S.log(`Password reset for ${u.name}`); return true;
     },
     inviteMember({ name, email, mobile, role }) {
       if (db.users.some((u) => u.email.toLowerCase() === String(email).toLowerCase())) return { error: 'That email already has an account.' };
-      const u = { id: uid('u'), role: role || 'staff', name, email, mobile: mobile || '', pw: hash(Math.random()), invited: Date.now() };
+      const u = { id: uid('u'), role: role || 'staff', name, email, mobile: mobile || '', invited: Date.now() };
       db.users.push(u); S.log(`Invited ${name} as ${u.role}`); save(false, { type: 'users', id: u.id }); return { user: u };
     },
     /* quotes & invoices */

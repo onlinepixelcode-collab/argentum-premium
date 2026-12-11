@@ -9,8 +9,8 @@
 
   /* brand palette (premium.css tokens flattened to hex for email clients) */
   const THEMES = {
-    dark: { outer: '#080807', body: '#0D0D0C', card: '#151513', line: '#262523', line2: '#3B3A37', head: '#F4F1EC', text: '#B9B5AF', muted: '#8E8B86', accentInk: '#FF4E00', logo: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-dark.png', scheme: 'dark' },
-    light: { outer: '#EAE6DF', body: '#F4F1EC', card: '#FFFFFF', line: '#DCD8D1', line2: '#C3BFB8', head: '#111110', text: '#4A4946', muted: '#73716D', accentInk: '#FF4E00', logo: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png', scheme: 'light' },
+    dark: { outer: '#080807', body: '#0D0D0C', card: '#151513', line: '#262523', line2: '#3B3A37', head: '#F4F1EC', text: '#B9B5AF', muted: '#8E8B86', accentInk: '#FF4E00', logo: '/wp-content/uploads/argentum/assets/brand/logo-on-dark.png', scheme: 'dark' },
+    light: { outer: '#EAE6DF', body: '#F4F1EC', card: '#FFFFFF', line: '#DCD8D1', line2: '#C3BFB8', head: '#111110', text: '#4A4946', muted: '#73716D', accentInk: '#FF4E00', logo: '/wp-content/uploads/argentum/assets/brand/logo-on-light.png', scheme: 'light' },
   };
   const AFTERCARE = {
     ppf: ['Keep the car dry for 48 hours and skip washing for the first 7 days.', 'Small haze or moisture spots under the film clear as it cures.', 'Hand wash only. Keep pressure washers 30 cm from film edges.'],
@@ -40,7 +40,7 @@
     const serif = "'Montserrat','Helvetica Neue',Arial,sans-serif";
     const mono = "'JetBrains Mono',Menlo,Consolas,'Courier New',monospace";
     const lab = (c) => `font-family:${mono};font-size:11px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:${c || T.muted};font-weight:normal;`;
-    const img = abs(d.v.photo || d.svc.img || 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/supercar-white.jpg');
+    const img = abs(d.v.photo || d.svc.img || '/wp-content/uploads/argentum/assets/photo/supercar-white.jpg');
     const track = S.trackLink(b).replace(/^.*?my-garage\.html/, base + '/my-garage/');
     const totalTxt = d.total ? `${d.from ? 'From ' : ''}${AG.fmt(d.total)}` : 'Quote after inspection';
     const totalNote = d.from || !d.total ? 'Final quote after inspection, confirmed before any work begins.' : 'Payable on collection. Tax invoice issued.';
@@ -59,7 +59,7 @@
 <meta name="color-scheme" content="${T.scheme}"><meta name="supported-color-schemes" content="${T.scheme}">
 <title>${e(subject(b))}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
-<!--[if !mso]><!--><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500&family=Inter+Tight:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet"><!--<![endif]-->
+<!--[if !mso]><!--><link href="/wp-content/uploads/argentum/wp/vendor/fonts.css" rel="stylesheet"><!--<![endif]-->
 <style>
   body,table,td,a{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}table,td{mso-table-lspace:0;mso-table-rspace:0}img{-ms-interpolation-mode:bicubic;border:0;outline:none;text-decoration:none;display:block}
   a{color:${T.head}}

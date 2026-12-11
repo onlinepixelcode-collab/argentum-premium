@@ -1,16 +1,14 @@
 <!doctype html>
 <html lang="en-ZA" data-mode="day">
 <head>
-  <base href="https://onlinepixelcode-collab.github.io/argentum-premium/wrap-ppf-studio/">
+  <base href="/wp-content/uploads/argentum/wrap-ppf-studio/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F4F1EC">
 <title>Configurator | Argentum Bespoke Motorworks</title>
 <meta name="description" content="Preview vinyl wrap colours, finishes and paint protection film in 3D, then download your build as a PDF. A digital preview by Argentum Bespoke Motorworks, Durban.">
 <link rel="icon" href="assets/brand/mark.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Montserrat:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="/wp-content/uploads/argentum/wp/vendor/fonts.css">
 <script>
   /* On the Argentum site this app sits inside configurator.html (site header and footer around it). Direct visits go to that page. */
   (function () {
@@ -382,7 +380,7 @@
   <canvas id="stage" aria-label="3D preview of the car. Drag to rotate, pinch or scroll to zoom."></canvas>
 
   <header class="top">
-    <a class="brand" href="https://onlinepixelcode-collab.github.io/argentum-premium/" aria-label="Argentum Bespoke Motorworks">
+    <a class="brand" href="/" aria-label="Argentum Bespoke Motorworks">
       <img class="lg-light" src="assets/brand/logo-on-light.png" alt="Argentum Bespoke Motorworks" width="700" height="250">
       <img class="lg-dark" src="assets/brand/logo-on-dark.png" alt="" width="700" height="250">
     </a>
@@ -543,8 +541,8 @@
 
   <script type="importmap">
   { "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      "three": "/wp-content/uploads/argentum/wp/vendor/three@0.170.0/build/three.module.js",
+      "three/addons/": "/wp-content/uploads/argentum/wp/vendor/three@0.170.0/examples/jsm/"
   } }
   </script>
   <script type="module">
@@ -972,7 +970,7 @@
   const loadBar = document.getElementById('loadBar');
   const manager = new THREE.LoadingManager();
   manager.onProgress = (_, a, b) => { loadBar.style.width = Math.round((a / b) * 100) + '%'; };
-  const draco = new DRACOLoader(manager).setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/');
+  const draco = new DRACOLoader(manager).setDecoderPath('/wp-content/uploads/argentum/wp/vendor/three@0.170.0/examples/jsm/libs/draco/gltf/');
   const loader = new GLTFLoader(manager).setDRACOLoader(draco);
   let car = null; const carSize = new THREE.Vector3();
   const tex = (m) => m.map || null;
@@ -1627,13 +1625,13 @@
     if (!coarse) {   // computer: hand over to the phone
       const link = buildLink('&ar=1');
       body.innerHTML = `<p>AR works on your phone. Scan this code with your phone camera to open this exact build, then tap <b>View in your driveway</b>.</p><div class="ar-qr" id="arQr"></div><p class="note">iPhone (Safari) and most Android phones with Google Play Services for AR.</p>`;
-      try { await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'); new window.QRCode($('#arQr'), { text: link, width: 360, height: 360, correctLevel: window.QRCode.CorrectLevel.M }); }
+      try { await loadScript('/wp-content/uploads/argentum/wp/vendor/qrcodejs@1.0.0/qrcode.min.js'); new window.QRCode($('#arQr'), { text: link, width: 360, height: 360, correctLevel: window.QRCode.CorrectLevel.M }); }
       catch (e) { $('#arQr').outerHTML = `<p><a href="${link}">${link}</a></p>`; }
       return;
     }
     body.innerHTML = `<div class="ar-spin" aria-hidden="true"></div><p style="text-align:center">Preparing your ${state.wrap.name} build for AR…</p>`;
     try {
-      const [url] = await Promise.all([buildGLB(), loadScript('https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js', true)]);
+      const [url] = await Promise.all([buildGLB(), loadScript('/wp-content/uploads/argentum/wp/vendor/model-viewer@3.5.0/model-viewer.min.js', true)]);
       await customElements.whenDefined('model-viewer');
       body.innerHTML = `<model-viewer id="arMv" src="${url}" ar ar-modes="webxr quick-look" ar-scale="fixed" ar-placement="floor" camera-orbit="35deg 72deg auto" camera-controls touch-action="pan-y" shadow-intensity="1" environment-image="neutral" exposure="1" alt="Your ${state.wrap.name} build in 3D"><button slot="ar-button" class="ar-go" type="button">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19.5 7.8v8.4L12 20.5l-7.5-4.3V7.8z"/><path d="M4.5 7.8 12 12l7.5-4.2M12 12v8.5"/></svg>'}View in your driveway</button></model-viewer><p>Point your camera at the ground, then the car appears life-size: about 4.6 m long. Walk around it to see your build in your own driveway.</p><p class="note">The colour and finish carry into AR. PPF and colour-shift effects show only in the studio view.</p>`;
       const mv = $('#arMv');
@@ -1698,7 +1696,7 @@
   async function makePDF(opts = {}) {
     const btn = $('#pdfBtn'); btn.setAttribute('aria-busy', 'true'); const label = btn.innerHTML; btn.lastChild.textContent = 'PDF…';
     try {
-      if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      if (!window.jspdf) await loadScript('/wp-content/uploads/argentum/wp/vendor/jspdf@2.5.1/jspdf.umd.min.js');
       const b64 = (url) => fetch(url).then((r) => r.arrayBuffer()).then((buf) => { let bin = ''; const by = new Uint8Array(buf); for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); });
       const [logo, mark, fMed, fSemi, fReg, fIMed] = await Promise.all([toDataURL('assets/brand/logo-on-light.png'), toDataURL('assets/brand/mark.png'),
         b64('assets/fonts/Montserrat-Medium.ttf'), b64('assets/fonts/Montserrat-SemiBold.ttf'), b64('assets/fonts/InterTight-Regular.ttf'), b64('assets/fonts/InterTight-Medium.ttf')]);

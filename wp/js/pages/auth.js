@@ -53,7 +53,7 @@
     const u = S.session(); const box = $('#signedIn'); if (!box) return;
     if (!u) { box.innerHTML = ''; return; }
     box.innerHTML = `<div class="signed"><span class="pt-av">${esc(initials(u.name))}</span><div>Signed in as<b>${esc(u.name)}</b></div><a class="btn btn--sm btn--primary" href="${homeFor(u)}">My Garage ${AGUI.I.arrow}</a><button class="btn btn--sm" type="button" id="soBtn">Sign out</button></div>`;
-    $('#soBtn').addEventListener('click', () => { S.logout(); signedBanner(); toast('Signed out', 'See you soon.'); });
+    $('#soBtn').addEventListener('click', async () => { await S.logout(); signedBanner(); toast('Signed out', 'See you soon.'); });
   }
 
   /* ---------- flash messages ---------- */
@@ -74,8 +74,8 @@
       if (!id) { err(pwForm, 'Enter your email address or mobile number.'); $('#lgId').focus(); return; }
       if (!pw) { err(pwForm, 'Enter your password.'); $('#lgPw').focus(); return; }
       const btn = pwForm.querySelector('[type=submit]'); busy(btn, true, 'Signing in…');
-      setTimeout(() => {
-        const u = S.login(id, pw);
+      setTimeout(async () => {
+        const u = await S.login(id, pw);
         if (!u) { busy(btn, false); err(pwForm, 'That email/mobile and password don’t match. <a class="link-u" href="/forgot-password/">Forgot your password?</a>'); $('#lgPw').select(); return; }
         toast(`Welcome back, ${u.name.split(' ')[0]}`, u.role === 'client' ? 'Opening My Garage…' : 'Opening the Command Centre…');
         setTimeout(() => go(u), 450);
@@ -114,6 +114,27 @@
     }
   }
 
+  /* ======================= FORGOT PASSWORD ======================= */
+  if (page === 'forgot-password') {
+    const lede = $('.auth__card .lede');
+    if (lede && S.lostPassword) {
+      lede.textContent = 'Enter the email or mobile number on your account and we will email you a link to choose a new password.';
+      const f = document.createElement('form'); f.className = 'fstack'; f.id = 'fpForm'; f.noValidate = true; f.style.marginBottom = '22px';
+      f.innerHTML = `<label class="field"><span>Email or mobile</span><input class="input" id="fpId" autocomplete="username" placeholder="you@email.com or 072 555 0142"></label>
+        <p class="ferr" aria-live="assertive"></p>
+        <button class="btn btn--lg btn--block" type="submit"><span>Email me a reset link</span></button>
+        <p class="muted" style="margin:6px 0 0">No email on your account? Message the workshop instead:</p>`;
+      lede.after(f);
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault(); err(f, '');
+        const id = norm($('#fpId').value); if (!id) { err(f, 'Enter your email address or mobile number.'); $('#fpId').focus(); return; }
+        const btn = f.querySelector('[type=submit]'); busy(btn, true, 'Sending…');
+        await S.lostPassword(id); busy(btn, false);
+        f.innerHTML = `<div class="flash" role="status"><i></i><span>If an account matches <b>${esc(id)}</b>, a reset link is on its way to its email address. Check your spam folder if it hasn't arrived in a few minutes.</span></div>`;
+      });
+    }
+  }
+
   /* ======================= REGISTER ======================= */
   if (page === 'register') {
     signedBanner(); S.on('auth', signedBanner);
@@ -131,8 +152,8 @@
       if (pw.length < 8) return bad('Choose a password of at least 8 characters.', $('#rgPw'));
       if (!$('#rgPopia').checked) return bad('Please accept the privacy notice so we can look after your details under POPIA.', $('#rgPopia'));
       const btn = form.querySelector('[type=submit]'); busy(btn, true, 'Creating your garage…');
-      setTimeout(() => {
-        const r = S.register({ name, mobile, email, password: pw, marketing: $('#rgMkt').checked });
+      setTimeout(async () => {
+        const r = await S.register({ name, mobile, email, password: pw, marketing: $('#rgMkt').checked });
         if (r.error) { busy(btn, false); err(form, esc(r.error) + ' <a class="link-u" href="/login/">Sign in instead</a>.'); return; }
         toast(`Welcome to Argentum, ${name.split(' ')[0]}`, 'Your garage is ready.');
         setTimeout(() => { location.href = '/my-garage/?welcome=1'; }, 500);

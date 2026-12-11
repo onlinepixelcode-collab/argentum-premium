@@ -46,8 +46,8 @@
       sameAs: [B.instagram, B.tiktok] };
   };
 
-  /* ---------- real Argentum workshop photographs, per project (https://onlinepixelcode-collab.github.io/argentum-premium/assets/img) ---------- */
-  const R = (n) => `https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/${n}.jpg`;
+  /* ---------- real Argentum workshop photographs, per project (/wp-content/uploads/argentum/assets/img) ---------- */
+  const R = (n) => `/wp-content/uploads/argentum/assets/img/${n}.jpg`;
   const REAL = {
     'x5-ppf': [['x5-black', 'Black BMW X5 M Sport in the Argentum workshop after full-body PPF', 1], ['x5-exterior', 'The BMW X5 outside the workshop'], ['x5-rear-ppf', 'Film being fitted to the rear of the BMW X5'], ['x5-bumper-off', 'The BMW X5 with its bumper removed so the film can wrap the edges']],
     'x4-ppf': [['x4-rear-1', 'BMW X4 with the rear bumper removed for full-body PPF', 1], ['x4-rear-2', 'Rear of the BMW X4 during the film install'], ['x4-rear-3', 'The BMW X4 rear with film fitted']],
@@ -65,9 +65,9 @@
   const photos = (p) => (REAL[p.id] || []).map(([n, alt, land]) => ({ src: R(n), alt, land: !!land }));
   const cover = (p) => photos(p)[0] || null;
 
-  /* ---------- licensed mood photography (https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo), tagged by finish ----------
+  /* ---------- licensed mood photography (/wp-content/uploads/argentum/assets/photo), tagged by finish ----------
      Not photographs of Argentum jobs: alt text describes what each photo shows. */
-  const P = (n, alt, tags, land) => ({ n, src: `https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/${n}.jpg`, alt, tags, land: !!land });
+  const P = (n, alt, tags, land) => ({ n, src: `/wp-content/uploads/argentum/assets/photo/${n}.jpg`, alt, tags, land: !!land });
   const PHOTOS = [
     P('ppf-film', 'Gloved hands smoothing protective film across a blue painted panel', ['PPF'], true),
     P('matte-headlight', 'Thin lines of light tracing the bonnet and headlight of a dark sports car', ['PPF'], true),

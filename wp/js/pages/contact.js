@@ -97,6 +97,16 @@
       S.insert('threads', { user: user ? user.id : null, guest: user ? undefined : { name, mobile, email }, channel: 'Website', subject, unread: true, msgs: [{ from: 'client', at: now, text: msg }] }, { type: 'message' });
       S.insert('leads', { name, mobile, email, interest: subject, source: 'Contact form', at: now, status: 'new', popia: now }, { type: 'leads' });
     }
+    // the message itself is emailed by Contact Form 7 (workshop notice + client acknowledgement)
+    const cf = window.AG_CF7 && window.AG_CF7.contact;
+    if (cf) {
+      const fd = new FormData();
+      Object.entries({ _wpcf7: cf, _wpcf7_version: window.AG_CF7.v || '', _wpcf7_locale: 'en_US', _wpcf7_unit_tag: `wpcf7-f${cf}-o1`, _wpcf7_container_post: 0,
+        'your-name': name, 'your-mobile': mobile, 'your-email': email, 'your-vehicle': vehicle, 'your-topic': topic[1], 'your-message': msg, 'popia': '1' }).forEach(([k, v]) => fd.append(k, v));
+      fetch(`/wp-json/contact-form-7/v1/contact-forms/${cf}/feedback`, { method: 'POST', body: fd, credentials: 'same-origin' })
+        .then((r) => r.json()).then((j) => { if (!j || j.status !== 'mail_sent') console.warn('[contact] form status', j && j.status, j && j.message); })
+        .catch((er) => console.warn('[contact] could not send', er));
+    }
     $('#doneText').textContent = `Thanks, ${name.split(' ')[0]}. Your message is with the workshop team and we'll reply on ${mobile} during workshop hours.`;
     $('#doneWa').href = wa(`Hi Argentum, it's ${name}. I just sent a message on your website about: ${subject}.`);
     f.classList.add('is-done');

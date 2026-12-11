@@ -103,14 +103,14 @@
   /* ---------- domain helpers ---------- */
   const veh = (id) => S.find('vehicles', id) || {};
   const vname = (id) => { const v = veh(id); return v.make ? `${v.make} ${v.model}` : 'Vehicle'; };
-  const vphoto = (v) => (v && v.photo) || 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/m4-matte.jpg';
+  const vphoto = (v) => (v && v.photo) || '/wp-content/uploads/argentum/assets/photo/m4-matte.jpg';
   const pkgName = (id) => (AG.pkg(id) || {}).name || '—';
   const user = (id) => S.find('users', id) || {};
   const handBack = (b) => S.handBack(b.date, b.days || 1);
   const stageP = (b) => Math.max(0, Math.min(1, (b.stage || 0) / (AG.STAGES.length - 1)));
   const active = (b) => ['in-studio', 'ready'].includes(b.status);
   const upcoming = (b) => ['confirmed', 'pending'].includes(b.status) && b.date >= todayISO();
-  const ASSETS = ['m4-matte', 'headlight-black', 'ppf-film', 'wash-gtr', 'supercar-white', 'porsche-rain', 'matte-side', 'ppf-film', 'matte-headlight', 'headlight-gray', 'porsche-tail', 'hero-1', 'matte-led', 'm4-matte', 'brake-rs6', 'porsche-tail', 'hero-3', 'silhouette', 'foam-x6', 'brake-system', 'matte-mirror', 'tunnel', 'coupe-street', 'night-motion', 'garage-porsche', 'coupe-street', 'beading-black', 'ppf-film', 'leather'].map((n) => `https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/${n}.jpg`);
+  const ASSETS = ['m4-matte', 'headlight-black', 'ppf-film', 'wash-gtr', 'supercar-white', 'porsche-rain', 'matte-side', 'ppf-film', 'matte-headlight', 'headlight-gray', 'porsche-tail', 'hero-1', 'matte-led', 'm4-matte', 'brake-rs6', 'porsche-tail', 'hero-3', 'silhouette', 'foam-x6', 'brake-system', 'matte-mirror', 'tunnel', 'coupe-street', 'night-motion', 'garage-porsche', 'coupe-street', 'beading-black', 'ppf-film', 'leather'].map((n) => `/wp-content/uploads/argentum/assets/photo/${n}.jpg`);
 
   /* ---------- files ---------- */
   function imgFile(file, max = 1100, q = 0.78) {
@@ -144,7 +144,7 @@
   /* ---------- documents ---------- */
   const B = AG.BIZ;
   function docHead(kind, no, rows) {
-    return `<header class="doc__hd"><div><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png" alt="${esc(B.name)}" class="doc__logo"><p class="doc__addr">${esc(B.address)}<br>${esc(B.phone)} · ${esc(B.email)}</p></div>
+    return `<header class="doc__hd"><div><img src="/wp-content/uploads/argentum/assets/brand/logo-on-light.png" alt="${esc(B.name)}" class="doc__logo"><p class="doc__addr">${esc(B.address)}<br>${esc(B.phone)} · ${esc(B.email)}</p></div>
       <div class="doc__meta"><b class="doc__kind">${esc(kind)}</b><span class="doc__no">${esc(no)}</span><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div></header>`;
   }
   function docTo(u, v) {
@@ -178,7 +178,7 @@
   function certDoc(w) {
     const u = user(w.user); const v = veh(w.vehicle);
     return `<article class="doc doc--cert"><div class="cert__ring">${window.AGUI ? AGUI.gaugeSVG({ ticks: true }) : ''}</div>
-      <img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png" alt="${esc(B.name)}" class="doc__logo doc__logo--c">
+      <img src="/wp-content/uploads/argentum/assets/brand/logo-on-light.png" alt="${esc(B.name)}" class="doc__logo doc__logo--c">
       <p class="cert__k">Certificate of protection</p>
       <h2 class="cert__h">${esc(w.service)}</h2>
       <p class="cert__v">${esc(v.make || '')} ${esc(v.model || '')}${v.reg ? ' · ' + esc(v.reg) : ''}</p>
@@ -294,7 +294,7 @@
       document.addEventListener('click', (e) => { if (!e.target.closest('.pt-user')) setU(false); });
       menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setU(false); ub.focus(); } });
     }
-    document.addEventListener('click', (e) => { if (e.target.closest('[data-signout]')) { S.logout(); location.href = '/login/?signedout=1'; } });
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-signout]')) { S.logout().then(() => { location.href = '/login/?signedout=1'; }); } });
 
     /* router */
     const view = $('#view');

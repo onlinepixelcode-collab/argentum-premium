@@ -145,7 +145,7 @@
         <p class="pmuted" style="margin:10px 0 18px">Drop-off ${A.fmtD(nx.date, { weekday: 'long', day: 'numeric', month: 'long' })} at ${S.slotTime(nx.slot)}</p></div>
         <a class="btn btn--primary" href="#bookings">Manage booking ${AGUI.I.arrow}</a></div></article>`;
     } else {
-      hero = `<article class="car-hero" style="min-height:440px"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/supercar-white.jpg" alt="A white supercar photographed against a black background">
+      hero = `<article class="car-hero" style="min-height:440px"><img src="/wp-content/uploads/argentum/assets/photo/supercar-white.jpg" alt="A white supercar photographed against a black background">
         <div class="car-hero__in"><div><span class="plabel">Your garage is ready</span><h2 class="h2" style="margin-top:12px">Ready to give your vehicle some <span class="serif">love?</span></h2></div><a class="btn btn--primary" href="/reserve/">Reserve your slot ${AGUI.I.arrow}</a></div></article>`;
     }
     const nextCard = nx ? `<div class="pc"><div class="pc__hd"><h3>Next drop-off <small>${esc(nx.ref)}</small></h3><a href="#bookings">Manage</a></div>${cd(dropTs(nx))}
@@ -522,7 +522,7 @@
     const msg = `I trust Argentum Bespoke Motorworks in Durban with my car — PPF, ceramic and wraps done properly. Book with my link: ${link}`;
     const count = S.where('users', (u) => u.referredBy === code).length;
     return head('11', 'Refer a Friend', 'Share the <span class="serif-o">shine.</span>', 'Know someone who loves their car as much as you do? Send them your personal link.')
-      + `<div class="pg pg--side"><div class="car-hero" style="min-height:420px"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/hero-1.jpg" alt="A dark supercar in drifting smoke"><div class="car-hero__in" style="display:block;width:100%"><span class="plabel">Your personal link</span><h2 class="h2" style="margin:12px 0 22px;max-width:14ch">Good cars deserve good <span class="serif">company.</span></h2>
+      + `<div class="pg pg--side"><div class="car-hero" style="min-height:420px"><img src="/wp-content/uploads/argentum/assets/photo/hero-1.jpg" alt="A dark supercar in drifting smoke"><div class="car-hero__in" style="display:block;width:100%"><span class="plabel">Your personal link</span><h2 class="h2" style="margin:12px 0 22px;max-width:14ch">Good cars deserve good <span class="serif">company.</span></h2>
           <div class="ref-code ref-code--hero"><code id="refLink">${esc(link)}</code><button class="btn btn--xs btn--primary" data-act="copy" data-id="${esc(link)}">${ic('copy', 14)} Copy</button></div>
           <div class="row mt-2"><a class="btn btn--sm" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${A.waIcon(16)} Share on WhatsApp</a><a class="btn btn--sm" href="mailto:?subject=${encodeURIComponent('Argentum Bespoke Motorworks')}&body=${encodeURIComponent(msg)}">${ic('mail', 16)} Email</a></div></div></div>
         <div class="pg" style="align-content:start"><div class="pc kpi"><div class="kpi__k">Your code ${ic('gift', 18)}</div><div class="kpi__v" style="font-size:30px">${esc(code)}</div><div class="kpi__d">${count} friend${count === 1 ? '' : 's'} referred so far</div></div>
@@ -600,7 +600,7 @@
   /* ======================= guest tracker ======================= */
   function guest() {
     const main = $('#main');
-    main.innerHTML = `<div class="pt-guest"><header class="pt-top" style="position:sticky"><a href="/home/" class="pt-logo" aria-label="${esc(AG.BIZ.name)}"><img class="logo--d" src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-dark.png" alt="${esc(AG.BIZ.name)}"><img class="logo--l" src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png" alt=""></a>
+    main.innerHTML = `<div class="pt-guest"><header class="pt-top" style="position:sticky"><a href="/home/" class="pt-logo" aria-label="${esc(AG.BIZ.name)}"><img class="logo--d" src="/wp-content/uploads/argentum/assets/brand/logo-on-dark.png" alt="${esc(AG.BIZ.name)}"><img class="logo--l" src="/wp-content/uploads/argentum/assets/brand/logo-on-light.png" alt=""></a>
       <div class="pt-top__r"><span class="pt-live"><span class="dot-live"></span><span class="t">Live</span></span>${A.themeBtn()}<a class="btn btn--sm btn--primary" href="/login/?next=${encodeURIComponent('/my-garage/')}">Sign in</a></div></header><div id="view" class="pt-view trk-guest" tabindex="-1"></div></div>`;
     A.bindTheme(main);
     const v = $('#view');
@@ -615,7 +615,16 @@
       v.innerHTML = `<div class="ph"><div><span class="plabel"><span class="n">${esc(b.ref)}</span> / Live build tracker</span><h1>Hi ${esc(first(owner.name))}, here’s your <span class="serif-o">${esc(A.veh(b.vehicle).model || 'car')}.</span></h1><p>Every WhatsApp update from the workshop includes a fresh link to this page with the latest stage. Sign in to see quotes, invoices and your warranty.</p></div><div class="ph__r"><a class="btn" href="${S.waLink(`Hi Argentum, a question about ${b.ref}.`)}" target="_blank" rel="noopener">${A.waIcon(16)} WhatsApp the workshop</a></div></div>` + trackerCore(b, { guest: true });
       A.armGauges(v); tick();
     };
-    draw();
+    if (S.bookingByRef(refQ) || !S.track) draw(); else v.innerHTML = '<p class="muted" style="padding:48px 0">Loading your booking…</p>';
+    // the booking lives in WordPress: fetch it, then keep it fresh while the page is open
+    if (S.track && refQ) {
+      let lastStage = null;
+      const pull = () => S.track(refQ).then((b) => {
+        if (b && lastStage !== null && b.stage !== lastStage) { st.fresh = b.id + ':' + b.stage; A.toast(`Your ${A.veh(b.vehicle).model || 'car'} is now at ${STAGES[b.stage]}`, 'Live update from the workshop.'); }
+        if (b) lastStage = b.stage; draw();
+      });
+      pull(); setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
+    }
     S.on('*', (evt) => {
       const b = S.bookingByRef(refQ);
       if (evt && evt.type === 'stage' && b && evt.id === b.id) { st.fresh = b.id + ':' + evt.stage; A.toast(`Your ${A.veh(b.vehicle).model || 'car'} is now at ${STAGES[evt.stage]}`, 'Live update from the workshop.', 6000); }

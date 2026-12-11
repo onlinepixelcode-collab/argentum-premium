@@ -25,12 +25,12 @@
 
   /* ---------- the six stages ---------- */
   const CH = [
-    ['Dirty', 'Every car arrives with a story.', 'Road film, brake dust and coastal grime baked onto the paint. This is where every detail starts.', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/matte-led.jpg', 'Close-up of a matte grey bonnet and LED headlight', 'is-dirty'],
-    ['Foam', 'Snow foam, never a sponge.', 'Thick foam dwells and softens the grit so it slides off the panel instead of being dragged across it.', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/foam-x6.jpg', 'A grey SUV covered in thick snow foam during a pre-wash', ''],
-    ['Rinse', 'Rinsed from the top down.', 'Water sheets away the foam and loosened dirt, roof to sills, without anything touching the paint.', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/step-decon.jpg', 'A black sports car being rinsed with a pressure washer', ''],
-    ['Decon', 'Iron fallout bleeds purple.', 'Chemical decon dissolves embedded brake dust, tar remover follows, and clay lifts what is left.', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/bonnet-products.jpg', 'Detailing products set out on a car bonnet in the Argentum workshop', ''],
-    ['Correct', 'Swirls polished out.', 'Machine correction under inspection lights brings back the depth that wash marks stole.', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/fin-964-paint.jpg', 'Clean reflections across corrected dark paint', ''],
-    ['Protect', 'Locked in for good.', 'Ceramic or film seals the finish, so the mirror you collect is the mirror you keep.', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/step-protect.jpg', 'Water beading on a protected dark bonnet', ''],
+    ['Dirty', 'Every car arrives with a story.', 'Road film, brake dust and coastal grime baked onto the paint. This is where every detail starts.', '/wp-content/uploads/argentum/assets/photo/matte-led.jpg', 'Close-up of a matte grey bonnet and LED headlight', 'is-dirty'],
+    ['Foam', 'Snow foam, never a sponge.', 'Thick foam dwells and softens the grit so it slides off the panel instead of being dragged across it.', '/wp-content/uploads/argentum/assets/photo/foam-x6.jpg', 'A grey SUV covered in thick snow foam during a pre-wash', ''],
+    ['Rinse', 'Rinsed from the top down.', 'Water sheets away the foam and loosened dirt, roof to sills, without anything touching the paint.', '/wp-content/uploads/argentum/assets/photo/step-decon.jpg', 'A black sports car being rinsed with a pressure washer', ''],
+    ['Decon', 'Iron fallout bleeds purple.', 'Chemical decon dissolves embedded brake dust, tar remover follows, and clay lifts what is left.', '/wp-content/uploads/argentum/assets/img/bonnet-products.jpg', 'Detailing products set out on a car bonnet in the Argentum workshop', ''],
+    ['Correct', 'Swirls polished out.', 'Machine correction under inspection lights brings back the depth that wash marks stole.', '/wp-content/uploads/argentum/assets/photo/fin-964-paint.jpg', 'Clean reflections across corrected dark paint', ''],
+    ['Protect', 'Locked in for good.', 'Ceramic or film seals the finish, so the mirror you collect is the mirror you keep.', '/wp-content/uploads/argentum/assets/photo/step-protect.jpg', 'Water beading on a protected dark bonnet', ''],
   ];
   const chips = $('#stChips'), txt = $('#stText'), img = $('#stImg'), cap = $('#stCap');
   if (chips && txt && img) {

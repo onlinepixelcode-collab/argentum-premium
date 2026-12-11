@@ -40,7 +40,7 @@
      {e:[cx,cy,rx,ry]} = ellipse hole (wheels). */
   const VIEWS = {
     side: {
-      label: 'Three-quarter', car: 'BMW M3 Competition', src: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/m3-outside.jpg', W: 1800, H: 1351, off: [234, 540],
+      label: 'Three-quarter', car: 'BMW M3 Competition', src: '/wp-content/uploads/argentum/assets/img/m3-outside.jpg', W: 1800, H: 1351, off: [234, 540],
       focus: [20, 50, 1310, 590],
       body: [[[42, 470], [38, 400], [48, 330], [70, 270], [95, 235], [140, 212], [250, 195], [420, 172], [490, 158], [560, 98], [640, 78], [760, 66], [900, 68], [1000, 75], [1070, 88], [1160, 125], [1235, 190], [1275, 215], [1300, 250], [1312, 320], [1308, 420], [1298, 445], [1290, 500], [1250, 522], [1215, 505], [1200, 478], [900, 505], [884, 522], [650, 548], [600, 550], [420, 545], [250, 530], [110, 505], [50, 485]]],
       holes: [
@@ -59,7 +59,7 @@
       },
     },
     front: {
-      label: 'Front', car: 'VW Golf 6 GTI', src: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/golf6-studio.jpg', W: 1350, H: 1800, off: [0, 470],
+      label: 'Front', car: 'VW Golf 6 GTI', src: '/wp-content/uploads/argentum/assets/img/golf6-studio.jpg', W: 1350, H: 1800, off: [0, 470],
       focus: [160, 130, 1110, 770],
       body: [
         [[460, 165], [560, 150], [800, 148], [950, 160], [1030, 240], [1070, 300], [1100, 310], [1150, 360], [1185, 400], [1210, 470], [1240, 600], [1250, 700], [1255, 830], [1210, 860], [1010, 872], [800, 880], [560, 880], [400, 872], [240, 860], [185, 832], [175, 800], [180, 640], [195, 560], [205, 460], [240, 400], [265, 365], [345, 300], [370, 250], [440, 170]],
@@ -81,7 +81,7 @@
       },
     },
     rear: {
-      label: 'Rear', car: 'VW Golf 6 GTI', src: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/golf6-rear.jpg', W: 1349, H: 1800, off: [0, 470],
+      label: 'Rear', car: 'VW Golf 6 GTI', src: '/wp-content/uploads/argentum/assets/img/golf6-rear.jpg', W: 1349, H: 1800, off: [0, 470],
       focus: [0, 70, 1170, 830],
       body: [[[0, 330], [60, 280], [130, 185], [210, 150], [300, 128], [380, 110], [600, 88], [800, 84], [880, 92], [910, 112], [1000, 200], [1065, 262], [1100, 320], [1125, 420], [1145, 500], [1152, 600], [1135, 640], [1095, 700], [1000, 722], [700, 742], [560, 760], [500, 800], [455, 845], [400, 862], [332, 862], [328, 760], [320, 690], [300, 640], [265, 605], [220, 595], [190, 610], [170, 690], [110, 690], [60, 670], [20, 640], [0, 620]]],
       holes: [

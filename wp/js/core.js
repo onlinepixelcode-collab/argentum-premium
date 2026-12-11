@@ -47,15 +47,15 @@
     ['/about/', 'About'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact'],
   ];
   const MENU = [
-    ['/home/', 'Home', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/matte-side.jpg'],
-    ['/services/', 'Services', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/ppf-film.jpg'],
-    ['/workshop/', 'The Workshop', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/studio/argentum-orange.jpg'],
-    ['/portfolio/', 'Portfolio', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/x5-black.jpg'],
-    ['/about/', 'About Argentum', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/about-hero.jpg'],
-    ['/pricing/', 'Pricing', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/beading-black.jpg'],
-    ['/courtesy-cars/', 'Courtesy cars', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/garage-porsche.jpg'],
-    ['/care-maintenance/', 'Care & maintenance', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/beading-black.jpg'],
-    ['/contact/', 'Contact', 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/matte-headlight.jpg'],
+    ['/home/', 'Home', '/wp-content/uploads/argentum/assets/photo/matte-side.jpg'],
+    ['/services/', 'Services', '/wp-content/uploads/argentum/assets/photo/ppf-film.jpg'],
+    ['/workshop/', 'The Workshop', '/wp-content/uploads/argentum/assets/studio/argentum-orange.jpg'],
+    ['/portfolio/', 'Portfolio', '/wp-content/uploads/argentum/assets/img/x5-black.jpg'],
+    ['/about/', 'About Argentum', '/wp-content/uploads/argentum/assets/photo/about-hero.jpg'],
+    ['/pricing/', 'Pricing', '/wp-content/uploads/argentum/assets/photo/beading-black.jpg'],
+    ['/courtesy-cars/', 'Courtesy cars', '/wp-content/uploads/argentum/assets/photo/garage-porsche.jpg'],
+    ['/care-maintenance/', 'Care & maintenance', '/wp-content/uploads/argentum/assets/photo/beading-black.jpg'],
+    ['/contact/', 'Contact', '/wp-content/uploads/argentum/assets/photo/matte-headlight.jpg'],
   ];
   const cur = (href) => href === page ? ' aria-current="page"' : '';
 
@@ -69,8 +69,8 @@
   hdr.innerHTML = `
     <button class="burger" type="button" aria-expanded="false" aria-controls="fsm"><i></i><span>Menu</span><span class="sr-only"> open</span></button>
     <a class="hdr__logo" href="/home/" aria-label="Argentum Bespoke Motorworks, home">
-      <img class="lg-dark" src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-dark.png" alt="Argentum Bespoke Motorworks" width="680" height="240">
-      <img class="lg-light" src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-light.png" alt="" width="680" height="240">
+      <img class="lg-dark" src="/wp-content/uploads/argentum/assets/brand/logo-on-dark.png" alt="Argentum Bespoke Motorworks" width="680" height="240">
+      <img class="lg-light" src="/wp-content/uploads/argentum/assets/brand/logo-on-light.png" alt="" width="680" height="240">
     </a>
     <nav class="hdr__nav" aria-label="Primary">${NAV.map(([h, l]) => `<a href="${h}"${cur(h)}>${l}</a>`).join('')}</nav>
     <div class="hdr__right">
@@ -150,7 +150,7 @@
     const h = BIZ.hours[di];
     return `<li class="${h ? '' : 'is-off'}${di === today ? ' is-today' : ''}"><b>${DAYS[k]}${di === today ? ' · Today' : ''}</b><span>${h ? h[0] + ' – ' + h[1] : 'Closed'}</span></li>`;
   }).join('');
-  const ftrImg = d.body.dataset.footerImg || 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/garage-porsche.jpg';
+  const ftrImg = d.body.dataset.footerImg || '/wp-content/uploads/argentum/assets/photo/garage-porsche.jpg';
   const ftr = d.createElement('footer');
   ftr.className = 'ftr'; ftr.dataset.tone = 'dark';
   ftr.innerHTML = `
@@ -169,9 +169,9 @@
     </div>
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/logo-on-dark.png" alt="Argentum Bespoke Motorworks" width="680" height="240" loading="lazy">
+        <img src="/wp-content/uploads/argentum/assets/brand/logo-on-dark.png" alt="Argentum Bespoke Motorworks" width="680" height="240" loading="lazy">
         <p>Paint protection film, ceramic coatings and colour-change wraps, fitted by hand in Durban.</p>
-        <a class="ftr__cert" href="/about/#certified" aria-label="CARPRO Certified Detailing Center"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/carpro-certified.png" alt="CARPRO Certified Detailing Center" width="847" height="362" loading="lazy" onerror="this.parentNode.remove()"></a>
+        <a class="ftr__cert" href="/about/#certified" aria-label="CARPRO Certified Detailing Center"><img src="/wp-content/uploads/argentum/assets/brand/carpro-certified.png" alt="CARPRO Certified Detailing Center" width="847" height="362" loading="lazy" onerror="this.parentNode.remove()"></a>
         <div class="ftr__social">
           <a href="${BIZ.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.ig}</a>
           <a href="${BIZ.tiktok}" target="_blank" rel="noopener" aria-label="TikTok">${I.tt}</a>
@@ -228,7 +228,7 @@
   bnav.innerHTML = `
     <a href="/home/"${cur('/home/')}>${I.home}Home</a>
     <a href="/services/"${cur('/services/')}>${I.grid}Services</a>
-    <button class="bnav__ai" type="button" data-chat><span class="bnav__orb"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/mark.png" alt="" width="26" height="26"></span>Concierge</button>
+    <button class="bnav__ai" type="button" data-chat><span class="bnav__orb"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt="" width="26" height="26"></span>Concierge</button>
     <a href="/reserve/"${cur('/reserve/')}>${I.cal}Reserve</a>
     <a href="/my-garage/"${cur('/my-garage/')}>${I.garage}My Garage</a>`;
   d.body.appendChild(bnav);
@@ -237,7 +237,7 @@
   const fab = d.createElement('button');
   fab.className = 'chat-fab'; fab.type = 'button'; fab.dataset.chat = '';
   fab.setAttribute('aria-label', 'Ask Argentum');
-  fab.innerHTML = '<span class="chat-fab__icon"><img src="https://onlinepixelcode-collab.github.io/argentum-premium/assets/brand/mark.png" alt="" width="30" height="30"></span><span class="chat-fab__tip" aria-hidden="true">Ask Argentum</span>';
+  fab.innerHTML = '<span class="chat-fab__icon"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt="" width="30" height="30"></span><span class="chat-fab__tip" aria-hidden="true">Ask Argentum</span>';
   d.body.appendChild(fab);
   const chat = d.createElement('div');
   chat.className = 'chat chat--simple'; chat.id = 'chatSimple'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Argentum Concierge');
@@ -270,11 +270,11 @@
   const ensureConcierge = () => full || (full = (async () => {
     if (window.AGConcierge) return true;
     try {
-      if (!window.AG || !window.AG.SERVICES) { await loadScript('https://onlinepixelcode-collab.github.io/argentum-premium/assets/js/data.js'); }
+      if (!window.AG || !window.AG.SERVICES) { await loadScript('/wp-content/uploads/argentum/assets/js/data.js'); }
       Object.assign(window.AG, { HOURS: BIZ.hours, scanReveals: scan });   // data.js replaces window.AG
-      if (!window.AGStore) await loadScript('https://onlinepixelcode-collab.github.io/argentum-premium/assets/js/store.js');
-      if (!window.AGUI) await loadScript('https://onlinepixelcode-collab.github.io/argentum-premium/assets/js/compat.js');
-      await loadScript('https://onlinepixelcode-collab.github.io/argentum-premium/assets/js/concierge.js');
+      if (!window.AGStore) await loadScript('/wp-content/uploads/argentum/assets/js/store.js');
+      if (!window.AGUI) await loadScript('/wp-content/uploads/argentum/assets/js/compat.js');
+      await loadScript('/wp-content/uploads/argentum/assets/js/concierge.js');
       return !!window.AGConcierge;
     } catch (e) { return false; }
   })());

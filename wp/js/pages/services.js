@@ -5,7 +5,7 @@
   const { esc, ARROW, dayRange, refresh } = window.AGSVC;
   const S = AG.SERVICES;
   const fromTxt = (s) => { const v = AG.minPrice(s); return v ? ['From', AG.fmt(v)] : ['Quoted', 'On inspection']; };
-  const THUMB = { ppf: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/x5-black.jpg', ceramic: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/m3-front.jpg', wrap: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/fin-huracan.jpg', detailing: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/img/range-rover.jpg', aesthetics: 'https://onlinepixelcode-collab.github.io/argentum-premium/assets/photo/interior-tan.jpg' };
+  const THUMB = { ppf: '/wp-content/uploads/argentum/assets/img/x5-black.jpg', ceramic: '/wp-content/uploads/argentum/assets/img/m3-front.jpg', wrap: '/wp-content/uploads/argentum/assets/photo/fin-huracan.jpg', detailing: '/wp-content/uploads/argentum/assets/img/range-rover.jpg', aesthetics: '/wp-content/uploads/argentum/assets/photo/interior-tan.jpg' };
   const LINE = { ppf: 'Paint protection film', ceramic: 'Ceramic coatings', wrap: 'Vinyl wraps', detailing: 'Detailing & correction', aesthetics: 'Glass, lights & interior' };
 
   /* ---------- index ---------- */
