@@ -433,6 +433,13 @@ Reply here to change anything.`;
       const inv = { id: uid('i'), no: S.nextNo('invoices', 'INV', 2000), user: b.user, booking: b.id, amount: b.total || 0, status: 'unpaid', date: iso(today()) };
       db.invoices.unshift(inv); S.log(`Invoice ${inv.no} raised for ${b.ref}`); save(false, { type: 'invoices', id: inv.id }); return inv;
     },
+    invoiceFromQuote(quoteId) {
+      const q = S.find('quotes', quoteId); if (!q) return null;
+      const ex = db.invoices.find((i) => i.quote === quoteId); if (ex) return ex;
+      const items = (q.items || []).filter((it) => +it[1] > 0);
+      const inv = { id: uid('i'), no: S.nextNo('invoices', 'INV', 2000), user: q.user, vehicle: q.vehicle, quote: q.id, booking: q.booking || null, items, amount: items.reduce((s, it) => s + (+it[1] || 0), 0), status: 'unpaid', date: iso(today()) };
+      db.invoices.unshift(inv); S.log(`Invoice ${inv.no} raised from quote ${q.no}`); save(false, { type: 'invoices', id: inv.id }); return inv;
+    },
     setInvoiceStatus(id, status) { const i = S.find('invoices', id); if (!i) return; i.status = status; if (status === 'paid') i.paidAt = Date.now(); S.log(`Invoice ${i.no} marked ${status}`); save(false, { type: 'invoices', id }); },
     /* bookings */
     addAddons(bookingId, ids) {

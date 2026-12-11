@@ -162,9 +162,10 @@
     return { lines, sum };
   }
   function invoiceDoc(inv) {
-    const b = S.find('bookings', inv.booking) || {}; const u = user(inv.user); const v = veh(b.vehicle);
+    const b = S.find('bookings', inv.booking) || {}; const u = user(inv.user); const v = veh(b.vehicle || inv.vehicle);
     let { lines, sum } = bookingLines(b);
-    if (!lines.length || sum !== inv.amount) lines = [[`${pkgName(b.pkg)}${b.ref ? ' · ' + b.ref : ''}`, inv.amount]];
+    if (Array.isArray(inv.items) && inv.items.length) lines = inv.items;
+    else if (!lines.length || sum !== inv.amount) lines = [[`${pkgName(b.pkg)}${b.ref ? ' · ' + b.ref : ''}`, inv.amount]];
     return `<article class="doc">${docHead('Invoice', inv.no, [['Date', fmtD(inv.date)], ['Booking', esc(b.ref || '—')], ['Status', inv.status === 'paid' ? 'Paid' : 'Payment due on collection']])}
       ${docTo(u, v)}${docLines(lines, inv.amount, 'Payment by card or EFT at collection. Banking details are supplied by the workshop on request.')}
       <footer class="doc__ft"><span>${esc(B.warranty)}</span><span>${esc(B.name)}</span></footer></article>`;
