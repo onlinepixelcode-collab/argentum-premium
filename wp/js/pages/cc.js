@@ -1122,6 +1122,9 @@
     const y = window.scrollY; const kb = $('#kb'); const kx = kb ? kb.scrollLeft : 0; const bt = $('#btl'); const bx = bt ? bt.scrollLeft : 0;
     render(r, '');
     window.scrollTo(0, y); const kb2 = $('#kb'); if (kb2) kb2.scrollLeft = kx; const bt2 = $('#btl'); if (bt2) bt2.scrollLeft = bx;
+    // a car that just moved slides into view on the board, so it never seems to disappear off the edge
+    const moved = st.fresh && kb2 && kb2.querySelector(`.kc[data-id="${st.fresh}"]`);
+    if (moved) { const col = moved.parentElement.closest('[data-col], section, div') || moved; const r1 = kb2.getBoundingClientRect(), r2 = moved.getBoundingClientRect(); if (r2.left < r1.left || r2.right > r1.right) kb2.scrollTo({ left: kb2.scrollLeft + (r2.left - r1.left) - 24, behavior: 'smooth' }); }
     st.fresh = null;
   });
   S.on('*', (evt) => {
