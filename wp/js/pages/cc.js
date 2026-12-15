@@ -285,12 +285,12 @@
   function moveDialog(id, to) {
     const b = S.find('bookings', id); if (!b) return; const u = A.user(b.user); let photo = null;
     const from = A.active(b) ? b.stage || 0 : 0;
-    const ch = [u.prefs && u.prefs.whatsapp !== false ? 'WhatsApp' : '', u.prefs && u.prefs.email ? 'email' : ''].filter(Boolean).join(' + ') || 'WhatsApp';
+    const ch = [u.prefs && u.prefs.whatsapp !== false ? 'WhatsApp' : '', S.mailsOn(u) ? 'email' : ''].filter(Boolean).join(' + ') || 'WhatsApp';
     A.modal({
       title: `${esc(STAGES[from])} → <span class="serif-o">${esc(STAGES[to])}</span>`, label: `${b.ref} · ${A.vname(b.vehicle)}`,
       html: `<div class="pf"><label class="field"><span>Note for the client</span><textarea class="textarea" id="mvNote" rows="3">${esc(NOTE[to])}</textarea></label>${photoField('mv')}
         <label class="check mt-2"><input type="checkbox" id="mvWa" ${u.mobile ? 'checked' : 'disabled'}><span>${A.waIcon(16)} Send ${esc(first(u.name) || 'the client')} a WhatsApp update now${u.mobile ? ` <span class="pmuted">(${esc(u.mobile)})</span>` : ' <span class="pmuted">(no mobile on file)</span>'}</span></label>
-        <p class="pmuted" style="font-size:12.5px;margin:6px 0 0">The live tracker in My Garage updates straight away${u.email && !(u.prefs && u.prefs.email === false) ? ` and ${esc(first(u.name) || 'the client')} gets an email automatically` : ''}. WhatsApp opens with the message written; press send.</p></div>`,
+        <p class="pmuted" style="font-size:12.5px;margin:6px 0 0">The live tracker in My Garage updates straight away${S.mailsOn(u) ? ` and ${esc(first(u.name) || 'the client')} gets an email automatically` : ''}. WhatsApp opens with the message written; press send.</p></div>`,
       actions: `<button class="btn btn--sm" data-close>Cancel</button><button class="btn btn--sm btn--primary" data-ok>${ic('check', 16)} Move &amp; notify</button>`,
       onMount(el, close) {
         bindPhoto(el, 'mv', (p) => (photo = p));
@@ -299,7 +299,7 @@
           const note = $('#mvNote', el).value.trim(); const sendWa = $('#mvWa', el).checked && u.mobile;
           st.fresh = b.id; S.setStage(b.id, to, note, photo); close();
           if (sendWa) waOpen(S.waText(S.find('bookings', b.id), STAGES[to]) + (note ? `\n\n${note}` : ''), u.mobile);
-          const mailed = to >= 1 && u.email && !(u.prefs && u.prefs.email === false); A.toast(`${b.ref} → ${STAGES[to]}`, [sendWa ? `WhatsApp opened for ${first(u.name)}` : '', mailed ? 'email sent' : '', 'tracker updated live'].filter(Boolean).join(' · ') + '.');
+          const mailed = to >= 1 && S.mailsOn(u); A.toast(`${b.ref} → ${STAGES[to]}`, [sendWa ? `WhatsApp opened for ${first(u.name)}` : '', mailed ? 'email sent' : '', 'tracker updated live'].filter(Boolean).join(' · ') + '.');
         });
       },
     });
@@ -552,7 +552,7 @@
           if (!v.make.trim() || !v.model.trim()) { errEl.textContent = 'Enter the vehicle make and model.'; return; }
           if (S.isClosed(v.date) && !v.here) { errEl.textContent = 'The workshop is closed on that date. Choose another day.'; return; }
           const P = AG.pkg(v.pkg);
-          const existing = S.userByContact(v.mobile) || (v.email && S.userByContact(v.email));
+          const existing = S.userByContact(v.mobile);
           st.quiet = Date.now(); const b = S.createBooking({ staff: true, vehicle: { make: v.make.trim(), model: v.model.trim(), year: +v.year || '', reg: v.reg.trim(), colour: v.colour.trim(), size: v.size }, vehicleId: null,
             service: P ? P.service : '', pkg: v.pkg, addons: $$('input[name=addons]:checked', f).map((c) => c.value), date: v.date, slot: v.slot, courtesy: null, collection: false,
             contact: { name: (existing && existing.name) || v.name.trim(), mobile: v.mobile.trim(), email: v.email.trim(), pref: 'whatsapp', notes: v.notes.trim() }, confirmVia: ['whatsapp'], source: 'Walk-in' });

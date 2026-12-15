@@ -14,6 +14,8 @@
   const parse = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+  /* SA mobile in one form: digits only, +27/27 becomes 0 */
+  const phone = (s) => { let d = String(s || '').replace(/\D/g, ''); if (d.length === 11 && d.startsWith('27')) d = '0' + d.slice(2); return d; };
   const uid = (p = 'id') => p + '_' + Math.random().toString(36).slice(2, 9);
   const ref = () => 'ARG-' + Array.from({ length: 5 }, () => '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 32)]).join('');
   const hash = (s) => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return 'h' + (h >>> 0).toString(36); };
@@ -173,8 +175,12 @@
     async changePassword(password, rid) { try { const b = await api('/password', { password, rid }); if (b && b.db) adopt(b); return { ok: true }; } catch (e) { return { error: e.message }; } },
     userByContact(mobileOrEmail) {
       const k = String(mobileOrEmail || '').trim().toLowerCase().replace(/\s/g, '');
-      return db.users.find((x) => (x.email || '').toLowerCase() === k || (x.mobile || '').replace(/\s/g, '') === k);
+      if (!k) return undefined;
+      if (k.includes('@')) return db.users.find((x) => (x.email || '').trim().toLowerCase() === k);
+      const m = phone(k); if (!m) return undefined;
+      return db.users.find((x) => phone(x.mobile) === m);
     },
+    mailsOn(u) { return !!(u && u.email && !(u.prefs && u.prefs.email === false && u.prefs.set)); },
 
     /* ---------- pricing (Services & Pricing Manager) ---------- */
     priceOverride(pkgId) { return db.priceOverrides && db.priceOverrides[pkgId]; },
@@ -223,9 +229,11 @@
     createBooking(p) {
       // p: { vehicle:{make,model,year,size,colour,reg,photo}, vehicleId?, service, pkg, addons[], date, slot, courtesy, collection, contact:{name,mobile,email,pref,notes}, account:bool, password?, confirmVia[], source }
       const me = S.session(); const actingStaff = p.staff || (me && me.role !== 'client');   // the team books on behalf of a client
-      let user = (actingStaff ? null : me) || (p.contact.email && S.userByContact(p.contact.email)) || S.userByContact(p.contact.mobile);
+      // the mobile number identifies the client; an email only when no mobile was given (a shared or company email must never pull a booking onto someone else)
+      let user = (actingStaff ? null : me) || (phone(p.contact.mobile) ? S.userByContact(p.contact.mobile) : (p.contact.email && S.userByContact(p.contact.email)));
+      if (user && actingStaff && p.contact.email && !user.email) S.update('users', user.id, { email: p.contact.email }, { type: 'users' });
       if (!user) {
-        user = S.insert('users', { role: 'client', name: p.contact.name, email: p.contact.email || '', mobile: p.contact.mobile, prefs: { whatsapp: p.contact.pref !== 'email', email: p.contact.pref !== 'whatsapp', push: false }, created: iso(today()), tags: [], guest: !p.account }, { type: 'users' });
+        user = S.insert('users', { role: 'client', name: p.contact.name, email: p.contact.email || '', mobile: p.contact.mobile, prefs: { whatsapp: true, email: !!p.contact.email, push: false }, created: iso(today()), tags: [], guest: !p.account }, { type: 'users' });
       }
       let vid = p.vehicleId;
       if (!vid) { const v = S.insert('vehicles', { owner: user.id, ...p.vehicle }, { type: 'vehicles' }); vid = v.id; }

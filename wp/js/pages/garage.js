@@ -587,7 +587,7 @@
       e.preventDefault(); const o = Object.fromEntries(new FormData(f).entries());
       if (!o.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email)) { $('.ferr', f).textContent = 'Please check your name and email.'; return; }
       if (o.password && o.password.length < 8) { $('.ferr', f).textContent = 'Passwords need at least 8 characters.'; return; }
-      const patch = { name: o.name.trim(), mobile: o.mobile.trim(), email: o.email.trim(), prefs: { whatsapp: !!o.pref_whatsapp, email: !!o.pref_email, push: !!o.pref_push } };
+      const patch = { name: o.name.trim(), mobile: o.mobile.trim(), email: o.email.trim(), prefs: { whatsapp: !!o.pref_whatsapp, email: !!o.pref_email, push: !!o.pref_push, set: true } };
       if (o.password) patch.password = o.password;
       if (patch.prefs.push && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (er) {} }
       S.updateUser(me.id, patch, `${patch.name} updated their profile`); me = S.session();
