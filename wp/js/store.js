@@ -246,7 +246,7 @@
         created: iso(today()), createdAt: Date.now(), source: p.source || 'Website', confirmVia: p.confirmVia || ['whatsapp'],
       }, { type: 'booking:new' });
       S.insert('updates', { booking: b.id, stage: 0, at: Date.now(), by: 'system', note: 'Reservation confirmed.' }, { type: 'updates' });
-      const thread = S.insert('threads', { user: user.id, channel: p.source === 'Concierge' ? 'Concierge' : 'Website', subject: `${S.vehicleName(vid)} — ${P ? P.name : ''}`, msgs: [{ from: 'studio', at: Date.now(), text: `Reservation ${b.ref} confirmed. Reply here to change anything.` }] }, { type: 'threads' });
+      const thread = S.insert('threads', { user: user.id, channel: p.source === 'Concierge' ? 'Concierge' : 'Website', subject: `${S.vehicleName(vid)} — ${P ? P.name : ''}`, msgs: [{ from: 'studio', auto: true, at: Date.now(), text: `Reservation ${b.ref} confirmed. Reply here to change anything.` }] }, { type: 'threads' });
       b.thread = thread.id;
       { // plain-text summary for the emails WordPress sends (company notice + client confirmation)
         const v = S.find('vehicles', vid) || {}; const adds = (b.addons || []).map((x) => (AG.addon(x) || {}).name).filter(Boolean);
