@@ -273,8 +273,7 @@
   };
   function photoField(id) {
     return `<div class="field"><span>Stage photo <span class="pmuted" style="letter-spacing:0;text-transform:none;font-weight:500">(optional — shown to the client)</span></span>
-      <label class="upl"><input type="file" accept="image/*" capture="environment" id="${id}File"><span>${ic('camera', 24)}</span><span><b>Take or upload a photo</b><span>From your phone in the bay — resized on the device</span></span><img class="upl__prev" id="${id}Prev" alt="" hidden></label>
-      <details class="mt-1"><summary class="pmuted" style="cursor:pointer;font-size:13px">…or pick a workshop photo</summary><div class="picker mt-1">${A.ASSETS.map((src) => `<button type="button" data-src="${src}" aria-pressed="false" aria-label="Use ${src.split('/').pop()}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div></details></div>`;
+      <label class="upl"><input type="file" accept="image/*" capture="environment" id="${id}File"><span>${ic('camera', 24)}</span><span><b>Take or upload a photo</b><span>From your phone in the bay — resized on the device</span></span><img class="upl__prev" id="${id}Prev" alt="" hidden></label></div>`;
   }
   function bindPhoto(el, id, onSet) {
     const prev = $('#' + id + 'Prev', el);
