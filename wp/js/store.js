@@ -230,7 +230,7 @@
       // p: { vehicle:{make,model,year,size,colour,reg,photo}, vehicleId?, service, pkg, addons[], date, slot, courtesy, collection, contact:{name,mobile,email,pref,notes}, account:bool, password?, confirmVia[], source }
       const me = S.session(); const actingStaff = p.staff || (me && me.role !== 'client');   // the team books on behalf of a client
       // the mobile number identifies the client; an email only when no mobile was given (a shared or company email must never pull a booking onto someone else)
-      let user = (actingStaff ? null : me) || (phone(p.contact.mobile) ? S.userByContact(p.contact.mobile) : (p.contact.email && S.userByContact(p.contact.email)));
+      let user = (actingStaff ? null : me) || (p.newClient ? null : (phone(p.contact.mobile) ? S.userByContact(p.contact.mobile) : (p.contact.email && S.userByContact(p.contact.email))));
       if (user && actingStaff && p.contact.email && !user.email) S.update('users', user.id, { email: p.contact.email }, { type: 'users' });
       if (!user) {
         user = S.insert('users', { role: 'client', name: p.contact.name, email: p.contact.email || '', mobile: p.contact.mobile, prefs: { whatsapp: true, email: !!p.contact.email, push: false }, created: iso(today()), tags: [], guest: !p.account }, { type: 'users' });

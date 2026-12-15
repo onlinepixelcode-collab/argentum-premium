@@ -518,7 +518,7 @@
         <div class="pf pf--3"><label class="field"><span>Full name *</span><input class="input" name="name" autocomplete="off" placeholder="First and last name"></label>
           <label class="field"><span>Mobile *</span><input class="input" name="mobile" type="tel" placeholder="072 555 0142"></label>
           <label class="field"><span>Email</span><input class="input" name="email" type="email" placeholder="Optional"></label></div>
-        <p class="pmuted" id="biKnown" style="font-size:12.5px;margin:-4px 0 4px"></p>
+        <div id="biKnown" class="notice" style="display:none;margin:-4px 0 6px;font-size:13px;flex-direction:column;align-items:flex-start;gap:6px"></div>
         <p class="plabel mt-2"><span class="n">02</span> Vehicle</p>
         <div class="pf pf--3"><label class="field"><span>Make *</span><input class="input" name="make" placeholder="BMW"></label>
           <label class="field"><span>Model *</span><input class="input" name="model" placeholder="X5 M Sport"></label>
@@ -543,7 +543,18 @@
         const f = $('#biForm', el);
         const price = () => { const v = Object.fromEntries(new FormData(f).entries()); const ad = $$('input[name=addons]:checked', f).map((c) => c.value); const q = S.quoteTotal(v.pkg, ad, v.size); $('#biPrice', el).value = q.total ? (q.from ? 'From ' : '') + AG.fmt(q.total) + (q.from ? ' · confirmed on inspection' : '') : 'Quoted after inspection'; };
         f.addEventListener('input', price); f.addEventListener('change', price); price();
-        f.elements.mobile.addEventListener('blur', () => { const u = S.userByContact(f.elements.mobile.value); $('#biKnown', el).textContent = u ? `Existing client: ${u.name}. The booking goes on their record.` : ''; if (u) { if (!f.elements.name.value) f.elements.name.value = u.name; if (!f.elements.email.value) f.elements.email.value = u.email || ''; } });
+        const known = () => {
+          const box = $('#biKnown', el); const u = S.userByContact(f.elements.mobile.value);
+          if (!u) { box.style.display = 'none'; box.innerHTML = ''; return; }
+          const typed = f.elements.name.value.trim(); const same = !typed || typed.toLowerCase() === (u.name || '').trim().toLowerCase();
+          box.style.display = 'flex';
+          box.innerHTML = `<b>This mobile number already belongs to ${esc(u.name)}${u.email ? ' (' + esc(u.email) + ')' : ''}.</b>
+            <label class="check" style="margin:0"><input type="radio" name="who" value="existing" ${same ? 'checked' : ''}><span>Book for ${esc(u.name)}: the booking, updates and emails go on their record</span></label>
+            <label class="check" style="margin:0"><input type="radio" name="who" value="new" ${same ? '' : 'checked'}><span>This is a different person${typed && !same ? ' (' + esc(typed) + ')' : ''}: create a new client with this number</span></label>`;
+          if (same && !typed) f.elements.name.value = u.name || '';
+          if (same && !f.elements.email.value && u.email) f.elements.email.value = u.email;
+        };
+        f.elements.mobile.addEventListener('blur', known); f.elements.name.addEventListener('blur', known);
         $('[data-ok]', el).addEventListener('click', () => {
           const v = Object.fromEntries(new FormData(f).entries()); const errEl = $('.ferr', f);
           const mob = (v.mobile || '').replace(/[\s-]/g, '');
@@ -552,10 +563,12 @@
           if (!v.make.trim() || !v.model.trim()) { errEl.textContent = 'Enter the vehicle make and model.'; return; }
           if (S.isClosed(v.date) && !v.here) { errEl.textContent = 'The workshop is closed on that date. Choose another day.'; return; }
           const P = AG.pkg(v.pkg);
-          const existing = S.userByContact(v.mobile);
+          const known1 = S.userByContact(v.mobile);
+          if (known1 && !v.who) { known(); errEl.textContent = `This mobile number belongs to ${known1.name}. Choose whether the booking is for them or for a new client.`; return; }
+          const existing = known1 && v.who !== 'new' ? known1 : null;
           st.quiet = Date.now(); const b = S.createBooking({ staff: true, vehicle: { make: v.make.trim(), model: v.model.trim(), year: +v.year || '', reg: v.reg.trim(), colour: v.colour.trim(), size: v.size }, vehicleId: null,
             service: P ? P.service : '', pkg: v.pkg, addons: $$('input[name=addons]:checked', f).map((c) => c.value), date: v.date, slot: v.slot, courtesy: null, collection: false,
-            contact: { name: (existing && existing.name) || v.name.trim(), mobile: v.mobile.trim(), email: v.email.trim(), pref: 'whatsapp', notes: v.notes.trim() }, confirmVia: ['whatsapp'], source: 'Walk-in' });
+            contact: { name: (existing && existing.name) || v.name.trim(), mobile: v.mobile.trim(), email: v.email.trim(), pref: 'whatsapp', notes: v.notes.trim() }, confirmVia: ['whatsapp'], source: 'Walk-in', newClient: known1 && !existing });
           S.setBooking(b.id, { bay: v.bay || null, notes: v.notes.trim() }, `${me.name} booked in ${b.ref} (${v.make} ${v.model})`);
           close();
           if (v.wa && v.mobile) waOpen(S.waText(S.find('bookings', b.id)), v.mobile);
