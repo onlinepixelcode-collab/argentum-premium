@@ -120,8 +120,9 @@
   if (chan) chan.onmessage = () => { S.refresh(); };
   window.addEventListener('pagehide', () => { const body = diff(); if (body && navigator.sendBeacon && !nonce && !preview) navigator.sendBeacon(API + '/sync', new Blob([JSON.stringify(Object.assign({ gk: GK }, body))], { type: 'application/json' })); else if (body) flush(); });
   load();
-  // live view: other devices' changes arrive every 30s while the page is visible
-  setInterval(() => { if (document.visibilityState === 'visible' && (isTeam() || me)) S.refresh(); }, 30000);
+  // live view: other devices' changes arrive every 20s while the page is visible, and at once when you come back to it
+  setInterval(() => { if (document.visibilityState === 'visible' && (isTeam() || me)) S.refresh(); }, 20000);
+  window.addEventListener('focus', () => { if (me) S.refresh(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && me) S.refresh(); });
 
   const S = {
@@ -140,10 +141,25 @@
     async refresh() {
       await inflight.catch(() => {});
       if (diff()) return;   // unsaved local edits first
-      try {
-        const b = await api('/boot'); const before = JSON.stringify([db, me && me.id]);
-        adopt(b); if (JSON.stringify([db, me && me.id]) !== before) emit('change', { type: 'change' });
-      } catch (e) { /* offline: keep what we have */ }
+      let b;
+      try { b = await api('/boot'); } catch (e) {
+        // a page left open for hours has an expired nonce: fetch a fresh one and try again
+        if (e.status !== 403 && e.status !== 401) return;
+        try { const n = await (await fetch('/wp-admin/admin-ajax.php?action=rest-nonce', { credentials: 'same-origin', cache: 'no-store' })).text(); if (n && n !== '0' && n.length < 40) nonce = n.trim(); b = await api('/boot'); } catch (e2) { return; }
+      }
+      const before = JSON.stringify([db, me && me.id]);
+      const msgs = Object.fromEntries((db.threads || []).map((t) => [t.id, (t.msgs || []).length]));
+      const stages = Object.fromEntries((db.bookings || []).map((x) => [x.id, x.stage + '|' + x.status]));
+      const ups = new Set((db.updates || []).map((u) => u.id));
+      adopt(b);
+      if (JSON.stringify([db, me && me.id]) === before) return;
+      // name what changed so open pages can update in place (and toast) instead of a blind redraw
+      const evts = [];
+      (db.threads || []).forEach((t) => { if ((t.msgs || []).length > (msgs[t.id] || 0)) evts.push({ type: 'message', id: t.id }); });
+      (db.bookings || []).forEach((x) => { const k = x.stage + '|' + x.status; if (!(x.id in stages)) evts.push({ type: 'booking:new', id: x.id, ref: x.ref }); else if (stages[x.id] !== k) evts.push(String(stages[x.id]).split('|')[0] !== String(x.stage) ? { type: 'stage', id: x.id, stage: x.stage } : { type: 'booking:update', id: x.id }); });
+      (db.updates || []).forEach((u) => { if (!ups.has(u.id) && !evts.some((v) => v.id === u.booking)) evts.push({ type: 'updates', id: u.booking }); });
+      if (!evts.length) evts.push({ type: 'change' });
+      evts.forEach((v) => emit(v.type, v));
     },
     ready() { return inflight.catch(() => {}); },
     /* read-only tracker for a reference (no sign-in): pulls one booking from WordPress */
