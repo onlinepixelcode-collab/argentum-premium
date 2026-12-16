@@ -1,5 +1,6 @@
 /* Google reviews slider: one card at a time, auto-advancing, no reviewer photos.
-   Data: /wp-json/argentum/v1/reviews (the Google reviews Trustindex keeps in sync). Colours follow the site theme. */
+   Data: /wp-json/argentum/v1/google-reviews, served by a Code Snippet built from the Google profile
+   (google-reviews.json + tools/build-reviews-snippet.py; never Trustindex). Every 4-5 star review shows, star-only ones too. Colours follow the site theme. */
 (function () {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const star = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z"/></svg>';
@@ -14,7 +15,7 @@
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function build(root, data) {
-    const list = (data.reviews || []).filter((r) => r.text);
+    const list = (data.reviews || []).filter((r) => (r.rating || 5) >= 4).map((r) => Object.assign({}, r, { starOnly: !r.text, text: r.text || `Left a ${Math.round(r.rating || 5)}-star rating on Google.` }));
     if (!list.length) { root.hidden = true; return; }
     const rating = data.rating || 5, count = data.count;
     root.innerHTML = `
@@ -34,9 +35,9 @@
           <li class="rvs__card" aria-roledescription="slide" aria-label="${i + 1} of ${list.length}">
             <span class="rvs__quote" aria-hidden="true">&ldquo;</span>
             <div class="rvs__rate" aria-label="${r.rating} out of 5 stars">${star.repeat(Math.round(r.rating || 5))}</div>
-            <p class="rvs__text">${esc(r.text)}</p>
+            <p class="rvs__text${r.starOnly ? ' rvs__text--stars' : ''}">${esc(r.text)}</p>
             <button class="rvs__more" type="button" hidden>Read more</button>
-            <div class="rvs__by"><b>${esc(r.name)}</b><span>${esc(ago(r.date))}</span></div>
+            <div class="rvs__by"><b>${esc(r.name)}</b><span>${esc(r.date_text || ago(r.date))}</span></div>
           </li>`).join('')}
         </ol>
       </div>
@@ -83,7 +84,7 @@
   function init() {
     const roots = document.querySelectorAll('[data-rvs]:not([data-rvs-ready])'); if (!roots.length) return;
     roots.forEach((r) => r.setAttribute('data-rvs-ready', '1'));
-    fetch('/wp-json/argentum/v1/reviews').then((r) => r.json()).then((d) => roots.forEach((r) => build(r, d))).catch(() => roots.forEach((r) => (r.hidden = true)));
+    fetch('/wp-json/argentum/v1/google-reviews').then((r) => r.json()).then((d) => roots.forEach((r) => build(r, d))).catch(() => roots.forEach((r) => (r.hidden = true)));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

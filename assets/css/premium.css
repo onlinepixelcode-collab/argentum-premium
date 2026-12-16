@@ -615,3 +615,5 @@ html.has-modal, html.has-modal body { overflow: hidden; }
 .ftr__social a:hover, .ftr__social a:focus-visible { color: var(--accent); border-color: var(--accent); }
 .ftr .btn:hover, .ftr .btn:focus-visible { background: var(--accent); border-color: var(--accent); color: #fff; }
 .ftr .btn:hover span, .ftr .btn:hover svg { color: #fff; }
+
+.rvs__text--stars{font-style:italic;opacity:.8}
