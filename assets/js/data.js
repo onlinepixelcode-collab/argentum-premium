@@ -12,7 +12,7 @@
     founder: 'Matthew Nzimande',
     address: '83 Intersite Avenue, Unit 11, Flamingo Business Park, Durban, 4001',
     addressShort: '83 Intersite Avenue, Unit 11, Flamingo Business Park, Durban',
-    phone: '031 012 5316', phoneIntl: '+27310125316',
+    phone: '+27 (31) 263-0001', phoneIntl: '+27312630001',
     bookings: ['073 810 4496', '079 338 5377'],
     whatsapp: '27738104496',
     email: 'info@argentumbespoke.co.za',

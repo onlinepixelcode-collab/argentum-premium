@@ -13,7 +13,7 @@
   const page = (location.pathname.split('/').pop() || 'index.html');
 
   const BIZ = {
-    phone: '031 012 5316', phoneIntl: '+27310125316', whatsapp: '27738104496',
+    phone: '+27 (31) 263-0001', phoneIntl: '+27312630001', whatsapp: '27738104496',
     email: 'info@argentumbespoke.co.za',
     address: '83 Intersite Avenue, Unit 11, Flamingo Business Park, Durban',
     maps: 'https://www.google.com/maps/search/?api=1&query=83+Intersite+Avenue+Flamingo+Business+Park+Durban',
