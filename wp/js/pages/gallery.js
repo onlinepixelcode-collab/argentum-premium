@@ -18,11 +18,11 @@
     const count = (t) => (t === 'All' ? posts.length : posts.filter((p) => p.tag === t).length);
     const reels = posts.filter((p) => p.type === 'reel').length;
 
-    $('#gN').textContent = `${posts.length} posts`;
+    $('#gN').textContent = `${posts.length - reels} photos`;
     const sp = $('#gN').nextElementSibling; if (sp) sp.textContent = `${reels} reels`;
     $('#gTabs').innerHTML = TAGS.map((t) => `<button class="chip" type="button" role="tab" aria-selected="${t === tag}" aria-controls="wall" tabindex="${t === tag ? 0 : -1}" data-t="${t}">${t}<sup>${pad(count(t))}</sup></button>`).join('');
     $('#wall').innerHTML = posts.map((p, i) => `<button class="tile igt${p.type === 'reel' ? ' is-reel' : ''}" type="button" data-tags="${esc(p.tag)}" data-i="${i}" style="--ar:${p.type === 'reel' ? '9 / 16' : '4 / 5'}" aria-label="View: ${esc(p.car)}, ${esc(p.work)}">
-        <img src="${p.img}" alt="${esc(p.car)}, ${esc(p.work)}" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async">
+        <img src="${p.img}" alt="${esc(p.car)}, ${esc(p.work)}" width="${p.type === 'reel' ? 540 : 1012}" height="${p.type === 'reel' ? 960 : 1350}" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async">
         ${p.video ? `<video muted loop playsinline preload="none" poster="${p.img}" data-src="${p.video}"></video>` : ''}
         <span class="tile__no">${pad(i + 1)}${p.type === 'reel' ? ' · Reel' : ''}</span>
         <span class="tile__cap"><span class="mono">${esc(p.tag)} · ${I.when(p.date)}</span><span class="tile__t">${esc(p.car)}</span><span class="tile__w">${esc(p.work)}</span></span>

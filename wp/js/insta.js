@@ -81,9 +81,12 @@
     root.querySelectorAll('.igc').forEach((c) => { if (c.querySelector('video')) io.observe(c); });
   }
 
+  /* one tile per Instagram post (a post can hold several photos) */
+  const perPost = (list) => { const seen = new Set(); return list.filter((p) => { const k = p.post || p.id; if (seen.has(k)) return false; seen.add(k); return true; }); };
+
   function marquee(el, f) {
     const n = +el.dataset.n || 10;
-    const list = f.posts.slice(0, n);
+    const list = perPost(f.posts).slice(0, n);
     el.classList.add('igm');
     el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Latest work on Instagram');
     const set = list.map((p, i) => card(p, i, false)).join('');
@@ -96,7 +99,7 @@
   function work(el, f) {
     const n = +el.dataset.n || 8;
     el.classList.add('igw');
-    el.innerHTML = f.posts.slice(0, n).map((p, i) => card(p, i, false)).join('');
+    el.innerHTML = perPost(f.posts).slice(0, n).map((p, i) => card(p, i, false)).join('');
     watch(el);
   }
 

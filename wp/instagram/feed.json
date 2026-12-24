@@ -1,21 +1,60 @@
 {
  "profile": "https://www.instagram.com/argentum_za/",
- "updated": "2026-12-24",
- "note": "People in every photo and clip are blurred (tools/ig-blur.swift). Clips are short silent highlights; the full reel opens on Instagram.",
+ "updated": "2026-12-25",
+ "rule": "Only photos and clip stretches with no people in them. Each item is checked by eye; reels are short silent stretches where nobody is in shot.",
  "posts": [
   {
-   "id": "DhQDTrGDZ56",
+   "id": "DhQDTrGDZ56_1",
+   "post": "DhQDTrGDZ56",
    "type": "post",
    "date": "2026-12-22",
    "url": "https://www.instagram.com/argentum_za/p/DhQDTrGDZ56/",
    "car": "Ford Mustang",
    "work": "Full-body PPF and vinyl wrap in progress",
    "tag": "Wraps",
-   "img": "DhQDTrGDZ56.jpg",
+   "img": "DhQDTrGDZ56_1.jpg",
+   "ar": "3/4"
+  },
+  {
+   "id": "DhQDTrGDZ56_3",
+   "post": "DhQDTrGDZ56",
+   "type": "post",
+   "date": "2026-12-22",
+   "url": "https://www.instagram.com/argentum_za/p/DhQDTrGDZ56/",
+   "car": "Ford Mustang",
+   "work": "Grabber yellow, film going on panel by panel",
+   "tag": "Wraps",
+   "img": "DhQDTrGDZ56_3.jpg",
+   "ar": "3/4",
+   "featured": 8
+  },
+  {
+   "id": "DhQDTrGDZ56_2",
+   "post": "DhQDTrGDZ56",
+   "type": "post",
+   "date": "2026-12-22",
+   "url": "https://www.instagram.com/argentum_za/p/DhQDTrGDZ56/",
+   "car": "Volkswagen Tiguan",
+   "work": "Full-body paint protection film",
+   "tag": "PPF",
+   "img": "DhQDTrGDZ56_2.jpg",
+   "ar": "3/4"
+  },
+  {
+   "id": "DhQDTrGDZ56_4",
+   "post": "DhQDTrGDZ56",
+   "type": "post",
+   "date": "2026-12-22",
+   "url": "https://www.instagram.com/argentum_za/p/DhQDTrGDZ56/",
+   "car": "Ford Mustang",
+   "work": "Film wrapped clean around every edge",
+   "tag": "Wraps",
+   "img": "DhQDTrGDZ56_4.jpg",
    "ar": "3/4"
   },
   {
    "id": "DhN-4OTB6in",
+   "post": "DhN-4OTB6in",
    "type": "reel",
    "date": "2026-12-21",
    "url": "https://www.instagram.com/argentum_za/reel/DhN-4OTB6in/",
@@ -24,33 +63,48 @@
    "tag": "Wraps",
    "img": "DhN-4OTB6in.jpg",
    "video": "DhN-4OTB6in.mp4",
-   "featured": 4
+   "featured": 5
   },
   {
-   "id": "DhAIBPHFY3H",
+   "id": "DhAIBPHFY3H_1",
+   "post": "DhAIBPHFY3H",
    "type": "post",
    "date": "2026-12-16",
    "url": "https://www.instagram.com/argentum_za/p/DhAIBPHFY3H/",
    "car": "Mercedes-AMG C63",
    "work": "December in the workshop: PPF, wraps, ceramic and detailing",
    "tag": "Workshop",
-   "img": "DhAIBPHFY3H.jpg",
+   "img": "DhAIBPHFY3H_1.jpg",
    "ar": "4/5"
   },
   {
-   "id": "Dg7PgzLpcFE",
+   "id": "Dg7PgzLpcFE_2",
+   "post": "Dg7PgzLpcFE",
    "type": "post",
    "date": "2026-12-14",
    "url": "https://www.instagram.com/argentum_za/p/Dg7PgzLpcFE/",
    "car": "BMW X5",
    "work": "Gloss white to gloss black, door jambs and inlays included",
    "tag": "Wraps",
-   "img": "Dg7PgzLpcFE.jpg",
+   "img": "Dg7PgzLpcFE_2.jpg",
    "ar": "3/4",
-   "featured": 5
+   "featured": 6
+  },
+  {
+   "id": "Dg7PgzLpcFE_3",
+   "post": "Dg7PgzLpcFE",
+   "type": "post",
+   "date": "2026-12-14",
+   "url": "https://www.instagram.com/argentum_za/p/Dg7PgzLpcFE/",
+   "car": "BMW X5",
+   "work": "The new gloss black finish up close",
+   "tag": "Wraps",
+   "img": "Dg7PgzLpcFE_3.jpg",
+   "ar": "3/4"
   },
   {
    "id": "DguyAnUoAHl",
+   "post": "DguyAnUoAHl",
    "type": "reel",
    "date": "2026-12-09",
    "url": "https://www.instagram.com/argentum_za/reel/DguyAnUoAHl/",
@@ -59,44 +113,84 @@
    "tag": "PPF",
    "img": "DguyAnUoAHl.jpg",
    "video": "DguyAnUoAHl.mp4",
-   "featured": 6
+   "featured": 9
   },
   {
-   "id": "DgiLdIljR7Z",
+   "id": "DgiLdIljR7Z_1",
+   "post": "DgiLdIljR7Z",
    "type": "post",
    "date": "2026-12-04",
    "url": "https://www.instagram.com/argentum_za/p/DgiLdIljR7Z/",
    "car": "Mercedes-AMG GLE",
    "work": "Ready for handover",
    "tag": "Workshop",
-   "img": "DgiLdIljR7Z.jpg",
+   "img": "DgiLdIljR7Z_1.jpg",
+   "ar": "3/4"
+  },
+  {
+   "id": "DgiLdIljR7Z_3",
+   "post": "DgiLdIljR7Z",
+   "type": "post",
+   "date": "2026-12-04",
+   "url": "https://www.instagram.com/argentum_za/p/DgiLdIljR7Z/",
+   "car": "Mercedes-Benz C-Class",
+   "work": "Ready for handover",
+   "tag": "Workshop",
+   "img": "DgiLdIljR7Z_3.jpg",
+   "ar": "3/4",
+   "featured": 7
+  },
+  {
+   "id": "DgiLdIljR7Z_5",
+   "post": "DgiLdIljR7Z",
+   "type": "post",
+   "date": "2026-12-04",
+   "url": "https://www.instagram.com/argentum_za/p/DgiLdIljR7Z/",
+   "car": "Mercedes-Benz C-Class",
+   "work": "Deep blue gloss under the studio lights",
+   "tag": "Workshop",
+   "img": "DgiLdIljR7Z_5.jpg",
+   "ar": "3/4"
+  },
+  {
+   "id": "DgiLdIljR7Z_4",
+   "post": "DgiLdIljR7Z",
+   "type": "post",
+   "date": "2026-12-04",
+   "url": "https://www.instagram.com/argentum_za/p/DgiLdIljR7Z/",
+   "car": "Mercedes-Benz C-Class",
+   "work": "Tail-light and paint detail",
+   "tag": "Workshop",
+   "img": "DgiLdIljR7Z_4.jpg",
+   "ar": "3/4"
+  },
+  {
+   "id": "DgiLdIljR7Z_2",
+   "post": "DgiLdIljR7Z",
+   "type": "post",
+   "date": "2026-12-04",
+   "url": "https://www.instagram.com/argentum_za/p/DgiLdIljR7Z/",
+   "car": "Mercedes-Benz C-Class",
+   "work": "Rear three-quarter",
+   "tag": "Workshop",
+   "img": "DgiLdIljR7Z_2.jpg",
    "ar": "3/4"
   },
   {
    "id": "DgiKfhKobpa",
+   "post": "DgiKfhKobpa",
    "type": "reel",
    "date": "2026-12-04",
    "url": "https://www.instagram.com/argentum_za/reel/DgiKfhKobpa/",
    "car": "BMW X5",
-   "work": "Full-body PPF and the delivery day",
+   "work": "Full-body PPF, the reveal",
    "tag": "PPF",
    "img": "DgiKfhKobpa.jpg",
-   "video": "DgiKfhKobpa.mp4",
-   "featured": 7
-  },
-  {
-   "id": "DgPLkskBndP",
-   "type": "reel",
-   "date": "2026-11-26",
-   "url": "https://www.instagram.com/argentum_za/reel/DgPLkskBndP/",
-   "car": "BMW X3",
-   "work": "Full decontamination before paint correction and film",
-   "tag": "Detailing",
-   "img": "DgPLkskBndP.jpg",
-   "video": "DgPLkskBndP.mp4"
+   "video": "DgiKfhKobpa.mp4"
   },
   {
    "id": "Df2k_ToOere",
+   "post": "Df2k_ToOere",
    "type": "reel",
    "date": "2026-11-17",
    "url": "https://www.instagram.com/argentum_za/reel/Df2k_ToOere/",
@@ -109,6 +203,7 @@
   },
   {
    "id": "DfuqjLFuyQK",
+   "post": "DfuqjLFuyQK",
    "type": "reel",
    "date": "2026-11-14",
    "url": "https://www.instagram.com/argentum_za/reel/DfuqjLFuyQK/",
@@ -116,23 +211,11 @@
    "work": "Full-body PPF on a blacked-out Raptor",
    "tag": "PPF",
    "img": "DfuqjLFuyQK.jpg",
-   "video": "DfuqjLFuyQK.mp4",
-   "featured": 8
-  },
-  {
-   "id": "DekPg-BOsrQ",
-   "type": "reel",
-   "date": "2026-10-16",
-   "url": "https://www.instagram.com/argentum_za/reel/DekPg-BOsrQ/",
-   "car": "Mercedes-Benz V300d",
-   "work": "Full-body paint protection film",
-   "tag": "PPF",
-   "img": "DekPg-BOsrQ.jpg",
-   "video": "DekPg-BOsrQ.mp4",
-   "featured": 3
+   "video": "DfuqjLFuyQK.mp4"
   },
   {
    "id": "De4eiUqu8Rp",
+   "post": "De4eiUqu8Rp",
    "type": "reel",
    "date": "2026-10-24",
    "url": "https://www.instagram.com/argentum_za/reel/De4eiUqu8Rp/",
@@ -142,6 +225,44 @@
    "img": "De4eiUqu8Rp.jpg",
    "video": "De4eiUqu8Rp.mp4",
    "featured": 2
+  },
+  {
+   "id": "DekPg-BOsrQ",
+   "post": "DekPg-BOsrQ",
+   "type": "reel",
+   "date": "2026-10-16",
+   "url": "https://www.instagram.com/argentum_za/reel/DekPg-BOsrQ/",
+   "car": "Mercedes-Benz V300d",
+   "work": "Full-body paint protection film",
+   "tag": "PPF",
+   "img": "DekPg-BOsrQ.jpg",
+   "video": "DekPg-BOsrQ.mp4",
+   "featured": 4
+  },
+  {
+   "id": "DC4JqPkM_6k",
+   "post": "DC4JqPkM_6k",
+   "type": "reel",
+   "date": "2024-11-27",
+   "url": "https://www.instagram.com/argentum_za/reel/DC4JqPkM_6k/",
+   "car": "Mercedes-Benz GLS 580",
+   "work": "Paint correction and full-body PPF",
+   "tag": "PPF",
+   "img": "DC4JqPkM_6k.jpg",
+   "video": "DC4JqPkM_6k.mp4",
+   "featured": 3
+  },
+  {
+   "id": "DCl73m4sOth",
+   "post": "DCl73m4sOth",
+   "type": "reel",
+   "date": "2024-11-20",
+   "url": "https://www.instagram.com/argentum_za/reel/DCl73m4sOth/",
+   "car": "BMW 220d",
+   "work": "Full-body paint protection film",
+   "tag": "PPF",
+   "img": "DCl73m4sOth.jpg",
+   "video": "DCl73m4sOth.mp4"
   }
  ]
 }
