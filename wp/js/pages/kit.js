@@ -111,7 +111,7 @@
     lb.className = 'lbx'; lb.hidden = true;
     lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Image viewer');
     lb.innerHTML = `<div class="lbx__top"><span class="lbx__count mono" aria-live="polite"></span><button class="lbx__btn lbx__x" type="button" aria-label="Close viewer">${ICON.close}</button></div>
-      <div class="lbx__stage"><button class="lbx__btn lbx__nav lbx__prev" type="button" aria-label="Previous image">${ICON.prev}</button><img alt=""><button class="lbx__btn lbx__nav lbx__next" type="button" aria-label="Next image">${ICON.arrow}</button></div>
+      <div class="lbx__stage"><button class="lbx__btn lbx__nav lbx__prev" type="button" aria-label="Previous image">${ICON.prev}</button><img alt=""><video playsinline muted loop controls hidden></video><button class="lbx__btn lbx__nav lbx__next" type="button" aria-label="Next image">${ICON.arrow}</button></div>
       <p class="lbx__cap"></p>`;
     document.body.appendChild(lb);
     lb.querySelector('.lbx__x').addEventListener('click', close);
@@ -137,7 +137,9 @@
     return lb;
   }
   function show() {
-    const it = items[idx], img = lb.querySelector('img');
+    const it = items[idx], img = lb.querySelector('img'), vid = lb.querySelector('.lbx__stage video');
+    if (it.video) { img.hidden = true; vid.hidden = false; vid.poster = it.src; vid.src = it.video; const pr = vid.play(); if (pr) pr.catch(() => {}); }
+    else { vid.pause(); vid.removeAttribute('src'); vid.hidden = true; img.hidden = false; }
     img.classList.add('is-out');
     setTimeout(() => { img.onload = () => img.classList.remove('is-out'); img.src = it.src; img.alt = it.alt || ''; if (img.complete) img.classList.remove('is-out'); }, RM ? 0 : 160);
     lb.querySelector('.lbx__count').textContent = `${pad(idx + 1)} / ${pad(items.length)}`;
@@ -154,6 +156,7 @@
     show(); setTimeout(() => lb.querySelector('.lbx__x').focus(), 60);
   }
   function close() {
+    const v = lb.querySelector('.lbx__stage video'); if (v) v.pause();
     lb.classList.remove('is-open'); setTimeout(() => { lb.hidden = true; }, 400);
     if (window.__lenis) window.__lenis.start();
     document.documentElement.style.overflow = '';
