@@ -6,7 +6,7 @@
   box.innerHTML = groups.map((g, gi) => `
     <div class="split split--top" id="faq-${g.id}" style="${gi ? 'margin-top:clamp(56px,7vw,96px)' : ''}">
       <div><p class="eyebrow" data-reveal><span class="n">${String(gi + 1).padStart(2, '0')}</span><span class="rule"></span>${esc(g.name)}</p></div>
-      <div class="acc" data-reveal>${g.items.map((f, i) => `<div class="acc__item${gi === 0 && i === 0 ? ' is-open' : ''}"><button class="acc__q" type="button">${esc(f.q)}</button><div class="acc__a"><div><p>${esc(f.a)}</p></div></div></div>`).join('')}</div>
+      <div class="acc" data-reveal>${g.items.map((f, i) => `<div class="acc__item${gi === 0 && i === 0 ? ' is-open' : ''}"><h3 class="acc__h"><button class="acc__q" type="button">${esc(f.q)}</button></h3><div class="acc__a"><div><p>${esc(f.a)}</p></div></div></div>`).join('')}</div>
     </div>`).join('');
   if (window.AGUI && AGUI.accordions) AGUI.accordions(box);
   const jump = document.getElementById('fqJump');
