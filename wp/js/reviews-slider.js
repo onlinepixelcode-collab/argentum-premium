@@ -84,6 +84,9 @@
   function init() {
     const roots = document.querySelectorAll('[data-rvs]:not([data-rvs-ready])'); if (!roots.length) return;
     roots.forEach((r) => r.setAttribute('data-rvs-ready', '1'));
+    /* Elementor editor preview: show a short note instead of all reviews, so editors (and Yoast's
+       analysis of the page text) aren't flooded by customers' review text. The live page is unchanged. */
+    if (/[?&]elementor-preview=/.test(location.search)) { roots.forEach((r) => { const t = r.querySelector('.rvs__track'); if (t) t.innerHTML = '<p class="lede">Google reviews slider – the reviews load on the live page.</p>'; }); return; }
     fetch('/wp-json/argentum/v1/google-reviews').then((r) => r.json()).then((d) => roots.forEach((r) => build(r, d))).catch(() => roots.forEach((r) => (r.hidden = true)));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

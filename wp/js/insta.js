@@ -106,6 +106,8 @@
   function mount() {
     const els = document.querySelectorAll('[data-insta]');
     if (!els.length) return;
+    /* Elementor editor preview: a short note instead of the Instagram cards (live page unchanged). */
+    if (/[?&]elementor-preview=/.test(location.search)) { els.forEach((el) => { el.innerHTML = '<p class="lede">Instagram feed – the latest posts load on the live page.</p>'; }); return; }
     style();
     load().then((f) => els.forEach((el) => {
       if (el.dataset.igDone) return; el.dataset.igDone = '1';
