@@ -386,3 +386,6 @@
 /* preview-only hero video (?video=1) */
 .hero__frame--video video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; background: #0d0d0c; }
 @media (max-width: 760px) { .hero__frame--video video { object-position: 50% 55%; } }
+
+/* 2026-12-29: "01 The workshop" line and the address sentence removed from the Home banner */
+#hero .hero__top { display: none !important; }
