@@ -41,7 +41,7 @@
     const f0 = hero.querySelector('.hero__frame'), im = f0 && f0.querySelector('img');
     if (HERO_PHOTO && im) {
       im.src = '/wp-content/uploads/argentum/assets/photo/hero-' + HERO_PHOTO + '.jpg' + (window.AG_V ? '?v=' + window.AG_V : '');
-      im.removeAttribute('srcset'); im.width = 1198; im.height = 674;
+      im.removeAttribute('srcset'); im.width = 2396; im.height = 1348;
       im.alt = 'Orange Lamborghini Revuelto under studio lights';
       f0.style.setProperty('--pos', '50% 62%'); f0.style.setProperty('--mpos', '30% 62%'); f0.classList.add('hero__frame--still');
     }
