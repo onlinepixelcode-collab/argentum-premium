@@ -71,7 +71,9 @@
   const GK = (() => { try { let k = localStorage.getItem('ag.gk'); if (!k || k.length < 32) { const b = new Uint8Array(16); crypto.getRandomValues(b); k = [...b].map((x) => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('ag.gk', k); } return k; } catch (e) { return ''; } })();
   function headers() { const h = { 'Content-Type': 'application/json', Accept: 'application/json' }; if (nonce) h['X-WP-Nonce'] = nonce; return h; }
   async function api(path, body, method) {
-    const r = await fetch(API + path, { method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin', headers: headers(), body: body ? JSON.stringify(body) : undefined, cache: 'no-store', keepalive: path === '/sync' });
+    const payload = body ? JSON.stringify(body) : undefined;
+    // keepalive lets a save finish if the tab closes, but browsers refuse keepalive bodies over 64 KB (e.g. a stage photo)
+    const r = await fetch(API + path, { method: method || (body ? 'POST' : 'GET'), credentials: 'same-origin', headers: headers(), body: payload, cache: 'no-store', keepalive: path === '/sync' && !!payload && payload.length < 60000 });
     let j = null; try { j = await r.json(); } catch (e) { /* empty */ }
     if (!r.ok) { const err = new Error((j && j.message) || 'Request failed'); err.status = r.status; throw err; }
     return j;
@@ -99,20 +101,38 @@
       ['vehicles', 'bookings', 'threads', 'quotes', 'invoices', 'warranties'].forEach((c) => (db[c] || []).forEach((o) => { if (o.user === from) o.user = to; if (o.owner === from) o.owner = to; }));
     });
   }
+  async function renewNonce() {
+    try { const n = await (await fetch('/wp-admin/admin-ajax.php?action=rest-nonce', { credentials: 'same-origin', cache: 'no-store' })).text(); if (n && n !== '0' && n.length < 40) nonce = n.trim(); } catch (e) { /* offline */ }
+  }
+  let failures = 0, retryTimer = null;
   function flush() {
     if (preview) { snapshot(); return inflight; }   // manager's read-only "view as client": never save
     const body = diff(); if (!body) return inflight;
+    const prev = { shadow, shadowMeta, actSeen };
     snapshot();   // optimistic: what we sent is now the baseline
     inflight = inflight.then(() => api('/sync', Object.assign({ gk: GK }, body))).then((r) => {
+      failures = 0;
       if (r && r.remap && Object.keys(r.remap).length) { remapIds(r.remap); snapshot(); emit('change', { type: 'change' }); }
       if (chan) chan.postMessage({ type: 'sync' });
       return r;
-    }).catch((e) => { console.warn('[AGStore] could not save', e); if (e.status === 403) S.refresh(); throw e; });
+    }).catch(async (e) => {
+      // never drop the change: put the old baseline back so it is sent again, renew the sign-in token and retry
+      console.warn('[AGStore] could not save', e);
+      shadow = prev.shadow; shadowMeta = prev.shadowMeta; actSeen = prev.actSeen;
+      failures++;
+      if (e.status === 401 || e.status === 403 || failures > 1) await renewNonce();
+      if (failures === 2 && window.AGUI && AGUI.toast) AGUI.toast('Not saved yet', 'Retrying… keep this page open. If it keeps failing, reload the page.', 6000);
+      emit('save:error', { error: e, failures });
+      clearTimeout(retryTimer); retryTimer = setTimeout(flush, Math.min(30000, 1500 * failures));
+      throw e;
+    });
     inflight.catch(() => {});
     return inflight;
   }
   function load() { adopt(window.AG_BOOT); }
+  let edits = 0;   // bumps on every local change, so a refresh that was already loading can't overwrite it
   function save(silent, evt) {
+    edits++;
     clearTimeout(pending); pending = setTimeout(flush, 250);
     if (!silent) { const msg = evt || { type: 'change' }; emit(msg.type, msg); }
   }
@@ -141,12 +161,17 @@
     async refresh() {
       await inflight.catch(() => {});
       if (diff()) return;   // unsaved local edits first
+      const startEdits = edits;
       let b;
       try { b = await api('/boot'); } catch (e) {
         // a page left open for hours has an expired nonce: fetch a fresh one and try again
         if (e.status !== 403 && e.status !== 401) return;
         try { const n = await (await fetch('/wp-admin/admin-ajax.php?action=rest-nonce', { credentials: 'same-origin', cache: 'no-store' })).text(); if (n && n !== '0' && n.length < 40) nonce = n.trim(); b = await api('/boot'); } catch (e2) { return; }
       }
+      // something changed here while the fetch was loading: keep it (it saves next), don't overwrite with older data
+      if (edits !== startEdits || diff()) return;
+      await inflight.catch(() => {});
+      if (edits !== startEdits || diff()) return;
       const before = JSON.stringify([db, me && me.id]);
       const msgs = Object.fromEntries((db.threads || []).map((t) => [t.id, (t.msgs || []).length]));
       const stages = Object.fromEntries((db.bookings || []).map((x) => [x.id, x.stage + '|' + x.status]));
