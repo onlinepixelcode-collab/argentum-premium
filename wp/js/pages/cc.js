@@ -773,7 +773,7 @@
   function inboxBody(t) {
     let lastDay = '';
     return t.msgs.map((m) => { const day = new Date(m.at).toDateString(); const sep = day !== lastDay ? `<span class="thr__day">${new Date(m.at).toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'short' })}</span>` : ''; lastDay = day;
-      return `${sep}<div class="bub ${m.from === 'studio' ? 'bub--me' : m.from === 'concierge' ? 'bub--ai' : 'bub--them'}">${esc(m.text)}<small>${m.from === 'studio' ? 'Argentum' : m.from === 'concierge' ? 'AI Concierge' : esc(first(tName(t)))} · ${A.fmtTime(m.at)}</small></div>`; }).join('');
+      return `${sep}<div class="bub ${m.from === 'studio' ? 'bub--me' : m.from === 'concierge' ? 'bub--ai' : 'bub--them'}">${esc(m.text)}<small>${m.from === 'studio' ? 'Argentum' : m.from === 'concierge' ? 'Ask Argentum (AI)' : esc(first(tName(t)))} · ${A.fmtTime(m.at)}</small></div>`; }).join('');
   }
   M.inbox = () => {
     const chs = ['all', 'WhatsApp', 'Email', 'Website', 'Concierge'];

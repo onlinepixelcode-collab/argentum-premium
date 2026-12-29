@@ -237,7 +237,7 @@
   bnav.innerHTML = `
     <a href="/home/"${cur('/home/')}>${I.home}Home</a>
     <a href="/services/"${cur('/services/')}>${I.grid}Services</a>
-    <button class="bnav__ai" type="button" data-chat><span class="bnav__orb"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt="" width="26" height="26"></span>Concierge</button>
+    <button class="bnav__ai" type="button" data-chat><span class="bnav__orb"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt="" width="26" height="26"></span>Ask Argentum</button>
     <a href="/reserve/"${cur('/reserve/')}>${I.cal}Reserve</a>
     <a href="/my-garage/"${cur('/my-garage/')}>${I.garage}My Garage</a>`;
   d.body.appendChild(bnav);
@@ -249,7 +249,7 @@
   fab.innerHTML = '<span class="chat-fab__icon"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt="" width="30" height="30"></span><span class="chat-fab__tip" aria-hidden="true">Ask Argentum</span>';
   d.body.appendChild(fab);
   const chat = d.createElement('div');
-  chat.className = 'chat chat--simple'; chat.id = 'chatSimple'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Argentum Concierge');
+  chat.className = 'chat chat--simple'; chat.id = 'chatSimple'; chat.setAttribute('role', 'dialog'); chat.setAttribute('aria-label', 'Ask Argentum');
   const SUGG = [
     ['What does PPF cost for my car?', 'Paint protection film starts at R10,695 for a quarter front and R21,160 for a full front. A full body starts at R48,875. <a href="/pricing/">See every package</a>.'],
     ['PPF or ceramic coating?', 'PPF is a physical film that stops stone chips and scratches. Ceramic is a hard glass layer that adds gloss and makes washing easier. Many clients pair film on the front with ceramic everywhere else.'],
@@ -257,7 +257,7 @@
     ['Talk to the workshop', `Call <a href="tel:${BIZ.phoneIntl}">${BIZ.phone}</a> or <a href="https://wa.me/${BIZ.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a>. You can also <a href="/reserve/">reserve a slot online</a>.`],
   ];
   chat.innerHTML = `
-    <div class="chat__head"><div><b>Argentum Concierge</b><small>Replies instantly · the team follows up</small></div><button class="chat__close" type="button" aria-label="Close concierge">${I.close}</button></div>
+    <div class="chat__head"><div><b>Ask Argentum</b><small>Replies instantly · the team follows up</small></div><button class="chat__close" type="button" aria-label="Close Ask Argentum">${I.close}</button></div>
     <div class="chat__body" id="chatBodyS" aria-live="polite">
       <p class="chat__hello">Good day.<br><em>How can we help?</em></p>
       ${SUGG.map(([q], i) => `<button class="chat__sugg" type="button" data-q="${i}">${q}${I.arrow}</button>`).join('')}
@@ -356,6 +356,14 @@
   /* keeps --ag-hdr-h equal to the menu bar's height (used to start some header photos below it) */
   const hdrH = () => { const h = d.querySelector('.hdr'); if (h) root.style.setProperty('--ag-hdr-h', Math.round(h.getBoundingClientRect().height) + 'px'); };
   hdrH(); addEventListener('resize', hdrH, { passive: true });
+  /* 2026-12-29: the AI assistant is called "Ask Argentum" (page text in Elementor still says Concierge, renamed here) */
+  const renameAI = () => {
+    if (/\/command-centre\//.test(location.pathname)) return;
+    const w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT); const hits = [];
+    while (w.nextNode()) if (/Concierge/.test(w.currentNode.nodeValue) && !w.currentNode.parentElement.closest('script,style,textarea,input')) hits.push(w.currentNode);
+    hits.forEach(t => { t.nodeValue = t.nodeValue.replace(/Tell the Concierge and/g, 'Ask Argentum, and').replace(/Ask the Concierge/g, 'Ask Argentum').replace(/[Tt]he Concierge/g, 'Ask Argentum').replace(/Concierge/g, 'Ask Argentum'); });
+  };
+  renameAI();
   const boot = () => { update(); scan(); startLenis(); d.dispatchEvent(new CustomEvent('ag:ready')); };
   runIntro(() => { root.classList.add('is-loaded'); boot(); });
 })();

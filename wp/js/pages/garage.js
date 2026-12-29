@@ -71,7 +71,7 @@
   const app = A.shell({
     title: 'My Garage', kicker: 'Client portal', docTitle: 'My Garage · Argentum', nav: NAV, tabs: ['overview', 'vehicles', 'bookings', 'messages'], defaultRoute: 'overview', user: me, roleLabel: 'Client',
     topExtra: `<span class="pt-live" title="Live — updates from the workshop appear instantly"><span class="dot-live"></span><span class="t">Live</span></span>`,
-    sideFoot: `<button type="button" class="pt-nav__a" data-chat>${ic('spark')}<span class="t">Ask the Concierge</span></button><a class="pt-nav__a" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(20)}<span class="t">WhatsApp the workshop</span></a>`,
+    sideFoot: `<button type="button" class="pt-nav__a" data-chat>${ic('spark')}<span class="t">Ask Argentum</span></button><a class="pt-nav__a" href="${S.waLink('Hi Argentum, a question about my car.')}" target="_blank" rel="noopener">${A.waIcon(20)}<span class="t">WhatsApp the workshop</span></a>`,
     userMenu: `<a href="#profile">${ic('user', 18)} Profile &amp; preferences</a><a href="/reserve/">${ic('cal', 18)} Reserve a slot</a>`,
     render,
   });
@@ -425,7 +425,7 @@
         <div><b class="head" style="font-family:var(--font-display);font-size:20px;letter-spacing:-.02em">${esc(A.vname(q.vehicle))}</b><div class="pmuted">Valid until ${A.fmtD(q.valid)}</div></div>
         <div class="rows">${q.items.map(([n, p]) => `<div class="frow" style="padding:8px 0;border-bottom:1px solid var(--line)"><span class="head" style="font-size:14px">${esc(n)}</span><span class="num">${AG.fmt(p)}</span></div>`).join('')}</div>
         <div class="frow"><span class="pmuted">Total</span><b class="num" style="font-size:24px">${AG.fmt(S.quoteTotalOf(q))}</b></div>
-        <div class="row" style="margin-top:auto"><button class="btn btn--xs" data-act="quote" data-id="${q.id}">${ic('file', 14)} View</button>${q.status === 'sent' || q.status === 'draft' ? `<button class="btn btn--xs btn--primary" data-act="accept" data-id="${q.id}">${ic('check', 14)} Accept quote</button>` : ''}${q.status === 'accepted' ? `<a class="btn btn--xs btn--primary" href="/reserve/">Choose a date</a>` : ''}</div></article>`).join('')}</div>` : empty('No quotes', 'Ask for a tailored quote and it will appear here.', '<button class="btn btn--sm" data-chat>Ask the Concierge</button>');
+        <div class="row" style="margin-top:auto"><button class="btn btn--xs" data-act="quote" data-id="${q.id}">${ic('file', 14)} View</button>${q.status === 'sent' || q.status === 'draft' ? `<button class="btn btn--xs btn--primary" data-act="accept" data-id="${q.id}">${ic('check', 14)} Accept quote</button>` : ''}${q.status === 'accepted' ? `<a class="btn btn--xs btn--primary" href="/reserve/">Choose a date</a>` : ''}</div></article>`).join('')}</div>` : empty('No quotes', 'Ask for a tailored quote and it will appear here.', '<button class="btn btn--sm" data-chat>Ask Argentum</button>');
     return head('04', 'Quotes', 'Your <span class="serif-o">quotes.</span>', 'Accept a quote in one tap, or download it as a PDF.') + qHTML;
   }
   function invoiceTable(d) {

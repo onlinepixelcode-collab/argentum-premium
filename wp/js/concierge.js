@@ -22,12 +22,12 @@
   /* ---------- UI ---------- */
   function build() {
     root = document.createElement('section');
-    root.className = 'chat chat--full'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Argentum Concierge'); root.setAttribute('aria-modal', 'false');
+    root.className = 'chat chat--full'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Ask Argentum'); root.setAttribute('aria-modal', 'false');
     root.innerHTML = `
       <div class="chat__hd">
         <div class="chat__avatar"><img src="/wp-content/uploads/argentum/assets/brand/mark.png" alt=""></div>
-        <div><b>Argentum Concierge</b></div>
-        <button class="icon-btn chat__x" aria-label="Close concierge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div><b>Ask Argentum</b></div>
+        <button class="icon-btn chat__x" aria-label="Close Ask Argentum"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
       <div class="chat__body" id="chatBody" aria-live="polite"></div>
       <div class="chat__book"><button type="button" class="chat__bookbtn" id="chatBook"><span class="chat__bookic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></svg></span><span><b>Book a slot</b><small>Live availability · confirmed on WhatsApp</small></span><svg class="chat__bookarr" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
@@ -182,11 +182,11 @@
     chips(['Book a maintenance wash', 'Reserve a slot']);
   }
   async function handover() {
-    const summary = transcript.slice(-8).map((m) => `${m.from === 'client' ? 'Me' : 'Concierge'}: ${m.text}`).join('\n');
-    const text = `Hi Argentum, I was chatting to the Concierge on your website.\n\n${summary}`.slice(0, 1500);
+    const summary = transcript.slice(-8).map((m) => `${m.from === 'client' ? 'Me' : 'Ask Argentum'}: ${m.text}`).join('\n');
+    const text = `Hi Argentum, I was chatting to Ask Argentum on your website.\n\n${summary}`.slice(0, 1500);
     await bot(`Of course. The team is on WhatsApp — I'll pass along a summary of our chat so you don't have to repeat yourself.`);
     card(`<div class="row"><a class="btn btn--sm btn--primary" href="${S.waLink(text, B.bookings[0])}" target="_blank" rel="noopener">WhatsApp ${B.bookings[0]}</a><a class="btn btn--sm" href="${S.waLink(text, B.bookings[1])}" target="_blank" rel="noopener">${B.bookings[1]}</a></div>`);
-    S.insert('threads', { user: (S.session() || {}).id || null, guest: (S.session() ? null : { name: 'Website visitor' }), channel: 'Concierge', subject: 'Concierge handover to team', msgs: transcript.map((m) => ({ from: m.from === 'client' ? 'client' : 'concierge', at: m.at, text: m.text })), unread: true }, { type: 'message' });
+    S.insert('threads', { user: (S.session() || {}).id || null, guest: (S.session() ? null : { name: 'Website visitor' }), channel: 'Concierge', subject: 'Ask Argentum handover to team', msgs: transcript.map((m) => ({ from: m.from === 'client' ? 'client' : 'concierge', at: m.at, text: m.text })), unread: true }, { type: 'message' });
   }
 
   /* ---------- recommend ---------- */

@@ -75,7 +75,7 @@
           <li><span>Service ${k.toLowerCase()}</span><span>${from}</span></li>
           <li><span>Time in workshop</span><span>${dayRange(s)}</span></li>
         </ul>
-        <div class="btn-row"><a class="btn btn--solid" href="${s.slug}"><span>Explore ${esc(s.short)}</span>${ARROW}</a><button class="btn" type="button" data-chat>Ask the Concierge</button></div>`;
+        <div class="btn-row"><a class="btn btn--solid" href="${s.slug}"><span>Explore ${esc(s.short)}</span>${ARROW}</a><button class="btn" type="button" data-chat>Ask Argentum</button></div>`;
     };
     chips.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) show(+b.dataset.i); });
     show(0);
