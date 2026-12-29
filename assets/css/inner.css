@@ -232,3 +232,6 @@ html body .hdr.on-dark:not(.is-solid) .lg-light { display: none; }
 /* text fields with suggestions (Reserve: make) must read as typeable, not as a dropdown */
 input[list]::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
 input[list]::-webkit-list-button { display: none !important; }
+
+/* Portfolio header Mustang: on phones show the grille and pony badge, not just the headlight */
+@media (max-width: 700px) { .phero__img img[src*="mustang-yellow"] { object-position: 82% 55%; } }
