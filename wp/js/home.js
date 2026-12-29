@@ -9,14 +9,14 @@
 
   /* ---------- hero: frames push in and cross-fade with scroll (timer on phones) ---------- */
   const hero = d.getElementById('hero');
-  /* PREVIEW ONLY: ?preview=video swaps the photo slideshow for the Mustang video (remembered for this visit; ?preview=off clears it). Normal visitors never see it. */
+  /* PREVIEW ONLY: ?video=1 swaps the photo slideshow for the Mustang video (remembered for this visit; ?video=0 clears it). Normal visitors never see it. */
   (() => {
     if (!hero) return;
     let on = false;
     try {
-      const q = new URLSearchParams(location.search).get('preview');
-      if (q === 'video') sessionStorage.setItem('agp.heroVideo', '1');
-      if (q === 'off') sessionStorage.removeItem('agp.heroVideo');
+      const q = new URLSearchParams(location.search).get('video');
+      if (q === '1') sessionStorage.setItem('agp.heroVideo', '1');
+      if (q === '0') sessionStorage.removeItem('agp.heroVideo');
       on = sessionStorage.getItem('agp.heroVideo') === '1';
     } catch (e) {}
     if (!on) return;
