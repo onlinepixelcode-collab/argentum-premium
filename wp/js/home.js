@@ -9,6 +9,30 @@
 
   /* ---------- hero: frames push in and cross-fade with scroll (timer on phones) ---------- */
   const hero = d.getElementById('hero');
+  /* PREVIEW ONLY: ?preview=video swaps the photo slideshow for the Mustang video (remembered for this visit; ?preview=off clears it). Normal visitors never see it. */
+  (() => {
+    if (!hero) return;
+    let on = false;
+    try {
+      const q = new URLSearchParams(location.search).get('preview');
+      if (q === 'video') sessionStorage.setItem('agp.heroVideo', '1');
+      if (q === 'off') sessionStorage.removeItem('agp.heroVideo');
+      on = sessionStorage.getItem('agp.heroVideo') === '1';
+    } catch (e) {}
+    if (!on) return;
+    const stage = hero.querySelector('.hero__stage'); const old = [...hero.querySelectorAll('.hero__frame')];
+    if (!stage || !old.length) return;
+    const base = '/wp-content/uploads/argentum/wp/video/hero-mustang', v = window.AG_V ? '?v=' + window.AG_V : '';
+    const fig = d.createElement('figure');
+    fig.className = 'hero__frame hero__frame--solo hero__frame--video';
+    fig.innerHTML = `<video muted autoplay loop playsinline preload="auto" poster="${base}.jpg${v}" aria-label="Yellow Ford Mustang GT in the Argentum workshop"><source src="${base}.mp4${v}" type="video/mp4"></video>`;
+    old[0].before(fig); old.forEach(o => o.remove());
+    const vid = fig.querySelector('video'); vid.muted = true; vid.defaultMuted = true;
+    const go = () => { const p = vid.play(); if (p && p.catch) p.catch(() => {}); };
+    go(); vid.addEventListener('canplay', go, { once: true });
+    ['touchstart', 'pointerdown', 'scroll'].forEach(ev => addEventListener(ev, () => { if (vid.paused) go(); }, { once: true, passive: true }));
+    d.addEventListener('visibilitychange', () => { if (!d.hidden && vid.paused) go(); });
+  })();
   const frames = hero ? [...hero.querySelectorAll('.hero__frame')] : [];
   const dashes = hero ? [...hero.querySelectorAll('.hero__dash i')] : [];
   const scrubbed = () => !reduce;

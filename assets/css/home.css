@@ -382,3 +382,7 @@
   .hz__end { width: 62vw; min-width: 0; }
   .hz__slide p:last-child { font-size: 14.5px; }
 }
+
+/* preview-only hero video (?preview=video) */
+.hero__frame--video video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; background: #0d0d0c; }
+@media (max-width: 760px) { .hero__frame--video video { object-position: 50% 55%; } }
