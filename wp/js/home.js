@@ -36,6 +36,15 @@
   /* Home banner shows only the first photo (the Lamborghini), 2026-12-29. Delete this block to bring the slideshow back. */
   if (hero && !hero.querySelector('.hero__frame--video')) {
     [...hero.querySelectorAll('.hero__frame')].slice(1).forEach(f => f.remove());
+    /* 2026-12-29 trial: orange Lamborghini Revuelto instead of the Huracán close-up. Set HERO_PHOTO to '' to go back. */
+    const HERO_PHOTO = 'revuelto';
+    const f0 = hero.querySelector('.hero__frame'), im = f0 && f0.querySelector('img');
+    if (HERO_PHOTO && im) {
+      im.src = '/wp-content/uploads/argentum/assets/photo/hero-' + HERO_PHOTO + '.jpg' + (window.AG_V ? '?v=' + window.AG_V : '');
+      im.removeAttribute('srcset'); im.width = 1198; im.height = 674;
+      im.alt = 'Orange Lamborghini Revuelto under studio lights';
+      f0.style.setProperty('--pos', '50% 62%'); f0.style.setProperty('--mpos', '24% 62%');
+    }
     const dash = hero.querySelector('.hero__dash'); if (dash) dash.style.display = 'none';
   }
   const frames = hero ? [...hero.querySelectorAll('.hero__frame')] : [];
