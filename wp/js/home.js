@@ -33,6 +33,11 @@
     ['touchstart', 'pointerdown', 'scroll'].forEach(ev => addEventListener(ev, () => { if (vid.paused) go(); }, { once: true, passive: true }));
     d.addEventListener('visibilitychange', () => { if (!d.hidden && vid.paused) go(); });
   })();
+  /* Home banner shows only the first photo (the Lamborghini), 2026-12-29. Delete this block to bring the slideshow back. */
+  if (hero && !hero.querySelector('.hero__frame--video')) {
+    [...hero.querySelectorAll('.hero__frame')].slice(1).forEach(f => f.remove());
+    const dash = hero.querySelector('.hero__dash'); if (dash) dash.style.display = 'none';
+  }
   const frames = hero ? [...hero.querySelectorAll('.hero__frame')] : [];
   const dashes = hero ? [...hero.querySelectorAll('.hero__dash i')] : [];
   const scrubbed = () => !reduce;
