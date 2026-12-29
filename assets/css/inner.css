@@ -235,3 +235,8 @@ input[list]::-webkit-list-button { display: none !important; }
 
 /* Portfolio header Mustang: on phones show the grille and pony badge, not just the headlight */
 @media (max-width: 700px) { .phero__img img[src*="mustang-yellow"] { object-position: 82% 55%; } }
+/* Portfolio header Mustang on computers: start the photo below the menu bar so the roof is not hidden */
+@media (min-width: 701px) {
+  .phero__img:has(img[src*="mustang-yellow"]) { top: var(--ag-hdr-h, 80px); }
+  .phero__img img[src*="mustang-yellow"] { object-position: 50% 4%; }
+}

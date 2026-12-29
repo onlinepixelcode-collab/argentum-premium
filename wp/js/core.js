@@ -353,6 +353,9 @@
     requestAnimationFrame(tick);
   };
 
+  /* keeps --ag-hdr-h equal to the menu bar's height (used to start some header photos below it) */
+  const hdrH = () => { const h = d.querySelector('.hdr'); if (h) root.style.setProperty('--ag-hdr-h', Math.round(h.getBoundingClientRect().height) + 'px'); };
+  hdrH(); addEventListener('resize', hdrH, { passive: true });
   const boot = () => { update(); scan(); startLenis(); d.dispatchEvent(new CustomEvent('ag:ready')); };
   runIntro(() => { root.classList.add('is-loaded'); boot(); });
 })();
