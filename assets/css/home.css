@@ -393,3 +393,5 @@
 .hero { height: 100svh !important; }
 /* 2026-12-29: "Argentum Bespoke Motorworks" line above the heading removed (space kept so nothing moves) */
 #hero .hero__bottom > div > .eyebrow { visibility: hidden !important; }
+/* 2026-12-29: "Scroll" hint removed from the banner */
+#hero .hero__cue { visibility: hidden !important; }
