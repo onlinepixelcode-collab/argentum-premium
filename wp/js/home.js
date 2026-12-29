@@ -10,7 +10,7 @@
   /* ---------- hero: frames push in and cross-fade with scroll (timer on phones) ---------- */
   const hero = d.getElementById('hero');
   /* Hero video (live 2026-12-29): the Mustang video replaces the photo slideshow. ?video=0 shows the old slideshow for this visit, ?video=1 brings the video back. To undo for everyone set HERO_VIDEO to false. */
-    const HERO_VIDEO = true;
+    const HERO_VIDEO = false;
   (() => {
     if (!hero) return;
     let on = HERO_VIDEO;
