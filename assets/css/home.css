@@ -395,3 +395,33 @@
 #hero .hero__bottom > div > .eyebrow { visibility: hidden !important; }
 /* 2026-12-29: "Scroll" hint removed from the banner */
 #hero .hero__cue { visibility: hidden !important; }
+
+/* 2026-12-29: "We've got you covered" as a premium frosted-glass card */
+#hero .hero__now {
+  --glass: rgba(16,15,14,.46);
+  position: relative; gap: 14px; padding: 20px 24px 18px; min-width: min(340px, 86vw);
+  background: var(--glass); border: 1px solid rgba(244,241,236,.14); border-radius: 20px;
+  -webkit-backdrop-filter: blur(22px) saturate(150%); backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 24px 60px -24px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.08);
+  color: #F4F1EC; overflow: hidden;
+}
+#hero .hero__now::before { /* soft orange glow in the corner */
+  content: ""; position: absolute; inset: auto -40px -60px auto; width: 180px; height: 140px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255,78,0,.28), rgba(255,78,0,0)); }
+#hero .hero__now > .mono { display: inline-flex; align-items: center; gap: 9px; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: rgba(244,241,236,.62); }
+#hero .hero__now > .mono::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(255,78,0,.6); animation: agPulse 2.4s ease-out infinite; }
+@keyframes agPulse { 0% { box-shadow: 0 0 0 0 rgba(255,78,0,.55); } 70%, 100% { box-shadow: 0 0 0 9px rgba(255,78,0,0); } }
+#hero .hero__now .spec { display: grid; justify-items: inherit; gap: 10px; border: 0; min-height: 0; font-size: inherit; letter-spacing: 0; text-transform: none; line-height: 1.1; }
+#hero .hero__now .spec > span { padding: 0; border: 0; }
+#hero .hero__now #nowCar { font-family: var(--f-display); font-weight: 500; font-size: clamp(22px, 2vw, 30px); letter-spacing: -.03em; color: #fff; min-height: 1.15em; white-space: nowrap; }
+#hero .hero__now #nowCar.cur::after { content: ""; display: inline-block; width: 2px; height: .9em; margin-left: 4px; vertical-align: -.08em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+#hero .hero__now #nowJob { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #FFB08A;
+  padding: 6px 12px; border-radius: 999px; background: rgba(255,78,0,.14); border: 1px solid rgba(255,78,0,.42); }
+#hero .hero__now .hero__dash { display: flex !important; gap: 5px; margin-top: 4px; }
+#hero .hero__now .hero__dash i { width: 26px; height: 2px; border-radius: 2px; background: rgba(244,241,236,.18); transition: background-color .5s var(--ease), width .5s var(--ease); }
+#hero .hero__now .hero__dash i.is-on { width: 40px; background: var(--accent); }
+@media (max-width: 760px) {
+  #hero .hero__now { padding: 16px 18px 14px; border-radius: 16px; min-width: 0; width: 100%; }
+  #hero .hero__now #nowCar { font-size: 21px; }
+}

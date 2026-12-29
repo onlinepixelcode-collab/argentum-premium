@@ -45,7 +45,6 @@
       im.alt = 'Orange Lamborghini Revuelto under studio lights';
       f0.style.setProperty('--pos', '50% 62%'); f0.style.setProperty('--mpos', '30% 62%'); f0.classList.add('hero__frame--still');
     }
-    const dash = hero.querySelector('.hero__dash'); if (dash) dash.style.display = 'none';
   }
   const frames = hero ? [...hero.querySelectorAll('.hero__frame')] : [];
   const dashes = hero ? [...hero.querySelectorAll('.hero__dash i')] : [];
@@ -55,7 +54,7 @@
   const solo = frames.length === 1;
   const paintSolo = (p) => {
     const f = frames[0]; const e = 1 - Math.pow(1 - p, 2);
-    if (f.classList.contains('hero__frame--video') || f.classList.contains('hero__frame--still')) { f.style.transform = 'none'; dashes.forEach((x, i) => x.classList.toggle('is-on', i <= Math.min(dashes.length - 1, Math.floor(p * dashes.length)))); return; }
+    if (f.classList.contains('hero__frame--video') || f.classList.contains('hero__frame--still')) { f.style.transform = 'none'; return; }
     f.style.transform = `scale(${(1.32 - .32 * e).toFixed(4)}) translate3d(${(-2 * e).toFixed(2)}%, ${(1.5 * e).toFixed(2)}%, 0)`;
     if (sheen) { sheen.style.setProperty('--sx', (-60 + p * 120).toFixed(1) + '%'); sheen.style.setProperty('--so', Math.min(1, p * 4, (1 - p) * 3).toFixed(2)); }
     const idx = Math.min(dashes.length - 1, Math.floor(p * dashes.length));
@@ -115,7 +114,9 @@
   if (carEl && !reduce) {
     let n = 0;
     const type = (el, txt, done) => { let i = 0; el.textContent = ''; const t = setInterval(() => { el.textContent = txt.slice(0, ++i); if (i >= txt.length) { clearInterval(t); done && done(); } }, 34); };
-    setInterval(() => { n = (n + 1) % NOW.length; carEl.classList.add('cur'); type(carEl, NOW[n][0], () => { jobEl.textContent = NOW[n][1]; }); }, 4200);
+    const nowDash = [...(carEl.closest('.hero__now') || d).querySelectorAll('.hero__dash i')];
+    const mark = () => nowDash.forEach((x, i) => x.classList.toggle('is-on', i === n)); mark();
+    setInterval(() => { n = (n + 1) % NOW.length; mark(); carEl.classList.add('cur'); type(carEl, NOW[n][0], () => { jobEl.textContent = NOW[n][1]; }); }, 4200);
   }
 
   /* ---------- services: sticky image follows the hovered row ---------- */
