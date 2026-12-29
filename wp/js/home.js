@@ -43,7 +43,7 @@
       im.src = '/wp-content/uploads/argentum/assets/photo/hero-' + HERO_PHOTO + '.jpg' + (window.AG_V ? '?v=' + window.AG_V : '');
       im.removeAttribute('srcset'); im.width = 1198; im.height = 674;
       im.alt = 'Orange Lamborghini Revuelto under studio lights';
-      f0.style.setProperty('--pos', '50% 62%'); f0.style.setProperty('--mpos', '24% 62%');
+      f0.style.setProperty('--pos', '50% 62%'); f0.style.setProperty('--mpos', '30% 62%'); f0.classList.add('hero__frame--still');
     }
     const dash = hero.querySelector('.hero__dash'); if (dash) dash.style.display = 'none';
   }
@@ -55,7 +55,7 @@
   const solo = frames.length === 1;
   const paintSolo = (p) => {
     const f = frames[0]; const e = 1 - Math.pow(1 - p, 2);
-    if (f.classList.contains('hero__frame--video')) { f.style.transform = 'none'; dashes.forEach((x, i) => x.classList.toggle('is-on', i <= Math.min(dashes.length - 1, Math.floor(p * dashes.length)))); return; }
+    if (f.classList.contains('hero__frame--video') || f.classList.contains('hero__frame--still')) { f.style.transform = 'none'; dashes.forEach((x, i) => x.classList.toggle('is-on', i <= Math.min(dashes.length - 1, Math.floor(p * dashes.length)))); return; }
     f.style.transform = `scale(${(1.32 - .32 * e).toFixed(4)}) translate3d(${(-2 * e).toFixed(2)}%, ${(1.5 * e).toFixed(2)}%, 0)`;
     if (sheen) { sheen.style.setProperty('--sx', (-60 + p * 120).toFixed(1) + '%'); sheen.style.setProperty('--so', Math.min(1, p * 4, (1 - p) * 3).toFixed(2)); }
     const idx = Math.min(dashes.length - 1, Math.floor(p * dashes.length));
@@ -96,7 +96,7 @@
     const pastHero = () => d.body.classList.toggle('past-hero', hero.getBoundingClientRect().bottom < innerHeight * .9);
     addEventListener('scroll', pastHero, { passive: true }); pastHero();
     requestAnimationFrame(heroLoop);
-    if (!scrubbed() && !reduce && solo && !frames[0].classList.contains('hero__frame--video')) {
+    if (!scrubbed() && !reduce && solo && !frames[0].classList.contains('hero__frame--video') && !frames[0].classList.contains('hero__frame--still')) {
       frames[0].style.transition = 'transform 12s cubic-bezier(.22,1,.36,1)'; frames[0].style.transform = 'scale(1.22)';
       requestAnimationFrame(() => requestAnimationFrame(() => { frames[0].style.transform = 'scale(1)'; }));
     }
