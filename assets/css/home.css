@@ -388,6 +388,6 @@
 @media (max-width: 760px) { .hero__frame--video video { object-position: 50% 55%; } }
 
 /* 2026-12-29: "01 The workshop" line and the address sentence removed from the Home banner */
-#hero .hero__top { display: none !important; }
+#hero .hero__top { visibility: hidden !important; }
 /* 2026-12-29: one photo now, so no scroll hold on the banner */
 .hero { height: 100svh !important; }
