@@ -425,3 +425,13 @@
   #hero .hero__now { padding: 16px 18px 14px; border-radius: 16px; min-width: 0; width: 100%; }
   #hero .hero__now #nowCar { font-size: 21px; }
 }
+
+/* 2026-12-29: phones - text at the top, the Revuelto clear underneath it */
+@media (max-width: 767px) {
+  #hero .hero__top { display: none !important; }
+  #hero .hero__in { justify-content: flex-start; padding-top: calc(var(--nav-h) + 22px); }
+  #hero .hero__frame--still { top: auto; bottom: calc(66px + env(safe-area-inset-bottom)); height: 44svh; }
+  #hero .hero__frame--still img { object-position: 24% 62% !important; }
+  #hero .hero__stage::before { background: linear-gradient(180deg, rgba(13,13,12,.6) 0%, rgba(13,13,12,.2) 45%, rgba(13,13,12,0) 60%, rgba(13,13,12,0) 88%, rgba(13,13,12,.55) 100%); }
+  #hero .hero__stage { background: #000; }
+}
