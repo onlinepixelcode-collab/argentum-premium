@@ -9,15 +9,15 @@
 
   /* ---------- hero: frames push in and cross-fade with scroll (timer on phones) ---------- */
   const hero = d.getElementById('hero');
-  /* PREVIEW ONLY: ?video=1 swaps the photo slideshow for the Mustang video (remembered for this visit; ?video=0 clears it). Normal visitors never see it. */
+  /* Hero video (live 2026-12-29): the Mustang video replaces the photo slideshow. ?video=0 shows the old slideshow for this visit, ?video=1 brings the video back. To undo for everyone set HERO_VIDEO to false. */
+    const HERO_VIDEO = true;
   (() => {
     if (!hero) return;
-    let on = false;
+    let on = HERO_VIDEO;
     try {
       const q = new URLSearchParams(location.search).get('video');
-      if (q === '1') sessionStorage.setItem('agp.heroVideo', '1');
-      if (q === '0') sessionStorage.removeItem('agp.heroVideo');
-      on = sessionStorage.getItem('agp.heroVideo') === '1';
+      if (q === '1' || q === '0') sessionStorage.setItem('agp.heroVideo', q);
+      const k = sessionStorage.getItem('agp.heroVideo'); if (k === '1') on = true; if (k === '0') on = false;
     } catch (e) {}
     if (!on) return;
     const stage = hero.querySelector('.hero__stage'); const old = [...hero.querySelectorAll('.hero__frame')];
